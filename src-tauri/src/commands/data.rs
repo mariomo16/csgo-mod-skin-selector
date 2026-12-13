@@ -14,7 +14,7 @@ use crate::{
 };
 
 #[tauri::command]
-pub fn load_user_data(state: State<'_, Appstate>) -> UserData {
+pub fn load_user_data(state: State<'_, AppState>) -> UserData {
     state.load_user_data()
 }
 
