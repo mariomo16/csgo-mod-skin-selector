@@ -13,7 +13,7 @@
   );
 
   function isNoSleevesOption(file: ModFile): boolean {
-    const lower = file.displayName.toLowerCase();
+    const lower = `${file.displayName} ${file.name}`.toLowerCase();
     return lower.includes("no sleeves") && !lower.includes("watch");
   }
 

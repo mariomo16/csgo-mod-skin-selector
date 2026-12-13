@@ -1,4 +1,5 @@
 import { api } from "#lib/api";
+import { withCustomCosmeticNames } from "#lib/data/cosmeticNames";
 import type { ModCatalog, ModStatus, SkinOption } from "#lib/types";
 import { skinsForKey } from "#lib/utils/catalog";
 import { withRareSkins } from "#lib/utils/rare";
@@ -28,7 +29,9 @@ class CatalogStore {
     this.scanning = true;
     this.error = null;
     try {
-      this.catalog = withRareSkins(await api.scanModFiles(modDir));
+      this.catalog = withCustomCosmeticNames(
+        withRareSkins(await api.scanModFiles(modDir)),
+      );
       await this.refreshStatus(modDir);
     } catch (err) {
       this.catalog = null;
