@@ -1,0 +1,150 @@
+<script lang="ts">
+  import { goto } from "$app/navigation";
+  import Icon from "#lib/components/Icon.svelte";
+  import OptionCard from "#lib/components/OptionCard.svelte";
+  import { PICK_ONE_VARIANTS, SLOT_META } from "#lib/data/constants";
+  import { pathFor } from "#lib/routes";
+  import { catalog } from "#lib/stores/catalog.svelte";
+  import { selection } from "#lib/stores/selection.svelte";
+  import { firstWeaponImage, baseWeaponImageUrl } from "#lib/utils/names";
+
+  const SLOT_ORDER = [
+    "usp",
+    "desert eagle",
+    "five-seven",
+    "m3",
+    "xm1014",
+    "mp5",
+    "p90",
+    "m4a1",
+  ];
+  const slotRank = (slot: string) => {
+    const index = SLOT_ORDER.indexOf(slot.toLowerCase());
+    return index === -1 ? SLOT_ORDER.length : index;
+  };
+
+  const slots = $derived(
+    catalog.catalog
+      ? Object.entries(catalog.catalog.pickOne)
+          .filter(([slot]) => slot !== "Knife")
+          .sort(([a], [b]) => slotRank(a) - slotRank(b))
+      : [],
+  );
+
+  function imageFor(slotCode: string, variant: string, displayName: string): string | null {
+    if (!catalog.catalog) return null;
+    const base = baseWeaponImageUrl(displayName);
+    if (base) return base;
+    const key = `${slotCode}::${variant}`.toLowerCase();
+    const skins = catalog.catalog.skins[key] ?? [];
+    return firstWeaponImage(
+      displayName,
+      skins.map((s) => s.displayName),
+    );
+  }
+
+  function modelLabel(slot: string, variant: string, fallback: string): string {
+    return (
+      PICK_ONE_VARIANTS[slot]
+        ?.find((v) => v.variant.toLowerCase() === variant.toLowerCase())
+        ?.displayName ?? fallback
+    );
+  }
+
+  function pick(slot: string, variant: string) {
+    selection.pickWeapon(slot, variant);
+  }
+
+  function openSkins(slotCode: string, variant: string, displayName: string) {
+    void goto(
+      pathFor.skin({
+        key: `${slotCode}::${variant}`,
+        label: displayName,
+        slotCode,
+        variant,
+        group: "Rifles",
+      }),
+    );
+  }
+</script>
+
+<div class="view">
+  {#if slots.length === 0}
+    <p class="muted">No pick-one weapon slots were found in the mod files.</p>
+  {:else}
+    <div class="slot-list">
+      {#each slots as [slot, options] (slot)}
+        {@const picked = selection.state.weaponPicks[slot]}
+        {@const pickedOption = picked ? options.find((o) => o.variant === picked) : undefined}
+        <section class="slot card">
+          <header class="slot-head">
+            <div>
+              <h3>{SLOT_META[slot] ?? slot}</h3>
+              <p class="subtle small">
+                {pickedOption
+                  ? `Selected: ${modelLabel(slot, pickedOption.variant, pickedOption.displayName)}`
+                  : "No model selected yet"}
+              </p>
+            </div>
+            {#if pickedOption}
+              <button
+                class="btn btn-sm btn-outline"
+                onclick={() =>
+                  openSkins(
+                    pickedOption.slotCode,
+                    pickedOption.variant,
+                    modelLabel(slot, pickedOption.variant, pickedOption.displayName),
+                  )}
+              >
+                View skins
+                <Icon name="arrowRight" size={13} />
+              </button>
+            {:else}
+              <span class="chip chip-warn">Required</span>
+            {/if}
+          </header>
+          <div class="option-grid">
+            {#each options as option (option.path)}
+              <OptionCard
+                title={modelLabel(slot, option.variant, option.displayName)}
+                image={imageFor(option.slotCode, option.variant, option.displayName)}
+                selected={picked === option.variant}
+                onselect={() => pick(slot, option.variant)}
+              />
+            {/each}
+          </div>
+        </section>
+      {/each}
+    </div>
+  {/if}
+</div>
+
+<style>
+  .view {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .slot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-bottom: 30px;
+  }
+  .slot {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .slot-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .small {
+    font-size: 12px;
+    margin-top: 2px;
+  }
+</style>
