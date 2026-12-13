@@ -93,19 +93,19 @@ export function baseWeaponImageUrl(displayName: string): string | null {
   const normalized = norm(displayName);
   if (!normalized) return null;
   const direct = baseWeaponIndex.get(normalized);
-  if (direct) return `/base_weapons/${direct}.png`;
+  if (direct) return `/base_weapons/${direct}.webp`;
   const compactMatches = baseWeaponCompact.get(normalized.replace(/\s+/g, ""));
   if (compactMatches?.size === 1)
-    return `/base_weapons/${[...compactMatches][0]}.png`;
+    return `/base_weapons/${[...compactMatches][0]}.webp`;
   const prefixMatches = [...baseWeaponIndex.entries()].filter(([key]) =>
     key.startsWith(`${normalized} `),
   );
   if (prefixMatches.length === 1)
-    return `/base_weapons/${prefixMatches[0][1]}.png`;
+    return `/base_weapons/${prefixMatches[0][1]}.webp`;
   if (normalized.includes("hardknuckle"))
-    return "/base_weapons/Default_CT_Gloves.png";
+    return "/base_weapons/Default_CT_Gloves.webp";
   if (normalized.includes("fingerless"))
-    return "/base_weapons/Default_T_Gloves.png";
+    return "/base_weapons/Default_T_Gloves.webp";
   return null;
 }
 
@@ -278,7 +278,7 @@ export function firstWeaponImage(
 
 export function sleeveImageUrl(modFileName: string): string | null {
   const base = modFileName.replace(/\.vpk$/i, "").trim();
-  return base ? `/sleeves/${base}.bmp` : null;
+  return base ? `/sleeves/${base}.webp` : null;
 }
 
 export function weaponKey(slotCode: string, variant: string): string {

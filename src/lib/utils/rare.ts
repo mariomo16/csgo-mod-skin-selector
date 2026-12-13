@@ -22,7 +22,7 @@ function key(input: string): string {
 }
 
 function parseRareFile(file: string): RareSkin | null {
-  const stem = file.replace(/\.png$/i, "");
+  const stem = file.replace(/\.webp$/i, "");
   const body = stem.startsWith("__") ? stem.slice(2) : stem;
   const sep = body.indexOf("___");
   if (sep < 0) return null;
@@ -45,7 +45,7 @@ function parseRareFile(file: string): RareSkin | null {
 }
 
 const rareFiles: RareSkin[] = Object.keys(
-  import.meta.glob("/static/rare/*.png"),
+  import.meta.glob("/static/rare/*.webp"),
 )
   .map((path) => path.split("/").pop() ?? "")
   .map(parseRareFile)
