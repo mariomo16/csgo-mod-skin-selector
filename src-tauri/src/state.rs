@@ -24,7 +24,6 @@ impl AppState {
             .app_local_data_dir()
             .map_err(|e| AppError::msg(format!("Could not resolve app data directory: {e}")))?;
         fs::create_dir_all(&base_dir)?;
-        let loadouts = base_dir.join("loadouts");
         let user_data_path = base_dir.join("user-data.json");
         Ok(Self {
             base_dir,
