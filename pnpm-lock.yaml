@@ -244,16 +244,19 @@ importers:
         version: 2.6.11
       "@sveltejs/adapter-static":
         specifier: ^4.0.1
-        version: 4.0.1(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2))
+        version: 4.0.1(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@24.19.5)))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)))
       "@sveltejs/kit":
         specifier: ^3.5.2
-        version: 3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2)
+        version: 3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@24.19.5)))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5))
       "@sveltejs/vite-plugin-svelte":
         specifier: ^7.3.3
-        version: 7.3.3(svelte@5.61.0)(vite@8.4.2)
+        version: 7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@24.19.5))
       "@tauri-apps/cli":
         specifier: ^2.13.1
         version: 2.13.1
+      "@types/node":
+        specifier: 24.19.5
+        version: 24.19.5
       svelte:
         specifier: ^5.61.0
         version: 5.61.0
@@ -265,7 +268,7 @@ importers:
         version: 6.0.3
       vite:
         specifier: ^8.4.2
-        version: 8.4.2
+        version: 8.4.2(@types/node@24.19.5)
 
 packages:
   "@biomejs/biome@2.6.11":
@@ -756,6 +759,12 @@ packages:
         integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==,
       }
 
+  "@types/node@24.19.5":
+    resolution:
+      {
+        integrity: sha512-ec/rFZqAUZi/EC7ULlCz+5PA1LhVyJRuKosNWxIwxqmTBl2s3HrNfHePxJboPKzzjPl4POoSp1b0bSyrjz2sRQ==,
+      }
+
   acorn@8.19.2:
     resolution:
       {
@@ -1118,6 +1127,12 @@ packages:
     engines: { node: ">=14.17" }
     hasBin: true
 
+  undici-types@7.24.6:
+    resolution:
+      {
+        integrity: sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg==,
+      }
+
   vite@8.4.2:
     resolution:
       {
@@ -1306,16 +1321,16 @@ snapshots:
     dependencies:
       acorn: 8.19.2
 
-  "@sveltejs/adapter-static@4.0.1(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2))":
+  "@sveltejs/adapter-static@4.0.1(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@24.19.5)))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5)))":
     dependencies:
-      "@sveltejs/kit": 3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2)
+      "@sveltejs/kit": 3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@24.19.5)))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5))
 
-  "@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2)":
+  "@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@24.19.5)))(svelte@5.61.0)(typescript@6.0.3)(vite@8.4.2(@types/node@24.19.5))":
     dependencies:
       "@jridgewell/trace-mapping": 0.3.31
       "@rolldown/pluginutils": 1.1.2
       "@standard-schema/spec": 1.1.0
-      "@sveltejs/vite-plugin-svelte": 7.3.3(svelte@5.61.0)(vite@8.4.2)
+      "@sveltejs/vite-plugin-svelte": 7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@24.19.5))
       cookie: 2.0.2
       devalue: 6.0.4
       esm-env: 1.2.2
@@ -1323,18 +1338,18 @@ snapshots:
       mrmime: 2.0.1
       sirv: 3.0.2
       svelte: 5.61.0
-      vite: 8.4.2
+      vite: 8.4.2(@types/node@24.19.5)
     optionalDependencies:
       typescript: 6.0.3
 
   "@sveltejs/load-config@0.2.4": {}
 
-  "@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2)":
+  "@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.61.0)(vite@8.4.2(@types/node@24.19.5))":
     dependencies:
       obug: 3.0.0
       svelte: 5.61.0
-      vite: 8.4.2
-      vitefu: 1.1.4(vite@8.4.2)
+      vite: 8.4.2(@types/node@24.19.5)
+      vitefu: 1.1.4(vite@8.4.2(@types/node@24.19.5))
 
   "@tauri-apps/api@2.13.0": {}
 
@@ -1390,6 +1405,10 @@ snapshots:
       "@tauri-apps/api": 2.13.0
 
   "@types/estree@1.0.11": {}
+
+  "@types/node@24.19.5":
+    dependencies:
+      undici-types: 7.24.6
 
   acorn@8.19.2: {}
 
@@ -1584,7 +1603,9 @@ snapshots:
 
   typescript@6.0.3: {}
 
-  vite@8.4.2:
+  undici-types@7.24.6: {}
+
+  vite@8.4.2(@types/node@24.19.5):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -1592,11 +1613,12 @@ snapshots:
       rolldown: 1.4.0
       tinyglobby: 0.2.17
     optionalDependencies:
+      "@types/node": 24.19.5
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
 
-  vitefu@1.1.4(vite@8.4.2):
+  vitefu@1.1.4(vite@8.4.2(@types/node@24.19.5)):
     optionalDependencies:
-      vite: 8.4.2
+      vite: 8.4.2(@types/node@24.19.5)
 
   zimmerframe@1.1.5: {}
