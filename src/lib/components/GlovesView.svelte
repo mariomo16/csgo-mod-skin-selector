@@ -29,6 +29,10 @@
     return gloveInfo(file.displayName)?.name ?? file.displayName;
   }
 
+  function isPerfectWorld(file: ModFile): boolean {
+    return /\(perfect world\)/i.test(file.displayName);
+  }
+
   function defaultPriority(file: ModFile): number {
     const className = gloveInfo(file.displayName)?.className;
     if (className === "Default Gloves") return 0;
@@ -51,7 +55,8 @@
       const typeB = gloveInfo(b.displayName)?.className ?? "Gloves";
       return (
         typeA.localeCompare(typeB) ||
-        gloveTitle(a).localeCompare(gloveTitle(b))
+        gloveTitle(a).localeCompare(gloveTitle(b)) ||
+        Number(isPerfectWorld(a)) - Number(isPerfectWorld(b))
       );
     };
     // Default and No Gloves always come first, regardless of sort order.
@@ -137,14 +142,13 @@
       <div class="option-grid">
         {#each filtered as file, i (file.path)}
           {@const glove = gloveInfo(file.displayName)}
-          {@const perfectWorld = /\(perfect world\)/i.test(file.displayName)}
             <OptionCard
               title={glove?.name ?? file.displayName}
               subtitle={glove?.className ?? "Gloves"}
               image={gloveImage(file)}
               selected={selection.state.glove === file.path}
               rarity={glove?.rarity ?? null}
-              badge={perfectWorld ? "Perfect World" : undefined}
+              badge={isPerfectWorld(file) ? "Perfect World" : undefined}
               favorite={favorites.has(file.path)}
               showFavorite
               index={i}
