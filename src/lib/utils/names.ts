@@ -276,9 +276,16 @@ export function firstWeaponImage(
   return files?.[0] ? assetUrl(files[0]) : null;
 }
 
+const SLEEVE_IMAGE_OVERRIDES: Record<string, string> = {
+  "1 - csgo mod - professional watch (gold) (no sleeves)": "watch_gold",
+  "1 - csgo mod - professional watch (silver) (no sleeves)": "watch_silver",
+};
+
 export function sleeveImageUrl(modFileName: string): string | null {
   const base = modFileName.replace(/\.vpk$/i, "").trim();
-  return base ? `/sleeves/${base}.webp` : null;
+  if (!base) return null;
+  const override = SLEEVE_IMAGE_OVERRIDES[base.toLowerCase()];
+  return `/sleeves/${override ?? base}.webp`;
 }
 
 export function weaponKey(slotCode: string, variant: string): string {

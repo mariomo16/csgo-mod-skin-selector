@@ -6,6 +6,7 @@
     title: string;
     subtitle?: string;
     image?: string | null;
+    imageFit?: "contain" | "cover";
     selected?: boolean;
     badge?: string;
     rarity?: string | null;
@@ -20,6 +21,7 @@
     title,
     subtitle,
     image = null,
+    imageFit = "contain",
     selected = false,
     badge,
     rarity = null,
@@ -45,7 +47,7 @@
   style:--rarity={rarityColor(rarity)}
   style:animation-delay={`${Math.min(index, 12) * 8}ms`}
 >
-  <button class="option-main" onclick={onselect}>
+  <button class="option-main" class:image-cover={imageFit === "cover"} onclick={onselect}>
     {#if src}
       <img
         src={src}
@@ -132,6 +134,12 @@
     object-fit: contain;
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .option-main.image-cover {
+    padding: 0;
+  }
+  .option-main.image-cover img {
+    object-fit: cover;
   }
   .option-main:hover img {
     transform: scale(1.05);

@@ -71,6 +71,7 @@
             <OptionCard
               title={file.displayName}
               image={sleeveImageUrl(file.name) ?? cosmeticImageUrl(file.displayName)}
+              imageFit={sleeveTab === "watches" ? "cover" : "contain"}
               selected={selection.state.sleeve === file.path}
               onselect={() => toggleSleeve(file)}
             />
