@@ -1,9 +1,11 @@
 [package]
 name = "csgo-mod-skin-selector"
 version = "0.1.0"
-description = "A Tauri App"
-authors = ["you"]
+authors = ["mariomo16"]
 edition = "2024"
+publish = false
+repository = "https://github.com/mariomo16/csgo-mod-skin-selector"
+description = "Unofficial skin selector for the [CS:GO Mod] for CS:S"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
