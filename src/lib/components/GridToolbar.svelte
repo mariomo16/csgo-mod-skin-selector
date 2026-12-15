@@ -85,27 +85,11 @@
       aria-label={`Sort ${sortLabel}: ${sortText}`}
       onclick={() => (sortOpen = !sortOpen)}
     >
-      <svg class="sort-glyph" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-        <path
-          d="M3 2v8M3 10 1.5 8.5M3 10l1.5-1.5M9 10V2M9 2 7.5 3.5M9 2l1.5 1.5"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.3"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
+      <span class="sort-glyph"><Icon name="arrowsUpDown" size={14} /></span>
       <span>{sortText}</span>
-      <svg class="chev" class:open={sortOpen} viewBox="0 0 10 10" width="9" height="9" aria-hidden="true">
-        <path
-          d="M1.5 3.5 5 7 8.5 3.5"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </svg>
+      <span class="chev">
+        <Icon name={sortOpen ? "chevronUp" : "chevronDown"} size={14} />
+      </span>
     </button>
     {#if sortOpen}
       <div class="sort-menu" role="listbox" aria-label={`Sort ${sortLabel}`}>
@@ -225,6 +209,7 @@
   .sort-glyph {
     color: var(--text-3);
     flex: none;
+    display: inline-flex;
   }
   .sort-trigger.open .sort-glyph {
     color: var(--accent);
@@ -232,11 +217,8 @@
   .chev {
     margin-left: auto;
     color: var(--text-3);
-    transition: transform 0.15s ease;
     flex: none;
-  }
-  .chev.open {
-    transform: rotate(180deg);
+    display: inline-flex;
   }
   .sort-menu {
     position: absolute;

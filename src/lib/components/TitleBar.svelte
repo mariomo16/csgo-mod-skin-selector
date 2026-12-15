@@ -2,6 +2,7 @@
   import { isTauri } from "@tauri-apps/api/core";
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import { onMount } from "svelte";
+  import Icon from "#lib/components/Icon.svelte";
 
   let appWindow: ReturnType<typeof getCurrentWindow> | null = null;
   let maximized = $state(false);
@@ -52,32 +53,22 @@
       <span class="titlebar-title" data-tauri-drag-region>Skin Selector</span>
     </div>
     <div class="titlebar-controls">
-      <button class="caption-btn" onclick={minimize} aria-label="Minimize" title="Minimize">
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-          <path d="M0 5h10" stroke="currentColor" stroke-width="1" />
-        </svg>
+      <button class="caption-btn" onclick={minimize} aria-label="Minimize">
+        <Icon name="minus" size={16} />
       </button>
       <button
         class="caption-btn"
         onclick={toggleMaximize}
         aria-label={maximized ? "Restore" : "Maximize"}
-        title={maximized ? "Restore" : "Maximize"}
       >
         {#if maximized}
-          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-            <path d="M2.5 2.5v-2h7v7h-2" fill="none" stroke="currentColor" stroke-width="1" />
-            <rect x="0.5" y="2.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1" />
-          </svg>
+          <Icon name="square2Stack" size={16} />
         {:else}
-          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-            <rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1" />
-          </svg>
+          <Icon name="stop" size={16} />
         {/if}
       </button>
-      <button class="caption-btn caption-close" onclick={close} aria-label="Close" title="Close">
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-          <path d="M0 0l10 10M10 0L0 10" stroke="currentColor" stroke-width="1" />
-        </svg>
+      <button class="caption-btn caption-close" onclick={close} aria-label="Close">
+        <Icon name="xMark" size={16} />
       </button>
     </div>
   </div>
