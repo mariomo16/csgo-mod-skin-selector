@@ -14,7 +14,7 @@
   import { toasts } from "#lib/stores/toasts.svelte";
   import { ui } from "#lib/stores/ui.svelte";
   import { userData } from "#lib/stores/userData.svelte";
-  import type { ExportProgress, ExportScan, SizeInfo } from "#lib/types";
+  import type { DiffResult, ExportProgress, ExportScan, SizeInfo } from "#lib/types";
   import { formatBytes, formatRelative } from "#lib/utils/format";
   import { fileName } from "#lib/utils/names";
 
@@ -136,14 +136,28 @@
     }
 
     const paths = selection.selectedFilePaths(catalog.catalog);
-    const size = await api.fileSizes(paths);
-    const space = await api.diskFree(dir);
     const targetScan = await api.scanExportFolder(dir).catch(() => null);
 
-    if (space.freeBytes < size.bytes + 1024 ** 3) {
+    let diff: DiffResult | null = null;
+    if (userData.settings.smartReExport && targetScan?.manifest) {
+      diff = await api.smartExportDiff(paths, dir);
+    }
+    const pathsToExport = diff ? diff.changed : paths;
+    const removed = diff?.removed ?? [];
+    const skipped = paths.length - pathsToExport.length;
+
+    if (pathsToExport.length === 0 && removed.length === 0) {
+      toasts.success("Everything is already up to date - nothing to re-export.");
+      return;
+    }
+
+    const size = await api.fileSizes(pathsToExport);
+    const space = await api.diskFree(dir);
+
+    if (pathsToExport.length > 0 && space.freeBytes < size.bytes + 1024 ** 3) {
       const proceed = await dialogs.confirm({
         title: "Low disk space",
-        message: `The loadout needs ${formatBytes(size.bytes)} but only ${formatBytes(space.freeBytes)} is free on the target drive.`,
+        message: `The export needs ${formatBytes(size.bytes)} but only ${formatBytes(space.freeBytes)} is free on the target drive.`,
         warn: "Exporting may fail halfway. Free some space first if possible.",
         confirmLabel: "Export anyway",
         danger: true,
@@ -151,7 +165,7 @@
       if (!proceed) return;
     }
 
-    if (targetScan && targetScan.files.length > 0) {
+    if (pathsToExport.length > 0 && targetScan && targetScan.files.length > 0) {
       const others = targetScan.files.filter((f) => !f.isOurs);
       const proceed = await dialogs.confirm({
         title: "Files already in the export folder",
@@ -165,10 +179,16 @@
       if (!proceed) return;
     }
 
-    if (userData.settings.confirmBeforeExport) {
+    if (pathsToExport.length > 0 && userData.settings.confirmBeforeExport) {
+      const notes = [
+        skipped > 0 ? `${skipped} unchanged file(s) will be skipped.` : "",
+        removed.length > 0 ? `${removed.length} outdated file(s) will be removed.` : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
       const proceed = await dialogs.confirm({
         title: "Export loadout?",
-        message: `${paths.length} file(s) (${formatBytes(size.bytes)}) will be copied into the CS:S custom folder.`,
+        message: `${pathsToExport.length} file(s) (${formatBytes(size.bytes)}) will be copied into the CS:S custom folder.${notes ? ` ${notes}` : ""}`,
         confirmLabel: "Export now",
       });
       if (!proceed) return;
@@ -179,36 +199,22 @@
     exportProgress = null;
     exportError = null;
     try {
-      let finalPaths = paths;
-      if (userData.settings.smartReExport && targetScan?.manifest) {
-        const diff = await api.smartExportDiff(paths, dir);
-        if (diff.changed.length === 0 && diff.removed.length === 0) {
-          toasts.success("Everything is already up to date - nothing to re-export.");
-          exportPhase = "idle";
-          exporting = false;
-          return;
-        }
-        if (diff.changed.length < paths.length) {
-          toasts.push(
-            `Smart re-export: only ${diff.changed.length} file(s) changed.`,
-            "info",
-          );
-        }
-        if (diff.removed.length > 0) {
-          await api.deleteExportFiles(dir, diff.removed).catch(() => null);
-        }
-        finalPaths = diff.changed;
-        if (finalPaths.length === 0) {
-          toasts.success("Loadout updated (only removals were needed).");
-          exportPhase = "success";
-          exportedCount = 0;
-          exporting = false;
-          await refresh();
-          return;
-        }
+      if (removed.length > 0) {
+        await api.deleteExportFiles(dir, removed).catch(() => null);
+      }
+      if (pathsToExport.length === 0) {
+        toasts.success("Loadout updated (only removals were needed).");
+        exportPhase = "success";
+        exportedCount = 0;
+        exporting = false;
+        await refresh();
+        return;
+      }
+      if (skipped > 0) {
+        toasts.push(`Smart re-export: only ${pathsToExport.length} file(s) changed.`, "info");
       }
 
-      const result = await api.exportFiles(finalPaths, dir);
+      const result = await api.exportFiles(pathsToExport, dir);
       exportedCount = result.count;
       exportPhase = "success";
       userData.recordExport({
