@@ -106,7 +106,7 @@ fn read_steam_registry_path() -> Option<PathBuf> {
 }
 
 /// Extract every `"path" "..."` value from a Steam libraryfolders.vdf file.
-pub fn parse_library_folders(vdf: &Path) -> Vec<PathBuf> {
+fn parse_library_folders(vdf: &Path) -> Vec<PathBuf> {
     let Ok(content) = fs::read_to_string(vdf) else {
         return Vec::new();
     };

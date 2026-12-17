@@ -51,7 +51,6 @@ pub fn run() {
             commands::export::scan_export_folder,
             commands::export::backup_export_files,
             commands::export::delete_export_files,
-            commands::export::verify_export,
             commands::export::smart_export_diff,
         ])
         .run(tauri::generate_context!())

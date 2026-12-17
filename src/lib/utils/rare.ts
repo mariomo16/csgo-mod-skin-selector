@@ -1,20 +1,17 @@
 import { buildNavSkinItems, KNIFE_VARIANTS } from "#lib/data/constants";
 import type { ModCatalog, SkinOption } from "#lib/types";
 
-export type RareKind = "blue-gem" | "fire-ice";
-
 export interface RareSkin {
   file: string;
   weapon: string;
   base: string;
   pattern: number;
   name: string;
-  kind: RareKind;
 }
 
-const RARE_SUFFIX: Record<string, { kind: RareKind; label: string }> = {
-  "case hardened": { kind: "blue-gem", label: "Blue Gem" },
-  "marble fade": { kind: "fire-ice", label: "Fire & Ice" },
+const RARE_SUFFIX: Record<string, string> = {
+  "case hardened": "Blue Gem",
+  "marble fade": "Fire & Ice",
 };
 
 function key(input: string): string {
@@ -32,15 +29,14 @@ function parseRareFile(file: string): RareSkin | null {
   if (!match) return null;
   const base = match[1].replace(/_/g, " ");
   const pattern = Number(match[2]);
-  const suffix = RARE_SUFFIX[base.toLowerCase()];
-  if (!suffix) return null;
+  const label = RARE_SUFFIX[base.toLowerCase()];
+  if (!label) return null;
   return {
     file,
     weapon,
     base,
     pattern,
-    kind: suffix.kind,
-    name: `${base} ${suffix.label} #${pattern}`,
+    name: `${base} ${label} #${pattern}`,
   };
 }
 
@@ -72,8 +68,8 @@ function parseRareName(
 export function rareDisplayName(skinName: string): string | null {
   const parsed = parseRareName(skinName);
   if (!parsed) return null;
-  const suffix = RARE_SUFFIX[parsed.base.toLowerCase()];
-  return `${parsed.base} ${suffix.label} #${parsed.pattern}`;
+  const label = RARE_SUFFIX[parsed.base.toLowerCase()];
+  return `${parsed.base} ${label} #${parsed.pattern}`;
 }
 
 export function rareImageUrl(
@@ -86,10 +82,6 @@ export function rareImageUrl(
     `${key(weaponDisplayName)}|${key(parsed.base)}|${parsed.pattern}`,
   );
   return rare ? `/rare/${rare.file}` : null;
-}
-
-export function isRareSkin(skinName: string): boolean {
-  return parseRareName(skinName) !== null;
 }
 
 export function rareBaseFamily(skinName: string): string | null {

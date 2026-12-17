@@ -124,7 +124,7 @@
     if (typeof target !== "string" || !catalog.catalog) return;
     try {
       const parsed = await api.readLoadoutFile(target);
-      const snapshot = (parsed.data ?? parsed) as LoadoutSnapshot;
+      const snapshot = parsed.data as LoadoutSnapshot;
       const warnings = selection.applySnapshot(snapshot, catalog.catalog);
       for (const warning of warnings) toasts.warning(warning);
       toasts.success(

@@ -15,15 +15,7 @@ use crate::{
 
 pub const EXTRACT_PROGRESS_EVENT: &str = "mod-extract-progress";
 
-#[derive(Debug, Clone, serde::Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ExtractSummary {
-    pub files: usize,
-    pub bytes: u64,
-    pub dest: String,
-}
-
-pub fn extract_zip(zip_path: &Path, dest: &Path, app: &AppHandle) -> AppResult<ExtractSummary> {
+pub fn extract_zip(zip_path: &Path, dest: &Path, app: &AppHandle) -> AppResult<()> {
     let file = File::open(zip_path)?;
     let mut archive = ZipArchive::new(file)?;
 
@@ -99,11 +91,7 @@ pub fn extract_zip(zip_path: &Path, dest: &Path, app: &AppHandle) -> AppResult<E
         },
     );
 
-    Ok(ExtractSummary {
-        files: files_done,
-        bytes: bytes_done,
-        dest: dest.to_string_lossy().to_string(),
-    })
+    Ok(())
 }
 
 #[cfg(test)]

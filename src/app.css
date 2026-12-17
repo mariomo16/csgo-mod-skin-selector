@@ -434,18 +434,6 @@ code {
   background: linear-gradient(90deg, var(--accent), var(--accent-strong));
   transition: width 0.2s ease;
 }
-.progress-fill.indeterminate {
-  width: 35% !important;
-  animation: indet 1.2s ease-in-out infinite;
-}
-@keyframes indet {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(320%);
-  }
-}
 
 .fade-in {
   animation: fadeIn 0.18s ease;

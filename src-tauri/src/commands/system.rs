@@ -3,7 +3,7 @@ use std::path::Path;
 use tauri::State;
 
 use crate::{
-    models::{AppInfo, DiskSpace, PathValidation, SizeInfo},
+    models::{AppInfo, PathValidation},
     services::system,
     state::AppState,
 };
@@ -14,7 +14,6 @@ pub fn app_info(state: State<'_, AppState>) -> AppInfo {
         version: env!("CARGO_PKG_VERSION").to_string(),
         base_dir: state.base_dir().to_string_lossy().to_string(),
         mods_dir: state.mods_dir().to_string_lossy().to_string(),
-        loadouts_dir: state.loadouts_dir().to_string_lossy().to_string(),
     }
 }
 
@@ -37,31 +36,18 @@ pub fn validate_export_path(chosen_path: String) -> PathValidation {
     if ends_with_custom {
         return PathValidation {
             valid: true,
-            path: chosen_path,
-            reason: None,
             message: String::new(),
         };
     }
-    let (reason, message) = if inside_custom {
-        (
-            "subfolder",
-            "You selected a folder INSIDE of custom. Please select the \"custom\" folder itself, not a subfolder.",
-        )
+    let message = if inside_custom {
+        "You selected a folder INSIDE of custom. Please select the \"custom\" folder itself, not a subfolder."
     } else if has_cstrike {
-        (
-            "wrong-cstrike-folder",
-            "That's inside cstrike but not the custom folder. Please navigate to Counter-Strike Source\\cstrike\\custom\\ and select that folder.",
-        )
+        "That's inside cstrike but not the custom folder. Please navigate to Counter-Strike Source\\cstrike\\custom\\ and select that folder."
     } else {
-        (
-            "not-cs-folder",
-            "That doesn't look like a Counter-Strike: Source folder. Please navigate to Counter-Strike Source\\cstrike\\custom\\ and select the custom folder.",
-        )
+        "That doesn't look like a Counter-Strike: Source folder. Please navigate to Counter-Strike Source\\cstrike\\custom\\ and select the custom folder."
     };
     PathValidation {
         valid: false,
-        path: chosen_path,
-        reason: Some(reason.to_string()),
         message: message.to_string(),
     }
 }
@@ -92,23 +78,16 @@ pub fn open_url_cmd(url: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub fn disk_free(path: String) -> DiskSpace {
-    let free_bytes = system::disk_free(Path::new(&path));
-    DiskSpace { path, free_bytes }
+pub fn disk_free(path: String) -> u64 {
+    system::disk_free(Path::new(&path))
 }
 
 #[tauri::command]
-pub fn file_sizes(paths: Vec<String>) -> SizeInfo {
-    let mut bytes = 0u64;
-    for path in &paths {
-        if let Ok(meta) = std::fs::metadata(path) {
-            if meta.is_file() {
-                bytes += meta.len();
-            }
-        }
-    }
-    SizeInfo {
-        bytes,
-        file_count: paths.len(),
-    }
+pub fn file_sizes(paths: Vec<String>) -> u64 {
+    paths
+        .iter()
+        .filter_map(|path| std::fs::metadata(path).ok())
+        .filter(|meta| meta.is_file())
+        .map(|meta| meta.len())
+        .sum()
 }

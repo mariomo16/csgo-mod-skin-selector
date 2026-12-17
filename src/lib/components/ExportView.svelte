@@ -14,13 +14,13 @@
   import { toasts } from "#lib/stores/toasts.svelte";
   import { ui } from "#lib/stores/ui.svelte";
   import { userData } from "#lib/stores/userData.svelte";
-  import type { DiffResult, ExportProgress, ExportScan, SizeInfo } from "#lib/types";
+  import type { DiffResult, ExportProgress, ExportScan } from "#lib/types";
   import { formatBytes, formatRelative } from "#lib/utils/format";
   import { fileName } from "#lib/utils/names";
 
   const exportDir = $derived(userData.settings.exportDir);
   let scan = $state<ExportScan | null>(null);
-  let loadoutSize = $state<SizeInfo | null>(null);
+  let loadoutSize = $state<number | null>(null);
   let freeBytes = $state<number | null>(null);
   let cssInstalled = $state(false);
   let exporting = $state(false);
@@ -82,8 +82,7 @@
     try {
       scan = await api.scanExportFolder(exportDir);
       loadoutSize = await api.fileSizes(filePaths);
-      const space = await api.diskFree(exportDir);
-      freeBytes = space.freeBytes;
+      freeBytes = await api.diskFree(exportDir);
     } catch (err) {
       toasts.error(String(err));
     }
@@ -154,10 +153,10 @@
     const size = await api.fileSizes(pathsToExport);
     const space = await api.diskFree(dir);
 
-    if (pathsToExport.length > 0 && space.freeBytes < size.bytes + 1024 ** 3) {
+    if (pathsToExport.length > 0 && space < size + 1024 ** 3) {
       const proceed = await dialogs.confirm({
         title: "Low disk space",
-        message: `The export needs ${formatBytes(size.bytes)} but only ${formatBytes(space.freeBytes)} is free on the target drive.`,
+        message: `The export needs ${formatBytes(size)} but only ${formatBytes(space)} is free on the target drive.`,
         warn: "Exporting may fail halfway. Free some space first if possible.",
         confirmLabel: "Export anyway",
         danger: true,
@@ -188,7 +187,7 @@
         .join(" ");
       const proceed = await dialogs.confirm({
         title: "Export loadout?",
-        message: `${pathsToExport.length} file(s) (${formatBytes(size.bytes)}) will be copied into the CS:S custom folder.${notes ? ` ${notes}` : ""}`,
+        message: `${pathsToExport.length} file(s) (${formatBytes(size)}) will be copied into the CS:S custom folder.${notes ? ` ${notes}` : ""}`,
         confirmLabel: "Export now",
       });
       if (!proceed) return;
@@ -307,7 +306,7 @@
         <div class="stat-grid">
           <div class="stat">
             <span class="stat-label">Loadout size</span>
-            <span class="stat-value">{loadoutSize ? formatBytes(loadoutSize.bytes) : "…"}</span>
+            <span class="stat-value">{loadoutSize !== null ? formatBytes(loadoutSize) : "…"}</span>
           </div>
           <div class="stat">
             <span class="stat-label">Free on target drive</span>

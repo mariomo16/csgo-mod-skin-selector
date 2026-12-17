@@ -9,7 +9,6 @@
   import { catalog } from "#lib/stores/catalog.svelte";
   import { dialogs } from "#lib/stores/dialogs.svelte";
   import { toasts } from "#lib/stores/toasts.svelte";
-  import { userData } from "#lib/stores/userData.svelte";
   import type { ExtractProgress } from "#lib/types";
   import { formatBytes, percent } from "#lib/utils/format";
 
@@ -49,8 +48,7 @@
       modDir = catalog.status?.path ?? info.modsDir;
       appDir = info.baseDir;
       try {
-        const space = await api.diskFree(modDir);
-        freeBytes = space.freeBytes;
+        freeBytes = await api.diskFree(modDir);
       } catch {
         freeBytes = null;
       }
@@ -117,7 +115,6 @@
       await catalog.scan(picked);
       if (!catalog.catalog) return;
       await api.setModDir(picked);
-      if (userData.data) userData.data.modDir = picked;
       modDir = picked;
       toasts.success("Mod files loaded from folder.");
     } catch (err) {

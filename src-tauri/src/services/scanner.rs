@@ -52,12 +52,10 @@ pub fn scan_mod_files(mod_root: &Path) -> AppResult<ModCatalog> {
              Your mod files may be corrupt or incomplete - please re-download them."
         )));
     }
-    let mut catalog = build_catalog(&files_root)?;
-    catalog.total_vpks = total_vpks;
-    Ok(catalog)
+    build_catalog(&files_root)
 }
 
-pub fn build_catalog(files_root: &Path) -> AppResult<ModCatalog> {
+fn build_catalog(files_root: &Path) -> AppResult<ModCatalog> {
     let mut catalog = ModCatalog::default();
 
     // Required files + weapons.
@@ -99,7 +97,6 @@ pub fn build_catalog(files_root: &Path) -> AppResult<ModCatalog> {
                 }
                 let parsed = parse_vpk_name(&file.file_name().to_string_lossy());
                 options.push(WeaponOption {
-                    name: file.file_name().to_string_lossy().to_string(),
                     path: path.to_string_lossy().to_string(),
                     display_name: parsed.display_name,
                     variant: parsed.variant,
@@ -193,7 +190,6 @@ pub fn build_catalog(files_root: &Path) -> AppResult<ModCatalog> {
                     path: path.to_string_lossy().to_string(),
                     display_name: parsed.skin_name,
                     variant: parsed.variant,
-                    slot_code: parsed.slot_code,
                 });
             }
         }
@@ -235,19 +231,19 @@ fn merge_canonical_keys(skins: &mut BTreeMap<String, Vec<SkinOption>>) {
     }
 }
 
-pub fn build_weapon_key(slot_code: &str, variant: &str) -> String {
+fn build_weapon_key(slot_code: &str, variant: &str) -> String {
     format!("{}::{}", slot_code.to_lowercase(), variant.to_lowercase())
 }
 
 #[derive(Debug, Default)]
-pub struct ParsedVpkName {
-    pub slot_code: String,
-    pub variant: String,
-    pub skin_name: String,
-    pub display_name: String,
+struct ParsedVpkName {
+    slot_code: String,
+    variant: String,
+    skin_name: String,
+    display_name: String,
 }
 
-pub fn parse_vpk_name(filename: &str) -> ParsedVpkName {
+fn parse_vpk_name(filename: &str) -> ParsedVpkName {
     let base = strip_vpk_ext(filename);
     let no_prefix = strip_number_prefix(&base);
     let (slot_code, after_slot) = parse_slot_prefix(&no_prefix);
@@ -356,7 +352,7 @@ fn strip_prefix_ci(s: &str, prefix: &str) -> String {
     }
 }
 
-pub fn cosmetic_display_name(filename: &str) -> String {
+fn cosmetic_display_name(filename: &str) -> String {
     let name = strip_vpk_ext(filename);
     let name = strip_number_prefix(&name);
     let name = strip_prefix_ci(&name, "csgo mod - ");
@@ -364,7 +360,7 @@ pub fn cosmetic_display_name(filename: &str) -> String {
     name.trim().to_string()
 }
 
-pub fn categorise_sleeve(display_name: &str, file_path: &str) -> &'static str {
+fn categorise_sleeve(display_name: &str, file_path: &str) -> &'static str {
     let lower = display_name.to_lowercase();
     let path_lower = file_path.to_lowercase().replace('\\', "/");
     let in_watch_folder = path_lower.contains("/watch/") || path_lower.contains("/watches/");

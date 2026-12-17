@@ -96,7 +96,7 @@ mod tests {
     fn user_data_roundtrip_and_update() {
         let tmp = tempfile::tempdir().unwrap();
         let state = state_in(tmp.path());
-        assert!(state.load_user_data().loadouts.is_empty());
+        assert!(state.load_user_data().favorites.is_empty());
 
         state
             .update_user_data(|d| {

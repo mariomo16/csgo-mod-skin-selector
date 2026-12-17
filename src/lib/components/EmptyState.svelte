@@ -6,9 +6,8 @@
     icon?: Snippet;
     title: string;
     message?: string;
-    children?: Snippet;
   }
-  let { icon, title, message, children }: Props = $props();
+  let { icon, title, message }: Props = $props();
 </script>
 
 <div class="empty">
@@ -21,9 +20,6 @@
   </div>
   <h3 class="empty-title">{title}</h3>
   {#if message}<p class="empty-msg">{message}</p>{/if}
-  {#if children}
-    <div class="empty-actions">{@render children()}</div>
-  {/if}
 </div>
 
 <style>
@@ -49,12 +45,5 @@
   .empty-msg {
     max-width: 420px;
     font-size: 13px;
-  }
-  .empty-actions {
-    margin-top: 10px;
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    justify-content: center;
   }
 </style>

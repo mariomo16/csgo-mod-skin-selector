@@ -300,14 +300,6 @@ export const KNIFE_VARIANTS: KnifeVariant[] = [
   },
 ];
 
-export const NAV_GROUPS = [
-  "Rifles",
-  "Snipers",
-  "SMGs",
-  "Pistols",
-  "Heavy",
-] as const;
-
 export const NAV_ORDER: Record<string, number> = {
   "AK-47": 0,
   AUG: 1,

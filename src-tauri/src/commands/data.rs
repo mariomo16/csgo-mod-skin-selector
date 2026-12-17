@@ -96,11 +96,6 @@ pub fn list_loadout_files(state: State<'_, AppState>) -> AppResult<Vec<LoadoutFi
                     .map(|s| s.to_string_lossy().to_string())
                     .unwrap_or_default()
             });
-        let version = parsed
-            .as_ref()
-            .and_then(|v| v.get("version"))
-            .and_then(Value::as_str)
-            .map(str::to_string);
         let modified = meta
             .modified()
             .ok()
@@ -111,8 +106,6 @@ pub fn list_loadout_files(state: State<'_, AppState>) -> AppResult<Vec<LoadoutFi
             file_name: entry.file_name().to_string_lossy().to_string(),
             file_path: path.to_string_lossy().to_string(),
             loadout_name,
-            version,
-            size: meta.len(),
             modified,
         });
     }

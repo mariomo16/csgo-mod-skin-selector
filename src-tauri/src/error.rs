@@ -10,8 +10,6 @@ pub enum AppError {
     Zip(#[from] zip::result::ZipError),
     #[error("Data error: {0}")]
     Json(#[from] serde_json::Error),
-    #[error("Window error: {0}")]
-    Tauri(#[from] tauri::Error),
 }
 
 pub type AppResult<T> = Result<T, AppError>;
@@ -19,18 +17,6 @@ pub type AppResult<T> = Result<T, AppError>;
 impl AppError {
     pub fn msg(message: impl Into<String>) -> Self {
         Self::Message(message.into())
-    }
-}
-
-impl From<String> for AppError {
-    fn from(value: String) -> Self {
-        Self::Message(value)
-    }
-}
-
-impl From<&str> for AppError {
-    fn from(value: &str) -> Self {
-        Self::Message(value.to_string())
     }
 }
 

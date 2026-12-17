@@ -7,13 +7,10 @@
     title?: string;
     subtitle?: string;
     wide?: boolean;
-    xwide?: boolean;
     onclose: () => void;
     children?: Snippet;
-    footer?: Snippet;
   }
-  let { open, title, subtitle, wide = false, xwide = false, onclose, children, footer }: Props =
-    $props();
+  let { open, title, subtitle, wide = false, onclose, children }: Props = $props();
 
   function onKeydown(event: KeyboardEvent) {
     if (open && event.key === "Escape") {
@@ -31,7 +28,6 @@
     <div
       class="modal-box fade-in"
       class:wide
-      class:xwide
       role="dialog"
       aria-modal="true"
       aria-label={title ?? "Dialog"}
@@ -48,11 +44,6 @@
       <div class="modal-content">
         {@render children?.()}
       </div>
-      {#if footer}
-        <footer class="modal-footer">
-          {@render footer()}
-        </footer>
-      {/if}
     </div>
   </div>
 {/if}
@@ -94,9 +85,6 @@
   .modal-box.wide {
     width: min(760px, 100%);
   }
-  .modal-box.xwide {
-    width: min(920px, 100%);
-  }
   .modal-head {
     display: flex;
     align-items: flex-start;
@@ -115,13 +103,5 @@
   .modal-content {
     padding: 4px 20px 20px;
     overflow-y: auto;
-  }
-  .modal-footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    padding: 14px 20px;
-    border-top: 1px solid var(--border);
-    background: var(--bg-elev);
   }
 </style>

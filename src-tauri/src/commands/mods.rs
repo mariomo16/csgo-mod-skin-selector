@@ -8,7 +8,7 @@ use tauri::{AppHandle, State};
 use crate::{
     error::{AppError, AppResult},
     models::{ModCatalog, ModStatus},
-    services::{archiver::{self, ExtractSummary}, scanner},
+    services::{archiver, scanner},
     state::AppState,
 };
 
@@ -51,12 +51,9 @@ pub fn mod_status(state: State<'_, AppState>, mod_dir: Option<String>) -> ModSta
         ready: false,
         path: Some(dir.to_string_lossy().to_string()),
         zip_found: find_zip_near(&dir).map(|p| p.to_string_lossy().to_string()),
-        total_vpks: 0,
     };
     if let Ok(files_root) = scanner::find_files_root(&dir) {
-        let total = scanner::count_vpks(&files_root);
-        status.total_vpks = total;
-        status.ready = total >= scanner::MIN_VPK_COUNT;
+        status.ready = scanner::count_vpks(&files_root) >= scanner::MIN_VPK_COUNT;
     }
     status
 }
@@ -73,7 +70,7 @@ pub async fn extract_mod_zip(
     app: AppHandle,
     state: State<'_, AppState>,
     zip_path: String,
-) -> AppResult<ExtractSummary> {
+) -> AppResult<()> {
     let dest = current_mod_dir(&state);
     tauri::async_runtime::spawn_blocking(move || {
         archiver::extract_zip(Path::new(&zip_path), &dest, &app)
@@ -96,10 +93,10 @@ pub async fn scan_mod_files(
 }
 
 #[tauri::command]
-pub fn delete_mod_zip(path: String) -> AppResult<bool> {
+pub fn delete_mod_zip(path: String) -> AppResult<()> {
     let path = PathBuf::from(path);
     if path.is_file() {
         fs::remove_file(&path)?;
     }
-    Ok(true)
+    Ok(())
 }

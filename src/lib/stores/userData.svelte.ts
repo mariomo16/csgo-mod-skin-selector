@@ -42,17 +42,6 @@ class UserDataStore {
       0,
       EXPORT_HISTORY_LIMIT,
     );
-    // One-time migration from user-data.json.
-    const legacy = this.data?.exportHistory ?? [];
-    if (this.data && legacy.length > 0) {
-      this.exportHistory = [...this.exportHistory, ...legacy].slice(
-        0,
-        EXPORT_HISTORY_LIMIT,
-      );
-      this.data.exportHistory = [];
-      await this.saveNow();
-      await this.persistExportHistory();
-    }
   }
 
   private async persistExportHistory(): Promise<void> {
@@ -78,33 +67,13 @@ class UserDataStore {
         const name =
           file.loadoutName || file.fileName.replace(/\.loadout$/i, "");
         loadouts[name] = {
-          id: typeof parsed.id === "string" ? parsed.id : file.fileName,
           data: parsed.data as LoadoutSnapshot,
           savedAt: file.modified || Date.now(),
-          notes: typeof parsed.notes === "string" ? parsed.notes : "",
-          locked: parsed.locked === true,
         };
         paths.set(name, file.filePath);
       } catch (err) {
         console.error(`Could not read loadout file ${file.filePath}`, err);
       }
-    }
-
-    // One-time migration: loadouts used to be stored inside user-data.json.
-    const legacy = this.data?.loadouts ?? {};
-    for (const [name, entry] of Object.entries(legacy)) {
-      if (loadouts[name]) continue;
-      try {
-        const path = await api.saveLoadoutFile(null, name, entry.data);
-        loadouts[name] = entry;
-        paths.set(name, path);
-      } catch (err) {
-        console.error(`Could not migrate loadout "${name}"`, err);
-      }
-    }
-    if (this.data && Object.keys(legacy).length > 0) {
-      this.data.loadouts = {};
-      await this.saveNow();
     }
 
     this.loadouts = loadouts;
@@ -121,10 +90,6 @@ class UserDataStore {
 
   get lastExportDir(): string | null {
     return this.data?.lastExportDir ?? null;
-  }
-
-  isFavorite(path: string): boolean {
-    return this.favorites.includes(path);
   }
 
   toggleFavorite(path: string): boolean {
@@ -149,17 +114,8 @@ class UserDataStore {
     this.scheduleSave(800);
   }
 
-  upsertLoadout(name: string, snapshot: LoadoutSnapshot, notes = ""): void {
-    const existing = this.loadouts[name];
-    const entry: SavedLoadout = {
-      id:
-        existing?.id ??
-        `lo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      data: snapshot,
-      savedAt: Date.now(),
-      notes: notes || existing?.notes || "",
-      locked: existing?.locked ?? false,
-    };
+  upsertLoadout(name: string, snapshot: LoadoutSnapshot): void {
+    const entry: SavedLoadout = { data: snapshot, savedAt: Date.now() };
     this.loadouts = { ...this.loadouts, [name]: entry };
     void this.persistLoadout(name, entry);
   }

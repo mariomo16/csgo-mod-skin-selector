@@ -11,7 +11,7 @@ use crate::{
     error::{AppError, AppResult},
     models::{
         BackupResult, DeleteResult, DiffResult, ExportFileInfo, ExportManifest, ExportProgress,
-        ExportResult, ExportScan, VerifyResult,
+        ExportResult, ExportScan,
     },
 };
 
@@ -46,10 +46,6 @@ fn now_millis() -> u64 {
         .unwrap_or(0)
 }
 
-pub fn export_target(export_dir: &Path) -> PathBuf {
-    export_dir.to_path_buf()
-}
-
 fn manifest_path(target: &Path) -> PathBuf {
     target.join(MANIFEST_NAME)
 }
@@ -74,14 +70,8 @@ fn merge_manifest(target: &Path, exported: &[String]) -> AppResult<()> {
             files.push(name.clone());
         }
     }
-    write_manifest(
-        target,
-        &ExportManifest {
-            version: env!("CARGO_PKG_VERSION").to_string(),
-            exported_at: now_millis(),
-            files,
-        },
-    )
+    write_manifest(target, &ExportManifest { files })?;
+    Ok(())
 }
 
 /// Copy every file into the app's own folder inside `custom`, write a
@@ -94,12 +84,11 @@ pub fn export_files(
     if file_paths.is_empty() {
         return Err(AppError::msg("There is nothing to export yet."));
     }
-    let target = export_target(export_dir);
+    let target = export_dir.to_path_buf();
     fs::create_dir_all(&target)?;
 
     let mut ordered: Vec<String> = Vec::new();
     let mut index: HashMap<String, usize> = HashMap::new();
-    let mut duplicates = 0usize;
     for path in file_paths {
         let name = Path::new(path)
             .file_name()
@@ -107,7 +96,6 @@ pub fn export_files(
             .ok_or_else(|| AppError::msg(format!("Invalid file path: {path}")))?;
         if let Some(existing) = index.get(&name) {
             ordered[*existing] = path.clone();
-            duplicates += 1;
         } else {
             index.insert(name, ordered.len());
             ordered.push(path.clone());
@@ -147,11 +135,7 @@ pub fn export_files(
     merge_manifest(&target, &copied)?;
 
     Ok(ExportResult {
-        success: true,
         count: copied.len(),
-        duplicates,
-        target_dir: target.to_string_lossy().to_string(),
-        error: None,
     })
 }
 
@@ -174,7 +158,7 @@ fn dir_size(path: &Path) -> u64 {
 }
 
 pub fn scan_export_folder(export_dir: &Path) -> AppResult<ExportScan> {
-    let target = export_target(export_dir);
+    let target = export_dir.to_path_buf();
     let manifest = read_manifest(&target);
     let ours: HashSet<String> = manifest
         .as_ref()
@@ -232,7 +216,7 @@ pub fn backup_export_files(
     files: &[String],
     backup_name: &str,
 ) -> AppResult<BackupResult> {
-    let target = export_target(export_dir);
+    let target = export_dir.to_path_buf();
     let backups_root = export_dir.join("csgomod_backups");
     let stamp = now_millis();
     let backup_dir = backups_root.join(format!("{backup_name}_{stamp}"));
@@ -246,10 +230,8 @@ pub fn backup_export_files(
         }
     }
     Ok(BackupResult {
-        success: true,
         backup_path: Some(backup_dir.to_string_lossy().to_string()),
         count,
-        error: None,
     })
 }
 
@@ -259,7 +241,7 @@ fn is_safe_child_name(name: &str) -> bool {
 }
 
 pub fn delete_export_files(export_dir: &Path, files: &[String]) -> AppResult<DeleteResult> {
-    let target = export_target(export_dir);
+    let target = export_dir.to_path_buf();
     let mut deleted = 0usize;
     let mut delete_set = HashSet::new();
     for name in files {
@@ -282,41 +264,15 @@ pub fn delete_export_files(export_dir: &Path, files: &[String]) -> AppResult<Del
         manifest.files.retain(|f| !delete_set.contains(f));
         write_manifest(&target, &manifest)?;
     }
-    Ok(DeleteResult {
-        success: true,
-        deleted,
-        error: None,
-    })
-}
-
-pub fn verify_export(export_dir: &Path, expected: &[String]) -> VerifyResult {
-    let target = export_target(export_dir);
-    let mut missing = Vec::new();
-    let mut size_mismatch = Vec::new();
-    for name in expected {
-        let path = target.join(name);
-        match fs::metadata(&path) {
-            Ok(meta) if meta.len() == 0 => size_mismatch.push(name.clone()),
-            Ok(_) => {}
-            Err(_) => missing.push(name.clone()),
-        }
-    }
-    let verified = expected.len() - missing.len() - size_mismatch.len();
-    VerifyResult {
-        ok: missing.is_empty() && size_mismatch.is_empty(),
-        missing,
-        size_mismatch,
-        verified,
-    }
+    Ok(DeleteResult { deleted })
 }
 
 pub fn smart_export_diff(file_paths: &[String], export_dir: &Path) -> DiffResult {
-    let target = export_target(export_dir);
+    let target = export_dir.to_path_buf();
     let Some(manifest) = read_manifest(&target) else {
         return DiffResult {
             changed: file_paths.to_vec(),
             removed: Vec::new(),
-            all_new: true,
         };
     };
     let existing: HashSet<String> = manifest.files.iter().cloned().collect();
@@ -353,7 +309,6 @@ pub fn smart_export_diff(file_paths: &[String], export_dir: &Path) -> DiffResult
     DiffResult {
         changed,
         removed: existing.difference(&new_names).cloned().collect(),
-        all_new: false,
     }
 }
 
@@ -377,7 +332,7 @@ mod tests {
     }
 
     fn export_no_app(paths: &[String], custom: &Path) -> ExportResult {
-        let target = export_target(custom);
+        let target = custom.to_path_buf();
         fs::create_dir_all(&target).unwrap();
         let mut names = Vec::new();
         for p in paths {
@@ -388,23 +343,17 @@ mod tests {
         write_manifest(
             &target,
             &ExportManifest {
-                version: "test".into(),
-                exported_at: now_millis(),
                 files: names.clone(),
             },
         )
         .unwrap();
         ExportResult {
-            success: true,
             count: names.len(),
-            duplicates: 0,
-            target_dir: target.to_string_lossy().to_string(),
-            error: None,
         }
     }
 
     #[test]
-    fn export_scan_verify_and_diff() {
+    fn export_scan_and_diff() {
         let (_tmp, custom, paths) = setup();
         let result = export_no_app(&paths, &custom);
         assert_eq!(result.count, 2);
@@ -414,13 +363,8 @@ mod tests {
         assert!(scan.files.iter().all(|f| f.is_ours));
         assert_eq!(scan.manifest.unwrap().files.len(), 2);
 
-        let verify = verify_export(&custom, &["a.vpk".into(), "b.vpk".into()]);
-        assert!(verify.ok);
-        assert_eq!(verify.verified, 2);
-
         let diff = smart_export_diff(&paths, &custom);
         assert!(diff.changed.is_empty());
-        assert!(!diff.all_new);
     }
 
     #[test]
@@ -441,7 +385,6 @@ mod tests {
         let diff = smart_export_diff(&[paths[0].clone()], &custom);
         assert_eq!(diff.changed.len(), 1);
         assert_eq!(diff.removed, vec!["b.vpk".to_string()]);
-        assert!(!diff.all_new);
     }
 
     #[test]
@@ -502,17 +445,8 @@ mod tests {
         let (_tmp, custom, paths) = setup();
         export_no_app(&paths, &custom);
         let result = backup_export_files(&custom, &["a.vpk".into()], "test").unwrap();
-        assert!(result.success);
         assert_eq!(result.count, 1);
         let backup = PathBuf::from(result.backup_path.unwrap());
         assert!(backup.join("a.vpk").is_file());
-    }
-
-    #[test]
-    fn verify_reports_missing_files() {
-        let (_tmp, custom, _paths) = setup();
-        let verify = verify_export(&custom, &["nope.vpk".into()]);
-        assert!(!verify.ok);
-        assert_eq!(verify.missing, vec!["nope.vpk".to_string()]);
     }
 }

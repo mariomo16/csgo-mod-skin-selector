@@ -4,11 +4,10 @@
   interface Props {
     value: number;
     max?: number;
-    indeterminate?: boolean;
     label?: string;
     detail?: string;
   }
-  let { value, max = 100, indeterminate = false, label, detail }: Props = $props();
+  let { value, max = 100, label, detail }: Props = $props();
   const pct = $derived(percent(value, max));
 </script>
 
@@ -19,8 +18,8 @@
       <span class="progress-detail">{detail ?? `${pct}%`}</span>
     </div>
   {/if}
-  <div class="progress-track" role="progressbar" aria-valuenow={indeterminate ? undefined : pct} aria-valuemin={0} aria-valuemax={100}>
-    <div class="progress-fill" class:indeterminate style:width={`${pct}%`}></div>
+  <div class="progress-track" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+    <div class="progress-fill" style:width={`${pct}%`}></div>
   </div>
 </div>
 

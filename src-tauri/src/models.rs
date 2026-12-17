@@ -14,7 +14,6 @@ pub struct ModFile {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WeaponOption {
-    pub name: String,
     pub path: String,
     pub display_name: String,
     pub variant: String,
@@ -28,7 +27,6 @@ pub struct SkinOption {
     pub path: String,
     pub display_name: String,
     pub variant: String,
-    pub slot_code: String,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -51,7 +49,6 @@ pub struct ModCatalog {
     pub arms: Vec<ModFile>,
     pub css_arms_file: Option<String>,
     pub css_arms_invisible: Option<String>,
-    pub total_vpks: usize,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -60,7 +57,6 @@ pub struct ModStatus {
     pub ready: bool,
     pub path: Option<String>,
     pub zip_found: Option<String>,
-    pub total_vpks: usize,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -76,11 +72,7 @@ pub struct ExtractProgress {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ExportResult {
-    pub success: bool,
     pub count: usize,
-    pub duplicates: usize,
-    pub target_dir: String,
-    pub error: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -104,8 +96,6 @@ pub struct ExportFileInfo {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ExportManifest {
-    pub version: String,
-    pub exported_at: u64,
     pub files: Vec<String>,
 }
 
@@ -120,27 +110,14 @@ pub struct ExportScan {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BackupResult {
-    pub success: bool,
     pub backup_path: Option<String>,
     pub count: usize,
-    pub error: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DeleteResult {
-    pub success: bool,
     pub deleted: usize,
-    pub error: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct VerifyResult {
-    pub ok: bool,
-    pub missing: Vec<String>,
-    pub size_mismatch: Vec<String>,
-    pub verified: usize,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -148,14 +125,6 @@ pub struct VerifyResult {
 pub struct DiffResult {
     pub changed: Vec<String>,
     pub removed: Vec<String>,
-    pub all_new: bool,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SizeInfo {
-    pub bytes: u64,
-    pub file_count: usize,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -164,23 +133,13 @@ pub struct AppInfo {
     pub version: String,
     pub base_dir: String,
     pub mods_dir: String,
-    pub loadouts_dir: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PathValidation {
     pub valid: bool,
-    pub path: String,
-    pub reason: Option<String>,
     pub message: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct DiskSpace {
-    pub path: String,
-    pub free_bytes: u64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -189,8 +148,6 @@ pub struct LoadoutFileInfo {
     pub file_name: String,
     pub file_path: String,
     pub loadout_name: String,
-    pub version: Option<String>,
-    pub size: u64,
     pub modified: u64,
 }
 
@@ -210,7 +167,6 @@ pub struct Settings {
     pub card_size: String,
     pub reduced_motion: bool,
     pub show_card_names: bool,
-    pub show_favorite_star: bool,
     pub confirm_before_export: bool,
     pub confirm_before_delete: bool,
     pub smart_re_export: bool,
@@ -224,7 +180,6 @@ impl Default for Settings {
             card_size: default_card_size(),
             reduced_motion: false,
             show_card_names: true,
-            show_favorite_star: true,
             confirm_before_export: true,
             confirm_before_delete: true,
             smart_re_export: true,
@@ -233,25 +188,11 @@ impl Default for Settings {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SavedLoadout {
-    pub id: String,
-    pub data: Value,
-    pub saved_at: u64,
-    #[serde(default)]
-    pub notes: String,
-    #[serde(default)]
-    pub locked: bool,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct UserData {
     pub settings: Settings,
     pub last_session: Option<Value>,
-    pub loadouts: BTreeMap<String, SavedLoadout>,
     pub favorites: Vec<String>,
-    pub export_history: Vec<Value>,
     pub last_export_dir: Option<String>,
     pub mod_dir: Option<String>,
 }
@@ -261,9 +202,7 @@ impl Default for UserData {
         Self {
             settings: Settings::default(),
             last_session: None,
-            loadouts: BTreeMap::new(),
             favorites: Vec::new(),
-            export_history: Vec::new(),
             last_export_dir: None,
             mod_dir: None,
         }
@@ -281,7 +220,7 @@ mod tests {
         assert!(parsed.settings.confirm_before_export);
         assert!(parsed.settings.confirm_before_delete);
         assert_eq!(parsed.settings.accent, "orange");
-        assert!(parsed.loadouts.is_empty());
+        assert!(parsed.last_session.is_none());
     }
 
     #[test]

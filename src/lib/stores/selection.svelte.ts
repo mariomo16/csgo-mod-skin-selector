@@ -107,11 +107,6 @@ class SelectionStore {
     if (this.#activeLoadout === oldName) this.#activeLoadout = newName;
   }
 
-  reset(): void {
-    this.state = emptySelection();
-    this.clearActiveLoadout();
-  }
-
   clearWeapons(): void {
     this.state.skins = {};
     this.state.knifeSkin = null;
@@ -189,7 +184,7 @@ class SelectionStore {
     const warnings: string[] = [];
     const next = emptySelection();
 
-    for (const [slot, variant] of Object.entries(snapshot.weaponPicks ?? {})) {
+    for (const [slot, variant] of Object.entries(snapshot.weaponPicks)) {
       const option = catalog.pickOne[slot]?.find(
         (o) => o.variant.toLowerCase() === variant.toLowerCase(),
       );
@@ -197,9 +192,7 @@ class SelectionStore {
       else warnings.push(`Weapon slot "${slot}" is not available in this mod.`);
     }
 
-    for (const [key, file] of Object.entries(snapshot.selectedSkins ?? {})) {
-      // Knife skins are restored from knifePick/knifeSkin below.
-      if (key.startsWith("knife::")) continue;
+    for (const [key, file] of Object.entries(snapshot.selectedSkins)) {
       const hit = findSkin(catalog, file, key);
       if (hit) next.skins[hit.key] = hit.skin.path;
       else warnings.push(`Skin "${file}" was not found in this mod.`);
@@ -241,7 +234,7 @@ class SelectionStore {
       if (hit) next.sleeve = hit.path;
     }
 
-    if (snapshot.armModeChosen || snapshot.cssArmsMode !== undefined) {
+    if (snapshot.armModeChosen) {
       next.armMode = snapshot.cssArmsMode ? "css" : "csgo";
     }
 
@@ -358,10 +351,9 @@ class SelectionStore {
       else missing.push(label);
     };
 
-    for (const [slot, options] of Object.entries(catalog.pickOne)) {
+    for (const slot of Object.keys(catalog.pickOne)) {
       if (slot === "Knife") continue;
       check(!!this.state.weaponPicks[slot], `Weapon model: ${slot}`);
-      void options;
     }
 
     for (const item of navSkinItems(catalog)) {

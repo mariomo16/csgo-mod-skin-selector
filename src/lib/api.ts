@@ -5,20 +5,16 @@ import type {
   BackupResult,
   DeleteResult,
   DiffResult,
-  DiskSpace,
   ExportHistoryEntry,
   ExportProgress,
   ExportResult,
   ExportScan,
   ExtractProgress,
-  ExtractSummary,
   LoadoutFileInfo,
   ModCatalog,
   ModStatus,
   PathValidation,
-  SizeInfo,
   UserData,
-  VerifyResult,
 } from "#lib/types";
 
 export const api = {
@@ -32,18 +28,18 @@ export const api = {
   launchCss: () => invoke<void>("launch_css"),
   openPath: (path: string) => invoke<void>("open_path_cmd", { path }),
   openUrl: (url: string) => invoke<void>("open_url_cmd", { url }),
-  diskFree: (path: string) => invoke<DiskSpace>("disk_free", { path }),
-  fileSizes: (paths: string[]) => invoke<SizeInfo>("file_sizes", { paths }),
+  diskFree: (path: string) => invoke<number>("disk_free", { path }),
+  fileSizes: (paths: string[]) => invoke<number>("file_sizes", { paths }),
 
   // Mod files
   modStatus: (modDir?: string) =>
     invoke<ModStatus>("mod_status", { modDir: modDir ?? null }),
   setModDir: (path: string) => invoke<void>("set_mod_dir", { path }),
   extractModZip: (zipPath: string) =>
-    invoke<ExtractSummary>("extract_mod_zip", { zipPath }),
+    invoke<void>("extract_mod_zip", { zipPath }),
   scanModFiles: (modDir?: string) =>
     invoke<ModCatalog>("scan_mod_files", { modDir: modDir ?? null }),
-  deleteModZip: (path: string) => invoke<boolean>("delete_mod_zip", { path }),
+  deleteModZip: (path: string) => invoke<void>("delete_mod_zip", { path }),
 
   // User data + loadout files
   loadUserData: () => invoke<UserData>("load_user_data"),
@@ -73,8 +69,6 @@ export const api = {
     }),
   deleteExportFiles: (exportDir: string, files: string[]) =>
     invoke<DeleteResult>("delete_export_files", { exportDir, files }),
-  verifyExport: (exportDir: string, expected: string[]) =>
-    invoke<VerifyResult>("verify_export", { exportDir, expected }),
   smartExportDiff: (filePaths: string[], exportDir: string) =>
     invoke<DiffResult>("smart_export_diff", { filePaths, exportDir }),
 };

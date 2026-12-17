@@ -4,9 +4,7 @@ use tauri::AppHandle;
 
 use crate::{
     error::AppResult,
-    models::{
-        BackupResult, DeleteResult, DiffResult, ExportResult, ExportScan, VerifyResult,
-    },
+    models::{BackupResult, DeleteResult, DiffResult, ExportResult, ExportScan},
     services::exporter,
 };
 
@@ -55,15 +53,6 @@ pub async fn delete_export_files(
     })
     .await
     .map_err(|e| crate::error::AppError::msg(format!("Delete task failed: {e}")))?
-}
-
-#[tauri::command]
-pub async fn verify_export(export_dir: String, expected: Vec<String>) -> AppResult<VerifyResult> {
-    tauri::async_runtime::spawn_blocking(move || {
-        exporter::verify_export(Path::new(&export_dir), &expected)
-    })
-    .await
-    .map_err(|e| crate::error::AppError::msg(format!("Verify task failed: {e}")))
 }
 
 #[tauri::command]

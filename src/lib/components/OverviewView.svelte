@@ -57,9 +57,6 @@
     const cards: CurrentCard[] = [];
 
     for (const [key, path] of Object.entries(selection.state.skins)) {
-      // Knife skins are tracked separately (knifePick/knifeSkin); stale knife
-      // keys in the skins map must not show up as current loadout cards.
-      if (key.startsWith("knife::")) continue;
       const skin = skinsForKey(cat, key).find((s) => s.path === path);
       if (!skin) continue;
       const label = labelForKey(key);
