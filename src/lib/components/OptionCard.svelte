@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Icon from "#lib/components/Icon.svelte";
+  import { Star } from "@lucide/svelte";
   import { rarityColor } from "#lib/data/rarities";
 
   interface Props {
@@ -71,7 +71,7 @@
       onclick={onfavorite}
       aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
     >
-      <Icon name={favorite ? "starSolid" : "star"} size={16} />
+      <Star size={16} fill={favorite ? "currentColor" : "none"} />
     </button>
   {/if}
   {#if showName}

@@ -1,12 +1,13 @@
 <script lang="ts">
+  import { Minus, Square, Copy, X } from "@lucide/svelte";
   import { isTauri } from "@tauri-apps/api/core";
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import { onMount } from "svelte";
-  import Icon from "#lib/components/Icon.svelte";
 
   let appWindow: ReturnType<typeof getCurrentWindow> | null = null;
   let maximized = $state(false);
   let visible = $state(false);
+  const icon = { strokeWidth: 1, absoluteStrokeWidth: true };
 
   onMount(() => {
     if (!isTauri()) return;
@@ -54,7 +55,7 @@
     </div>
     <div class="titlebar-controls">
       <button class="caption-btn" onclick={minimize} aria-label="Minimize">
-        <Icon name="minus" size={16} />
+        <Minus size={16} {...icon} />
       </button>
       <button
         class="caption-btn"
@@ -62,13 +63,13 @@
         aria-label={maximized ? "Restore" : "Maximize"}
       >
         {#if maximized}
-          <Icon name="square2Stack" size={16} />
+          <Copy size={12} {...icon} />
         {:else}
-          <Icon name="stop" size={16} />
+          <Square size={12} {...icon} />
         {/if}
       </button>
       <button class="caption-btn caption-close" onclick={close} aria-label="Close">
-        <Icon name="xMark" size={16} />
+        <X size={19} {...icon} />
       </button>
     </div>
   </div>

@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { ArrowRight } from "@lucide/svelte";
   import { goto } from "$app/navigation";
-  import Icon from "#lib/components/Icon.svelte";
   import OptionCard from "#lib/components/OptionCard.svelte";
   import { PICK_ONE_VARIANTS, SLOT_META } from "#lib/data/constants";
   import { pathFor } from "#lib/routes";
@@ -97,7 +97,7 @@
                   )}
               >
                 View skins
-                <Icon name="arrowRight" size={13} />
+                <ArrowRight size={13} strokeWidth={2.5} />
               </button>
             {:else}
               <span class="chip chip-warn">Required</span>

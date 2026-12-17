@@ -1,10 +1,10 @@
 <script lang="ts">
+  import { Settings, Search } from "@lucide/svelte";
   import { onMount } from "svelte";
   import { page } from "$app/state";
   import "../app.css";
   import CustomFolderDialog from "#lib/components/CustomFolderDialog.svelte";
   import Dialogs from "#lib/components/Dialogs.svelte";
-  import Icon from "#lib/components/Icon.svelte";
   import SearchOverlay from "#lib/components/SearchOverlay.svelte";
   import SettingsDialog from "#lib/components/SettingsDialog.svelte";
   import SetupView from "#lib/components/SetupView.svelte";
@@ -133,7 +133,7 @@
                 class="btn btn-ghost btn-sm search-trigger"
                 onclick={() => (ui.searchOpen = true)}
               >
-                <Icon name="search" size={14} />
+                <Search size={14} strokeWidth={2.5} />
                 Search
                 <span class="kbd">Ctrl K</span>
               </button>
@@ -143,7 +143,7 @@
                 aria-label="Settings"
                 onclick={() => (ui.settingsOpen = true)}
               >
-                <Icon name="cog" size={16} />
+                <Settings size={16} />
               </button>
             </div>
           </header>

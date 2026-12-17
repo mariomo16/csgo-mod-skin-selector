@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
+  import { Star } from "@lucide/svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
-  import Icon from "#lib/components/Icon.svelte";
   import OptionCard from "#lib/components/OptionCard.svelte";
   import { pathFor } from "#lib/routes";
   import { catalog } from "#lib/stores/catalog.svelte";
@@ -76,7 +76,7 @@
 </script>
 
 {#snippet starIcon()}
-  <Icon name="star" size={30} />
+  <Star size={30} strokeWidth={1.75} />
 {/snippet}
 
 <div class="view">

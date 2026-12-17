@@ -1,8 +1,8 @@
 <script lang="ts">
+  import { ArrowRight, X } from "@lucide/svelte";
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { api } from "#lib/api";
-  import Icon from "#lib/components/Icon.svelte";
   import OptionCard from "#lib/components/OptionCard.svelte";
   import { pathFor } from "#lib/routes";
   import { catalog } from "#lib/stores/catalog.svelte";
@@ -159,7 +159,7 @@
     </div>
     <div class="hero-actions">
       <button class="btn btn-primary" onclick={() => goto(pathFor.weapons())}>
-        <Icon name="arrowRight" size={13} />
+        <ArrowRight size={13} strokeWidth={2.5} />
         {completion.filled ? "Continue loadout" : "Start a loadout"}
       </button>
       <button class="btn" onclick={randomize}>🎲 Randomize all</button>
@@ -168,12 +168,12 @@
         disabled={!hasWeaponSelection}
         onclick={() => selection.clearWeapons()}
       >
-        <Icon name="xMark" size={13} />
+        <X size={13} strokeWidth={2.5} />
         Clear weapons
       </button>
       {#if cssInstalled}
         <button class="btn btn-outline" onclick={playCss}>
-          <Icon name="arrowRight" size={13} />
+          <ArrowRight size={13} strokeWidth={2.5} />
           Play CS:S
         </button>
       {/if}

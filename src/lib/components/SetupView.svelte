@@ -2,8 +2,7 @@
   import { onMount } from "svelte";
   import { open } from "@tauri-apps/plugin-dialog";
   import type { UnlistenFn } from "@tauri-apps/api/event";
-  import arrowDownTrayIcon from "#lib/assets/icons/arrow-down-tray.svg";
-  import arrowTopRightIcon from "#lib/assets/icons/arrow-top-right-on-square.svg";
+  import { Download, ExternalLink } from "@lucide/svelte";
   import ProgressBar from "#lib/components/ProgressBar.svelte";
   import { onModExtractProgress, api } from "#lib/api";
   import { MOD_DOWNLOAD_URL } from "#lib/data/constants";
@@ -141,10 +140,7 @@
 
     <section class="download card">
       <span class="download-icon" aria-hidden="true">
-        <span
-          class="download-glyph"
-          style:--icon-url={`url("${arrowDownTrayIcon}")`}
-        ></span>
+        <Download size={19} strokeWidth={2} />
       </span>
       <div class="download-main">
         <h3>Get the mod files</h3>
@@ -164,11 +160,7 @@
         </div>
       </div>
       <button class="btn btn-outline" onclick={openDownloadPage}>
-        <span
-          class="download-arrow"
-          style:--icon-url={`url("${arrowTopRightIcon}")`}
-          aria-hidden="true"
-        ></span>
+        <ExternalLink size={14} strokeWidth={2.25} aria-hidden="true" />
         Download
       </button>
     </section>
@@ -309,21 +301,6 @@
     gap: 6px;
     flex-wrap: wrap;
     margin-top: 9px;
-  }
-  .download-arrow,
-  .download-glyph {
-    background-color: currentColor;
-    -webkit-mask: var(--icon-url) center / contain no-repeat;
-    mask: var(--icon-url) center / contain no-repeat;
-  }
-  .download-arrow {
-    width: 14px;
-    height: 14px;
-    flex: none;
-  }
-  .download-glyph {
-    width: 19px;
-    height: 19px;
   }
 
   .pickers {

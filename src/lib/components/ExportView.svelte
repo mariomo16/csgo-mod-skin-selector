@@ -1,9 +1,9 @@
 <script lang="ts">
+  import { ArrowRight } from "@lucide/svelte";
   import { onMount } from "svelte";
   import type { UnlistenFn } from "@tauri-apps/api/event";
   import { goto } from "$app/navigation";
   import { open } from "@tauri-apps/plugin-dialog";
-  import Icon from "#lib/components/Icon.svelte";
   import Dialog from "#lib/components/Dialog.svelte";
   import ProgressBar from "#lib/components/ProgressBar.svelte";
   import { api, onExportProgress } from "#lib/api";
@@ -336,7 +336,7 @@
             disabled={!completion.complete || exporting}
             onclick={exportNow}
           >
-            <Icon name="arrowRight" size={13} />
+            <ArrowRight size={13} strokeWidth={2.5} />
             Export loadout
           </button>
           {#if userData.lastExportDir && userData.lastExportDir !== exportDir}
@@ -353,7 +353,7 @@
           {/if}
           {#if cssInstalled}
             <button class="btn btn-outline" onclick={playCss}>
-              <Icon name="arrowRight" size={13} />
+              <ArrowRight size={13} strokeWidth={2.5} />
               Play CS:S
             </button>
           {/if}
@@ -439,7 +439,7 @@
       <div class="row wrap">
         {#if cssInstalled}
           <button class="btn btn-primary" onclick={playCss}>
-            <Icon name="arrowRight" size={13} />
+            <ArrowRight size={13} strokeWidth={2.5} />
             Play CS:S
           </button>
         {/if}

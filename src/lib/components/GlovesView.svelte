@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { X } from "@lucide/svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
   import GridToolbar from "#lib/components/GridToolbar.svelte";
-  import Icon from "#lib/components/Icon.svelte";
   import OptionCard from "#lib/components/OptionCard.svelte";
   import { catalog } from "#lib/stores/catalog.svelte";
   import { selection } from "#lib/stores/selection.svelte";
@@ -112,7 +112,7 @@
         onclick={() => selectedGlove && selection.setCosmetic("glove", null)}
         aria-label="Clear selection"
       >
-        <Icon name="xMark" size={18} />
+        <X size={18} />
       </button>
     </div>
   </div>

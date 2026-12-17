@@ -1,7 +1,7 @@
 <script lang="ts">
+  import { SquarePen } from "@lucide/svelte";
   import { open } from "@tauri-apps/plugin-dialog";
   import EmptyState from "#lib/components/EmptyState.svelte";
-  import Icon from "#lib/components/Icon.svelte";
   import { api } from "#lib/api";
   import { catalog } from "#lib/stores/catalog.svelte";
   import { dialogs } from "#lib/stores/dialogs.svelte";
@@ -178,7 +178,7 @@
                   aria-label="Rename loadout"
                   onclick={() => renameLoadout(loadout.name)}
                 >
-                  <Icon name="pencilSquare" size={14} />
+                  <SquarePen size={14} strokeWidth={2.5} />
                 </button>
               </div>
               <span class="saved subtle tiny">{formatRelative(loadout.savedAt)}</span>

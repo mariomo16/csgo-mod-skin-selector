@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Icon from "#lib/components/Icon.svelte";
+  import { ArrowUpDown, Check, ChevronDown, ChevronUp, Search, Star } from "@lucide/svelte";
   import type { SortOrder } from "#lib/types";
 
   interface Props {
@@ -59,7 +59,7 @@
 
 <div class="grid-toolbar">
   <div class="search-box">
-    <span class="search-icon"><Icon name="search" size={18} /></span>
+    <span class="search-icon"><Search size={18} /></span>
     <input class="input" bind:value={query} {placeholder} aria-label={placeholder} />
     {#if query}
       <button class="search-clear" onclick={() => (query = "")} aria-label="Clear filter">✕</button>
@@ -72,7 +72,7 @@
       onclick={() => (onlyFavorites = !onlyFavorites)}
       title="Show only favorites"
     >
-      <Icon name={onlyFavorites ? "starSolid" : "star"} size={16} />
+      <Star size={16} fill={onlyFavorites ? "currentColor" : "none"} />
       Favorites
     </button>
   {/if}
@@ -85,10 +85,14 @@
       aria-label={`Sort ${sortLabel}: ${sortText}`}
       onclick={() => (sortOpen = !sortOpen)}
     >
-      <span class="sort-glyph"><Icon name="arrowsUpDown" size={14} /></span>
+      <span class="sort-glyph"><ArrowUpDown size={14} strokeWidth={2.5} /></span>
       <span>{sortText}</span>
       <span class="chev">
-        <Icon name={sortOpen ? "chevronUp" : "chevronDown"} size={14} />
+        {#if sortOpen}
+          <ChevronUp size={14} strokeWidth={2.5} />
+        {:else}
+          <ChevronDown size={14} strokeWidth={2.5} />
+        {/if}
       </span>
     </button>
     {#if sortOpen}
@@ -103,7 +107,7 @@
           >
             <span>{option.label}</span>
             {#if sort === option.value}
-              <Icon name="check" size={12} />
+              <Check class="sort-check" size={12} strokeWidth={2.5} />
             {/if}
           </button>
         {/each}
@@ -273,7 +277,7 @@
     color: var(--accent-strong);
     font-weight: 600;
   }
-  .sort-option.active :global(.icon) {
+  .sort-option.active :global(.sort-check) {
     margin-left: auto;
   }
   .sort-option:focus-visible {

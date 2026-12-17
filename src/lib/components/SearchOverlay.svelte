@@ -1,6 +1,6 @@
 <script lang="ts">
+  import { Search } from "@lucide/svelte";
   import { goto } from "$app/navigation";
-  import Icon from "#lib/components/Icon.svelte";
   import { pathFor } from "#lib/routes";
   import { catalog } from "#lib/stores/catalog.svelte";
   import { selection } from "#lib/stores/selection.svelte";
@@ -145,7 +145,7 @@
     <button class="search-backdrop" aria-label="Close search" onclick={() => (ui.searchOpen = false)}></button>
     <div class="search-dialog fade-in" role="dialog" aria-modal="true" aria-label="Search">
       <div class="search-input-row">
-        <span class="search-icon"><Icon name="search" size={16} /></span>
+        <span class="search-icon"><Search size={16} /></span>
         <input
           bind:this={inputEl}
           bind:value={query}
