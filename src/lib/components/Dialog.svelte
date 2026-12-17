@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { X } from "@lucide/svelte";
   import type { Snippet } from "svelte";
 
   interface Props {
@@ -41,7 +42,7 @@
             <h2>{title}</h2>
             {#if subtitle}<p class="modal-subtitle">{subtitle}</p>{/if}
           </div>
-          <button class="btn btn-ghost btn-icon" onclick={onclose} aria-label="Close">✕</button>
+          <button class="btn btn-ghost btn-icon" onclick={onclose} aria-label="Close"><X size={16} /></button>
         </header>
       {/if}
       <div class="modal-content">

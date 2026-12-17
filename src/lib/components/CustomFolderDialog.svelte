@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Trash } from "@lucide/svelte";
+  import { Archive, FolderOpen, Trash } from "@lucide/svelte";
   import Dialog from "#lib/components/Dialog.svelte";
   import { api } from "#lib/api";
   import { dialogs } from "#lib/stores/dialogs.svelte";
@@ -151,12 +151,14 @@
       </button>
       <button class="btn btn-sm" onclick={() => setChecked([])}>Deselect all</button>
       <span class="spacer"></span>
-      <button class="btn btn-sm" onclick={openFolder}>📂 Open folder</button>
+      <button class="btn btn-sm" onclick={openFolder}>
+        <FolderOpen size={13} strokeWidth={2.5} /> Open folder
+      </button>
       <button class="btn btn-sm" onclick={backupSelected} disabled={busy || checked.size === 0}>
-        📦 Backup selected
+        <Archive size={13} strokeWidth={2.5} /> Backup selected
       </button>
       <button class="btn btn-sm" onclick={backupAll} disabled={busy || fileEntries.length === 0}>
-        📦 Backup all
+        <Archive size={13} strokeWidth={2.5} /> Backup all
       </button>
       <button
         class="btn btn-sm btn-danger"

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ArrowRight, X } from "@lucide/svelte";
+  import { ArrowRight, Dices, X } from "@lucide/svelte";
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
   import { api } from "#lib/api";
@@ -162,7 +162,9 @@
         <ArrowRight size={13} strokeWidth={2.5} />
         {completion.filled ? "Continue loadout" : "Start a loadout"}
       </button>
-      <button class="btn" onclick={randomize}>🎲 Randomize all</button>
+      <button class="btn" onclick={randomize}>
+        <Dices size={13} strokeWidth={2.5} /> Randomize all
+      </button>
       <button
         class="btn"
         disabled={!hasWeaponSelection}

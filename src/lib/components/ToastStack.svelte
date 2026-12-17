@@ -1,18 +1,20 @@
 <script lang="ts">
+  import { CircleCheck, CircleX, Info, TriangleAlert } from "@lucide/svelte";
   import { toasts } from "#lib/stores/toasts.svelte";
 
-  const icons: Record<string, string> = {
-    success: "✓",
-    error: "✕",
-    warning: "⚠",
-    info: "ℹ",
+  const icons = {
+    success: CircleCheck,
+    error: CircleX,
+    warning: TriangleAlert,
+    info: Info,
   };
 </script>
 
 <div class="toast-stack" aria-live="polite">
   {#each toasts.items as toast (toast.id)}
+    {@const ToastIcon = icons[toast.kind]}
     <button class="toast toast-{toast.kind} fade-in" onclick={() => toasts.dismiss(toast.id)}>
-      <span class="toast-icon">{icons[toast.kind] ?? "ℹ"}</span>
+      <span class="toast-icon"><ToastIcon size={15} /></span>
       <span class="toast-msg">{toast.message}</span>
     </button>
   {/each}
@@ -47,9 +49,10 @@
     text-align: left;
   }
   .toast-icon {
-    font-weight: 700;
     width: 18px;
-    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex: none;
   }
   .toast-success {

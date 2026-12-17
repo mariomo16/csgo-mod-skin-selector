@@ -1,21 +1,22 @@
 <script lang="ts">
+  import { PackageOpen } from "@lucide/svelte";
   import type { Snippet } from "svelte";
 
   interface Props {
-    icon?: string | Snippet;
+    icon?: Snippet;
     title: string;
     message?: string;
     children?: Snippet;
   }
-  let { icon = "◈", title, message, children }: Props = $props();
+  let { icon, title, message, children }: Props = $props();
 </script>
 
 <div class="empty">
   <div class="empty-icon">
-    {#if typeof icon === "string"}
-      {icon}
-    {:else}
+    {#if icon}
       {@render icon()}
+    {:else}
+      <PackageOpen size={30} strokeWidth={1.75} />
     {/if}
   </div>
   <h3 class="empty-title">{title}</h3>

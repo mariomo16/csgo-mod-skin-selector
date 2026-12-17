@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { open } from "@tauri-apps/plugin-dialog";
   import type { UnlistenFn } from "@tauri-apps/api/event";
-  import { Download, ExternalLink } from "@lucide/svelte";
+  import { Download, ExternalLink, FileArchive, FolderOpen } from "@lucide/svelte";
   import ProgressBar from "#lib/components/ProgressBar.svelte";
   import { onModExtractProgress, api } from "#lib/api";
   import { MOD_DOWNLOAD_URL } from "#lib/data/constants";
@@ -167,11 +167,11 @@
 
     <div class="pickers">
       <button class="pick" onclick={pickZip} disabled={working}>
-        <span class="pick-title">📦 Select zip</span>
+        <span class="pick-title"><FileArchive size={14} strokeWidth={2.25} /> Select zip</span>
         <span class="pick-sub">The downloaded archive - the app extracts it for you.</span>
       </button>
       <button class="pick" onclick={pickFolder} disabled={working}>
-        <span class="pick-title">📁 Select folder</span>
+        <span class="pick-title"><FolderOpen size={14} strokeWidth={2.25} /> Select folder</span>
         <span class="pick-sub">Already extracted mod files.</span>
       </button>
     </div>
@@ -338,6 +338,9 @@
     cursor: not-allowed;
   }
   .pick-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     font-weight: 650;
     font-size: 14px;
   }

@@ -15,10 +15,10 @@
   ] as const;
 
   const modelsNav = [
-    { key: "/weapons", label: "Weapon Models", icon: "⚙", path: pathFor.weapons() },
-    { key: "/arms", label: "Arms", icon: "", path: pathFor.arms() },
-    { key: "/sleeves", label: "Sleeves & Watches", icon: "", path: pathFor.sleeves() },
-    { key: "/gloves", label: "Gloves", icon: "", path: pathFor.gloves() },
+    { key: "/weapons", label: "Weapon Models", path: pathFor.weapons() },
+    { key: "/arms", label: "Arms", path: pathFor.arms() },
+    { key: "/sleeves", label: "Sleeves & Watches", path: pathFor.sleeves() },
+    { key: "/gloves", label: "Gloves", path: pathFor.gloves() },
   ] as const;
 
   const cssArms = $derived(selection.state.armMode === "css");

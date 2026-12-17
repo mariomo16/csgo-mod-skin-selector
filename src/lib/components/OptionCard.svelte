@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Star } from "@lucide/svelte";
+  import { Check, Star } from "@lucide/svelte";
   import { rarityColor } from "#lib/data/rarities";
 
   interface Props {
@@ -61,7 +61,7 @@
     {:else}
       <span class="option-placeholder">NO IMAGE</span>
     {/if}
-    {#if selected}<span class="option-check">✓</span>{/if}
+    {#if selected}<span class="option-check"><Check size={12} strokeWidth={3} /></span>{/if}
     {#if badge}<span class="option-badge">{badge}</span>{/if}
   </button>
   {#if showFavorite}

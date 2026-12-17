@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SquarePen } from "@lucide/svelte";
+  import { FileInput, FolderOpen, Save, SquarePen } from "@lucide/svelte";
   import { open } from "@tauri-apps/plugin-dialog";
   import EmptyState from "#lib/components/EmptyState.svelte";
   import { api } from "#lib/api";
@@ -144,18 +144,26 @@
   }
 </script>
 
+{#snippet saveIcon()}
+  <Save size={30} strokeWidth={1.75} />
+{/snippet}
+
 <div class="view">
   <div class="row wrap">
     <button class="btn btn-primary" onclick={saveCurrent} disabled={!catalog.catalog}>
-      💾 Save current
+      <Save size={13} strokeWidth={2.5} /> Save current
     </button>
-    <button class="btn" onclick={() => importFile()} disabled={!catalog.catalog}>📂 Import file</button>
-    <button class="btn" onclick={openFolder}>📁 Open folder</button>
+    <button class="btn" onclick={() => importFile()} disabled={!catalog.catalog}>
+      <FileInput size={13} strokeWidth={2.5} /> Import file
+    </button>
+    <button class="btn" onclick={openFolder}>
+      <FolderOpen size={13} strokeWidth={2.5} /> Open folder
+    </button>
   </div>
 
   {#if loadouts.length === 0}
     <EmptyState
-      icon="💾"
+      icon={saveIcon}
       title="No saved loadouts yet"
       message="Build a loadout and save it here to re-export it any time."
     />

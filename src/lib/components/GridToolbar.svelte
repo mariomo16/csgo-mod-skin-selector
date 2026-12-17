@@ -1,5 +1,14 @@
 <script lang="ts">
-  import { ArrowUpDown, Check, ChevronDown, ChevronUp, Search, Star } from "@lucide/svelte";
+  import {
+    ArrowRight,
+    ArrowUpDown,
+    Check,
+    ChevronDown,
+    ChevronUp,
+    Search,
+    Star,
+    X,
+  } from "@lucide/svelte";
   import type { SortOrder } from "#lib/types";
 
   interface Props {
@@ -27,8 +36,8 @@
 
   const sortOptions = [
     { value: "rarity", label: "Rarity" },
-    { value: "name-asc", label: "Name A → Z" },
-    { value: "name-desc", label: "Name Z → A" },
+    { value: "name-asc", label: "Name A to Z", parts: ["A", "Z"] },
+    { value: "name-desc", label: "Name Z to A", parts: ["Z", "A"] },
   ] as const;
 
   const visibleSortOptions = $derived(
@@ -36,6 +45,9 @@
   );
 
   const sortText = $derived(sortOptions.find((o) => o.value === sort)?.label ?? "");
+  const currentSort = $derived(
+    sortOptions.find((o) => o.value === sort) ?? sortOptions[0],
+  );
 
   let sortOpen = $state(false);
   let sortEl = $state<HTMLDivElement | null>(null);
@@ -57,12 +69,24 @@
 
 <svelte:window onclick={onWindowPointer} onkeydown={onWindowKeydown} />
 
+{#snippet sortOptionLabel(option: (typeof sortOptions)[number])}
+  {#if "parts" in option}
+    <span class="sort-name">
+      Name {option.parts[0]}
+      <ArrowRight size={11} strokeWidth={2.5} />
+      {option.parts[1]}
+    </span>
+  {:else}
+    {option.label}
+  {/if}
+{/snippet}
+
 <div class="grid-toolbar">
   <div class="search-box">
     <span class="search-icon"><Search size={18} /></span>
     <input class="input" bind:value={query} {placeholder} aria-label={placeholder} />
     {#if query}
-      <button class="search-clear" onclick={() => (query = "")} aria-label="Clear filter">✕</button>
+      <button class="search-clear" onclick={() => (query = "")} aria-label="Clear filter"><X size={12} /></button>
     {/if}
   </div>
   {#if showFavorites}
@@ -86,7 +110,7 @@
       onclick={() => (sortOpen = !sortOpen)}
     >
       <span class="sort-glyph"><ArrowUpDown size={14} strokeWidth={2.5} /></span>
-      <span>{sortText}</span>
+      <span>{@render sortOptionLabel(currentSort)}</span>
       <span class="chev">
         {#if sortOpen}
           <ChevronUp size={14} strokeWidth={2.5} />
@@ -105,7 +129,7 @@
             aria-selected={sort === option.value}
             onclick={() => pickSort(option.value)}
           >
-            <span>{option.label}</span>
+            {@render sortOptionLabel(option)}
             {#if sort === option.value}
               <Check class="sort-check" size={12} strokeWidth={2.5} />
             {/if}
@@ -155,7 +179,8 @@
     background: transparent;
     color: var(--text-3);
     cursor: pointer;
-    font-size: 11px;
+    display: flex;
+    align-items: center;
     padding: 4px;
   }
   .search-clear:hover {
@@ -214,6 +239,11 @@
     color: var(--text-3);
     flex: none;
     display: inline-flex;
+  }
+  .sort-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
   }
   .sort-trigger.open .sort-glyph {
     color: var(--accent);

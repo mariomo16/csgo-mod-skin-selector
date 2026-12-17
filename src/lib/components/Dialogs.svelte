@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { TriangleAlert } from "@lucide/svelte";
   import Dialog from "#lib/components/Dialog.svelte";
   import { dialogs } from "#lib/stores/dialogs.svelte";
 
@@ -31,7 +32,7 @@
   {#if confirmRequest}
     <p class="dlg-msg">{confirmRequest.message}</p>
     {#if confirmRequest.warn}
-      <p class="dlg-warn">⚠ {confirmRequest.warn}</p>
+      <p class="dlg-warn"><TriangleAlert size={13} /> {confirmRequest.warn}</p>
     {/if}
     <div class="dlg-actions">
       <button class="btn" onclick={() => dialogs.resolveConfirm(false)}>
@@ -85,6 +86,9 @@
     line-height: 1.55;
   }
   .dlg-warn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     margin-top: 10px;
     padding: 9px 12px;
     border-radius: 8px;

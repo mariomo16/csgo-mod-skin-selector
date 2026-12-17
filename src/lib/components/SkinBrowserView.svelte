@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { X } from "@lucide/svelte";
+  import { Target, X } from "@lucide/svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
   import SkinGrid from "#lib/components/SkinGrid.svelte";
   import { catalog } from "#lib/stores/catalog.svelte";
@@ -23,6 +23,10 @@
     selection.toggleSkin(item.key, skin.path);
   }
 </script>
+
+{#snippet targetIcon()}
+  <Target size={30} strokeWidth={1.75} />
+{/snippet}
 
 <div class="view">
   {#if item.pickOneSlot && !modelPicked}
@@ -56,7 +60,7 @@
 
   {#if skins.length === 0}
     <EmptyState
-      icon="🎯"
+      icon={targetIcon}
       title="No skins for this weapon"
       message="The current mod files do not include skins for this weapon variant."
     />

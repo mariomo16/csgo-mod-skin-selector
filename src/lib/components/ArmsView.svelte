@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Info } from "@lucide/svelte";
   import OptionCard from "#lib/components/OptionCard.svelte";
   import { catalog } from "#lib/stores/catalog.svelte";
   import { selection } from "#lib/stores/selection.svelte";
@@ -38,7 +39,7 @@
   {#if mode === "css"}
     <section class="card block">
       <div class="note">
-        <span class="note-icon">ℹ</span>
+        <span class="note-icon"><Info size={16} /></span>
         <div>
           <strong>CS:S arms mode</strong>
           <p class="muted small">
@@ -134,7 +135,7 @@
   }
   .note-icon {
     color: var(--accent);
-    font-size: 16px;
+    display: inline-flex;
   }
   .small {
     font-size: 12px;

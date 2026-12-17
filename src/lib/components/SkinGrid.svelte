@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Target } from "@lucide/svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
   import GridToolbar from "#lib/components/GridToolbar.svelte";
   import OptionCard from "#lib/components/OptionCard.svelte";
@@ -64,6 +65,10 @@
   }
 </script>
 
+{#snippet targetIcon()}
+  <Target size={30} strokeWidth={1.75} />
+{/snippet}
+
 <div class="skin-grid-wrap">
   {#if showToolbar}
     <GridToolbar
@@ -79,7 +84,7 @@
 
   {#if filtered.length === 0}
     <EmptyState
-      icon="🎯"
+      icon={targetIcon}
       title={onlyFavorites ? "No favorites here" : query ? "No matches" : "No skins"}
       message={onlyFavorites
         ? "Star skins to collect them here."

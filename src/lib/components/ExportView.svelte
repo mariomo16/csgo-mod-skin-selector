@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ArrowRight } from "@lucide/svelte";
+  import { ArrowRight, CircleCheck, CircleX, TriangleAlert } from "@lucide/svelte";
   import { onMount } from "svelte";
   import type { UnlistenFn } from "@tauri-apps/api/event";
   import { goto } from "$app/navigation";
@@ -260,7 +260,7 @@
   {#if !completion.complete}
     <section class="card banner-warn">
       <div class="row">
-        <span class="banner-icon">⚠</span>
+        <span class="banner-icon"><TriangleAlert size={18} /></span>
         <div>
           <strong>Your loadout is not complete yet.</strong>
           <p class="muted small">
@@ -434,7 +434,7 @@
     </div>
   {:else if exportPhase === "success"}
     <div class="col">
-      <p class="success-line">✓ {exportedCount} file(s) exported successfully.</p>
+      <p class="success-line"><CircleCheck size={15} /> {exportedCount} file(s) exported successfully.</p>
       <p class="muted small">Your loadout is ready in the game.</p>
       <div class="row wrap">
         {#if cssInstalled}
@@ -449,7 +449,7 @@
     </div>
   {:else if exportPhase === "error"}
     <div class="col">
-      <p class="error-line">✕ Export failed</p>
+      <p class="error-line"><CircleX size={15} /> Export failed</p>
       <p class="muted small">{exportError}</p>
       <div class="row">
         <button class="btn" onclick={() => (exportPhase = "idle")}>Close</button>
@@ -476,7 +476,7 @@
     background: var(--warn-soft);
   }
   .banner-icon {
-    font-size: 18px;
+    display: inline-flex;
     color: var(--warn);
   }
   .export-grid {
@@ -651,10 +651,16 @@
     font-weight: 600;
   }
   .success-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     color: var(--success);
     font-weight: 600;
   }
   .error-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     color: var(--danger);
     font-weight: 600;
   }
