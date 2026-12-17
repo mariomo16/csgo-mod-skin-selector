@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import Icon from "#lib/components/Icon.svelte";
+  import { Backpack, LayoutGrid, Star } from "@lucide/svelte";
   import { pathFor } from "#lib/routes";
   import { catalog } from "#lib/stores/catalog.svelte";
   import { selection } from "#lib/stores/selection.svelte";
@@ -9,27 +9,9 @@
   import { navSkinItems } from "#lib/utils/catalog";
 
   const primaryNav = [
-    {
-      key: "/",
-      label: "Overview",
-      icon: "squares2x2",
-      iconSolid: "squares2x2Solid",
-      path: pathFor.overview(),
-    },
-    {
-      key: "/loadouts",
-      label: "Loadouts",
-      icon: "rectangleStack",
-      iconSolid: "rectangleStackSolid",
-      path: pathFor.loadouts(),
-    },
-    {
-      key: "/favorites",
-      label: "Favorites",
-      icon: "star",
-      iconSolid: "starSolid",
-      path: pathFor.favorites(),
-    },
+    { key: "/", label: "Overview", icon: LayoutGrid, filled: true, path: pathFor.overview() },
+    { key: "/loadouts", label: "Loadouts", icon: Backpack, filled: false, path: pathFor.loadouts() },
+    { key: "/favorites", label: "Favorites", icon: Star, filled: true, path: pathFor.favorites() },
   ] as const;
 
   const modelsNav = [
@@ -66,12 +48,6 @@
   }
 </script>
 
-{#snippet navIcon(icon: (typeof primaryNav)[number]["icon"] | (typeof primaryNav)[number]["iconSolid"])}
-  <span class="nav-icon">
-    <Icon name={icon} size={20} />
-  </span>
-{/snippet}
-
 <aside class="sidebar">
   <header class="brand">
     <img src="/icon.png" alt="" class="brand-logo" />
@@ -84,12 +60,19 @@
   <nav class="nav-scroll" aria-label="Main navigation">
     <div class="nav-group">
       {#each primaryNav as item (item.key)}
+        {@const NavIcon = item.icon}
         <button
           class="nav-item"
           class:active={isActive(item.key)}
           onclick={() => goto(item.path)}
         >
-          {@render navIcon(isActive(item.key) ? item.iconSolid : item.icon)}
+          <span class="nav-icon">
+            <NavIcon
+              size={20}
+              fill={item.filled && isActive(item.key) ? "currentColor" : "none"}
+              strokeWidth={isActive(item.key) && !item.filled ? 2.5 : 2}
+            />
+          </span>
           <span>{item.label}</span>
         </button>
       {/each}
