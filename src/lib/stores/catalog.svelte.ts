@@ -1,7 +1,7 @@
 import { api } from "#lib/api";
 import { withCustomCosmeticNames } from "#lib/data/cosmeticNames";
 import type { ModCatalog, ModStatus, SkinOption } from "#lib/types";
-import { skinsForKey } from "#lib/utils/catalog";
+import { skinsForKey, withPreferredModelOrder } from "#lib/utils/catalog";
 import { withRareSkins } from "#lib/utils/rare";
 import { toasts } from "./toasts.svelte";
 
@@ -27,7 +27,7 @@ class CatalogStore {
     this.error = null;
     try {
       this.catalog = withCustomCosmeticNames(
-        withRareSkins(await api.scanModFiles(modDir)),
+        withRareSkins(withPreferredModelOrder(await api.scanModFiles(modDir))),
       );
       await this.refreshStatus(modDir);
     } catch (err) {

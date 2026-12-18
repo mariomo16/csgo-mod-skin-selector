@@ -1,6 +1,31 @@
-import { buildNavSkinItems, KNIFE_VARIANTS } from "#lib/data/constants";
-import type { ModCatalog, ModFile, NavSkinItem, SkinOption } from "#lib/types";
+import {
+  buildNavSkinItems,
+  KNIFE_VARIANTS,
+  PICK_ONE_VARIANTS,
+} from "#lib/data/constants";
+import type {
+  ModCatalog,
+  ModFile,
+  NavSkinItem,
+  SkinOption,
+  WeaponOption,
+} from "#lib/types";
 import { weaponKey } from "./names";
+
+export function withPreferredModelOrder(catalog: ModCatalog): ModCatalog {
+  const pickOne: Record<string, WeaponOption[]> = {};
+  for (const [slot, options] of Object.entries(catalog.pickOne)) {
+    const preferred = (PICK_ONE_VARIANTS[slot] ?? []).map((v) =>
+      v.variant.toLowerCase(),
+    );
+    const rank = (option: WeaponOption) => {
+      const index = preferred.indexOf(option.variant.toLowerCase());
+      return index === -1 ? preferred.length : index;
+    };
+    pickOne[slot] = [...options].sort((a, b) => rank(a) - rank(b));
+  }
+  return { ...catalog, pickOne };
+}
 
 const canonicalCache = new WeakMap<ModCatalog, Map<string, SkinOption[]>>();
 
