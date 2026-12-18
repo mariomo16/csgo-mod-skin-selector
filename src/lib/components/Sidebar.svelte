@@ -2,6 +2,7 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { Backpack, LayoutGrid, Star } from "@lucide/svelte";
+  import { tooltip } from "#lib/actions/tooltip";
   import { pathFor } from "#lib/routes";
   import { catalog } from "#lib/stores/catalog.svelte";
   import { selection } from "#lib/stores/selection.svelte";
@@ -86,9 +87,11 @@
         <button
           class="nav-item nav-item-sm"
           class:active={isActive(item.key)}
-          disabled={blocked}
-          title={blocked ? "Not available with CS:S arms" : undefined}
-          onclick={() => goto(item.path)}
+          aria-disabled={blocked ? "true" : undefined}
+          use:tooltip={blocked ? "Not available with CS:S arms" : ""}
+          onclick={() => {
+            if (!blocked) goto(item.path);
+          }}
         >
           <span>{item.label}</span>
         </button>
@@ -238,11 +241,11 @@
     color: var(--accent-strong);
     font-weight: 600;
   }
-  .nav-item:disabled {
+  .nav-item[aria-disabled="true"] {
     opacity: 0.45;
     cursor: not-allowed;
   }
-  .nav-item:disabled:hover {
+  .nav-item[aria-disabled="true"]:hover {
     background: transparent;
     color: var(--text-2);
   }
