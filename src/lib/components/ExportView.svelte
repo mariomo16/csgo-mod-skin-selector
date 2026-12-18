@@ -168,7 +168,7 @@
       const others = targetScan.files.filter((f) => !f.isOurs);
       const proceed = await dialogs.confirm({
         title: "Files already in the export folder",
-        message: `${targetScan.files.length} file(s) already exist (${others.length} not placed by this app). Exporting will overwrite files with the same name.`,
+        message: `${targetScan.files.length} file(s) already exist${others.length > 0 ? ` (${others.length} not placed by this app)` : ""}. Exporting will overwrite files with the same name.`,
         warn:
           others.length > 0
             ? "Files from other mods could conflict with this mod. Back them up if you care about them."
