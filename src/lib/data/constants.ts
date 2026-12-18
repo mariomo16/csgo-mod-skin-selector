@@ -95,6 +95,20 @@ export const REQUIRED_WEAPON_SKINS: WeaponRef[] = [
 
 // Slots where exactly one weapon model must be picked.
 export const PICK_ONE_VARIANTS: Record<string, WeaponRef[]> = {
+  USP: [
+    {
+      slotCode: "usp",
+      variant: "usp-s",
+      displayName: "USP-S",
+      stashSlug: "USP-S",
+    },
+    {
+      slotCode: "usp",
+      variant: "p2000",
+      displayName: "P2000",
+      stashSlug: "P2000",
+    },
+  ],
   "Desert Eagle": [
     {
       slotCode: "desert eagle",
@@ -129,20 +143,6 @@ export const PICK_ONE_VARIANTS: Record<string, WeaponRef[]> = {
       stashSlug: "Tec-9",
     },
   ],
-  M249: [
-    {
-      slotCode: "m249",
-      variant: "m249",
-      displayName: "M249",
-      stashSlug: "M249",
-    },
-    {
-      slotCode: "m249",
-      variant: "negev",
-      displayName: "Negev",
-      stashSlug: "Negev",
-    },
-  ],
   M3: [
     { slotCode: "m3", variant: "nova", displayName: "Nova", stashSlug: "Nova" },
     {
@@ -152,18 +152,18 @@ export const PICK_ONE_VARIANTS: Record<string, WeaponRef[]> = {
       stashSlug: "Sawed-Off",
     },
   ],
-  M4A1: [
+  XM1014: [
     {
-      slotCode: "m4a1",
-      variant: "m4a1-s",
-      displayName: "M4A1-S",
-      stashSlug: "M4A1-S",
+      slotCode: "xm1014",
+      variant: "xm1014",
+      displayName: "XM1014",
+      stashSlug: "XM1014",
     },
     {
-      slotCode: "m4a1",
-      variant: "m4a4",
-      displayName: "M4A4",
-      stashSlug: "M4A4",
+      slotCode: "xm1014",
+      variant: "mag-7",
+      displayName: "MAG-7",
+      stashSlug: "MAG-7",
     },
   ],
   MP5: [
@@ -184,32 +184,32 @@ export const PICK_ONE_VARIANTS: Record<string, WeaponRef[]> = {
       stashSlug: "PP-Bizon",
     },
   ],
-  USP: [
+  M4A1: [
     {
-      slotCode: "usp",
-      variant: "usp-s",
-      displayName: "USP-S",
-      stashSlug: "USP-S",
+      slotCode: "m4a1",
+      variant: "m4a1-s",
+      displayName: "M4A1-S",
+      stashSlug: "M4A1-S",
     },
     {
-      slotCode: "usp",
-      variant: "p2000",
-      displayName: "P2000",
-      stashSlug: "P2000",
+      slotCode: "m4a1",
+      variant: "m4a4",
+      displayName: "M4A4",
+      stashSlug: "M4A4",
     },
   ],
-  XM1014: [
+  M249: [
     {
-      slotCode: "xm1014",
-      variant: "xm1014",
-      displayName: "XM1014",
-      stashSlug: "XM1014",
+      slotCode: "m249",
+      variant: "m249",
+      displayName: "M249",
+      stashSlug: "M249",
     },
     {
-      slotCode: "xm1014",
-      variant: "mag-7",
-      displayName: "MAG-7",
-      stashSlug: "MAG-7",
+      slotCode: "m249",
+      variant: "negev",
+      displayName: "Negev",
+      stashSlug: "Negev",
     },
   ],
 };
