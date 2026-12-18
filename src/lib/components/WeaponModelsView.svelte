@@ -17,6 +17,7 @@
     "mp5",
     "p90",
     "m4a1",
+    "m249"
   ];
   const slotRank = (slot: string) => {
     const index = SLOT_ORDER.indexOf(slot.toLowerCase());
