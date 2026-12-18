@@ -132,25 +132,25 @@ export const PICK_ONE_VARIANTS: Record<string, WeaponRef[]> = {
     },
     {
       slotCode: "five-seven",
-      variant: "cz75",
-      displayName: "CZ75-Auto",
-      stashSlug: "CZ75-Auto",
-    },
-    {
-      slotCode: "five-seven",
       variant: "tec-9",
       displayName: "Tec-9",
       stashSlug: "Tec-9",
     },
+    {
+      slotCode: "five-seven",
+      variant: "cz75",
+      displayName: "CZ75-Auto",
+      stashSlug: "CZ75-Auto",
+    },
   ],
   M3: [
-    { slotCode: "m3", variant: "nova", displayName: "Nova", stashSlug: "Nova" },
     {
       slotCode: "m3",
       variant: "sawed-off",
       displayName: "Sawed-Off",
       stashSlug: "Sawed-Off",
     },
+    { slotCode: "m3", variant: "nova", displayName: "Nova", stashSlug: "Nova" },
   ],
   XM1014: [
     {
