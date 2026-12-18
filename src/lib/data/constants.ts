@@ -8,15 +8,15 @@ export interface WeaponRef {
 }
 
 export const SLOT_META: Record<string, string> = {
-  USP: "USP Slot",
-  "Desert Eagle": "Desert Eagle Slot",
-  "Five-Seven": "Five-Seven Slot",
-  M3: "Shotgun (M3) Slot",
-  XM1014: "Shotgun (XM) Slot",
-  MP5: "SMG (MP5) Slot",
-  P90: "P90 Slot",
-  M4A1: "M4 Slot",
-  M249: "Machine Gun Slot",
+  USP: "KM .45 Tactical",
+  "Desert Eagle": "Night Hawk .50C",
+  "Five-Seven": "ES Five-Seven",
+  M3: "Leone 12 Gauge Super",
+  XM1014: "Leone YG1265 Auto Shotgun",
+  MP5: "KM Sub-Machine Gun",
+  P90: "ES C90",
+  M4A1: "Maverick M4A1 Carbine",
+  M249: "M249",
 };
 
 // Weapons whose model is always part of the base mod; only the skin is chosen.
