@@ -30,6 +30,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "useLocalToolsDir": true,
     "category": "Utility",
     "shortDescription": "Unofficial skin selector for the [CS:GO Mod] for CS:S",
     "icon": [
