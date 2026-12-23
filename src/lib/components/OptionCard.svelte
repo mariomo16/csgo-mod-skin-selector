@@ -213,10 +213,10 @@
     opacity: 1;
   }
   .option-heart.active {
-    color: var(--gold);
+    color: var(--accent);
   }
   .option-heart:hover {
-    color: var(--gold);
+    color: var(--accent-strong);
     background: rgba(10, 13, 19, 0.95);
   }
   .option-meta {
