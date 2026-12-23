@@ -71,7 +71,12 @@
       onclick={onfavorite}
       aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
     >
-      <Heart size={16} fill={favorite ? "currentColor" : "none"} />
+      <Heart
+        size={13}
+        strokeWidth={1.5}
+        absoluteStrokeWidth
+        fill={favorite ? "currentColor" : "none"}
+      />
     </button>
   {/if}
   {#if showName}
@@ -183,19 +188,25 @@
     left: 6px;
     top: 6px;
     border: 0;
+    padding: 0;
     background: rgba(10, 13, 19, 0.72);
     color: var(--text-2);
-    width: 22px;
-    height: 22px;
-    border-radius: 6px;
+    width: 25px;
+    height: 25px;
+    border-radius: 7px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
+    line-height: 0;
     opacity: 0;
     transition:
       opacity 0.25s ease,
       color 0.25s ease;
+  }
+  .option-heart :global(svg) {
+    display: block;
+    flex: none;
   }
   .option-card:hover .option-heart,
   .option-heart.active {
