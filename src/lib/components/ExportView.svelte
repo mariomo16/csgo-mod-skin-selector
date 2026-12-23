@@ -16,7 +16,6 @@
   import { userData } from "#lib/stores/userData.svelte";
   import type { DiffResult, ExportProgress, ExportScan } from "#lib/types";
   import { formatBytes } from "#lib/utils/format";
-  import { fileName } from "#lib/utils/names";
 
   const exportDir = $derived(userData.settings.exportDir);
   let scan = $state<ExportScan | null>(null);
@@ -35,13 +34,33 @@
       : { filled: 0, total: 0, missing: [], complete: false },
   );
   const filePaths = $derived(catalog.catalog ? selection.selectedFilePaths(catalog.catalog) : []);
+  let exportDiff = $state<DiffResult | null>(null);
 
-  const currentNames = $derived(new Set(filePaths.map(fileName)));
-  const manifestNames = $derived(new Set(scan?.manifest?.files ?? []));
-  const matchesExport = $derived(
-    !!scan?.manifest &&
-      currentNames.size === manifestNames.size &&
-      [...currentNames].every((n) => manifestNames.has(n)),
+  $effect(() => {
+    const dir = exportDir;
+    const paths = filePaths;
+    const manifest = scan?.manifest;
+    if (!dir || !manifest) {
+      exportDiff = null;
+      return;
+    }
+    let cancelled = false;
+    exportDiff = null;
+    void api
+      .smartExportDiff(paths, dir)
+      .then((diff) => {
+        if (!cancelled) exportDiff = diff;
+      })
+      .catch(() => {
+        if (!cancelled) exportDiff = null;
+      });
+    return () => {
+      cancelled = true;
+    };
+  });
+
+  const upToDate = $derived(
+    filePaths.length > 0 && exportDiff !== null && exportDiff.changed.length === 0,
   );
   const exportedSize = $derived(scan?.files.reduce((sum, f) => sum + f.size, 0) ?? 0);
   const otherFiles = $derived(scan?.files.filter((f) => !f.isOurs).length ?? 0);
@@ -316,9 +335,11 @@
               {/if}
             </span>
             {#if scan?.manifest}
-              <span class="stat-status" class:ok={matchesExport}>
-                {matchesExport ? "up to date" : "differs from loadout"}
-              </span>
+              {#if upToDate}
+                <span class="stat-status ok">up to date</span>
+              {:else if exportDiff}
+                <span class="stat-status">differs from loadout</span>
+              {/if}
             {/if}
           </div>
         </div>
@@ -326,7 +347,8 @@
         <div class="hero-actions">
           <button
             class="btn btn-primary btn-lg export-cta"
-            disabled={!completion.complete || exporting}
+            disabled={!completion.complete || exporting || upToDate}
+            title={upToDate ? "No changes since your last export" : undefined}
             onclick={exportNow}
           >
             <ArrowRight size={13} strokeWidth={2.5} />
@@ -351,6 +373,9 @@
             </button>
           {/if}
         </div>
+        {#if upToDate}
+          <p class="export-note subtle small">No changes since your last export.</p>
+        {/if}
       </section>
     </div>
 
@@ -559,6 +584,9 @@
   }
   .export-cta {
     min-width: 200px;
+  }
+  .export-note {
+    margin-top: -8px;
   }
   .custom-size {
     display: flex;
