@@ -128,7 +128,10 @@
 <div class="setup-wrap">
   <div class="setup">
     <header class="hero">
-      <img src="/icon.png" alt="" class="hero-logo" />
+      <div class="hero-logo-wrap">
+        <img src="/icon.png" alt="" class="hero-logo" />
+      </div>
+      <span class="hero-eyebrow">CS:GO Mod for Counter-Strike: Source</span>
       <h1>Welcome to the CS:GO Mod Skin Selector</h1>
       <p class="muted">
         Your personal CS:GO skin loadout for Counter-Strike: Source.
@@ -164,12 +167,20 @@
 
     <div class="pickers">
       <button class="pick" onclick={pickZip} disabled={working}>
-        <span class="pick-title"><FileArchive size={14} strokeWidth={2.25} /> Select zip</span>
-        <span class="pick-sub">The downloaded archive - the app extracts it for you.</span>
+        <span class="pick-icon"><FileArchive size={20} strokeWidth={2} /></span>
+        <span class="pick-main">
+          <span class="pick-title">Select zip</span>
+          <span class="pick-sub">The downloaded archive - the app extracts it for you.</span>
+        </span>
+        <span class="pick-arrow">→</span>
       </button>
       <button class="pick" onclick={pickFolder} disabled={working}>
-        <span class="pick-title"><FolderOpen size={14} strokeWidth={2.25} /> Select folder</span>
-        <span class="pick-sub">Already extracted mod files.</span>
+        <span class="pick-icon"><FolderOpen size={20} strokeWidth={2} /></span>
+        <span class="pick-main">
+          <span class="pick-title">Select folder</span>
+          <span class="pick-sub">Already extracted mod files.</span>
+        </span>
+        <span class="pick-arrow">→</span>
       </button>
     </div>
 
@@ -229,18 +240,18 @@
     height: 100%;
     overflow-y: auto;
     display: flex;
-    padding: 40px 24px 120px;
+    padding: 48px 24px 120px;
     background:
-      radial-gradient(560px 360px at 50% -80px, var(--accent-soft), transparent 70%),
-      radial-gradient(720px 420px at 50% 115%, rgba(77, 159, 255, 0.06), transparent 70%);
+      radial-gradient(760px 460px at 50% -140px, var(--accent-container), transparent 72%),
+      var(--bg);
   }
   .setup {
     width: 100%;
-    max-width: 700px;
+    max-width: 760px;
     margin: auto;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 20px;
   }
   .hero {
     text-align: center;
@@ -248,109 +259,169 @@
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    margin-bottom: 4px;
+    margin-bottom: 8px;
+  }
+  .hero-logo-wrap {
+    padding: 5px;
+    border-radius: 30px;
+    margin-bottom: 6px;
+    background: linear-gradient(160deg, var(--accent), transparent 72%);
+    box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.7);
   }
   .hero-logo {
-    width: 76px;
-    height: 76px;
-    border-radius: 18px;
-    box-shadow: var(--shadow);
+    display: block;
+    width: 84px;
+    height: 84px;
+    border-radius: 26px;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 680;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent-strong);
   }
   .hero h1 {
-    font-size: 26px;
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3.4vw, 36px);
+    letter-spacing: -0.035em;
+    max-width: 600px;
+    line-height: 1.12;
   }
   .hero p {
-    max-width: 480px;
-    font-size: 13.5px;
+    max-width: 500px;
+    font-size: 14px;
+    line-height: 1.6;
   }
 
   .download {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 16px 18px;
+    gap: 16px;
+    padding: 22px 24px;
+    border-radius: 28px;
     background:
-      linear-gradient(120deg, var(--accent-soft), transparent 45%),
-      var(--surface);
-    border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
+      radial-gradient(420px 200px at 0% 0%, var(--accent-container), transparent 72%),
+      var(--surface-container);
+    box-shadow: 0 0 0 1px var(--border-subtle);
   }
   .download-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
+    width: 52px;
+    height: 52px;
+    border-radius: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex: none;
     color: var(--accent-strong);
-    background: var(--accent-soft);
-    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+    background: var(--accent-container);
   }
   .download-main {
     flex: 1;
     min-width: 0;
   }
   .download-main h3 {
-    margin-bottom: 1px;
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
   }
   .facts {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     flex-wrap: wrap;
-    margin-top: 9px;
+    margin-top: 12px;
   }
 
   .pickers {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
   }
   .pick {
     font-family: inherit;
     text-align: left;
     cursor: pointer;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
-    padding: 18px;
+    align-items: center;
+    gap: 16px;
+    padding: 22px;
     color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    background: var(--surface-container-low);
+    border: 0;
+    border-radius: 24px;
+    box-shadow: 0 0 0 1px var(--border-subtle);
     transition:
-      background 0.15s ease,
-      border-color 0.15s ease
+      background 0.2s var(--ease),
+      transform 0.2s var(--ease),
+      box-shadow 0.2s var(--ease);
   }
   .pick:hover:not(:disabled) {
-    background: var(--surface-2);
-    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    background: var(--surface-container-high);
+    transform: translateY(-2px);
+    box-shadow:
+      0 0 0 1px var(--border-subtle),
+      0 18px 34px -22px rgba(0, 0, 0, 0.8);
   }
   .pick:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline: none;
+    box-shadow: var(--ring);
   }
   .pick:disabled {
     opacity: 0.45;
     cursor: not-allowed;
   }
-  .pick-title {
-    display: flex;
+  .pick-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
+    justify-content: center;
+    flex: none;
+    background: var(--accent-container);
+    color: var(--accent-strong);
+  }
+  .pick-main {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    flex: 1;
+  }
+  .pick-title {
+    font-family: var(--font-display);
     font-weight: 650;
-    font-size: 14px;
+    font-size: 16px;
+    letter-spacing: -0.015em;
   }
   .pick-sub {
-    font-size: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-2);
+  }
+  .pick-arrow {
     color: var(--text-3);
+    font-size: 18px;
+    flex: none;
+    transition:
+      transform 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+  .pick:hover:not(:disabled) .pick-arrow {
+    color: var(--accent-strong);
+    transform: translateX(3px);
   }
 
   .found {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 9px 12px;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 20px;
+    background: var(--surface-container);
+    box-shadow: 0 0 0 1px var(--border-subtle);
   }
   .found-label {
     flex: none;
@@ -358,18 +429,26 @@
   .found-name {
     flex: 1;
     min-width: 0;
+    color: var(--text-2);
   }
 
   .working {
-    padding: 16px 18px;
+    padding: 20px 24px;
+    border-radius: 24px;
   }
   .error {
-    padding: 14px 18px;
-    border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+    padding: 18px 24px;
+    border-radius: 24px;
+    border: 0;
     background: var(--danger-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 30%, transparent);
+  }
+  .error strong {
+    font-size: 14px;
   }
   .small {
-    font-size: 12px;
+    font-size: 13px;
+    line-height: 1.5;
   }
 
   .foot {
@@ -380,7 +459,12 @@
     color: var(--text-3);
     font-size: 11.5px;
     min-width: 0;
-    margin-top: 12px;
+    margin-top: 10px;
+  }
+  @media (max-width: 560px) {
+    .download {
+      flex-wrap: wrap;
+    }
   }
   .foot > span {
     min-width: 0;

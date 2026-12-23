@@ -13,8 +13,8 @@
 <div class="toast-stack" aria-live="polite">
   {#each toasts.items as toast (toast.id)}
     {const ToastIcon = $derived(icons[toast.kind])}
-    <button class="toast toast-{toast.kind} fade-in" onclick={() => toasts.dismiss(toast.id)}>
-      <span class="toast-icon"><ToastIcon size={15} /></span>
+    <button class="toast toast-{toast.kind}" onclick={() => toasts.dismiss(toast.id)}>
+      <span class="toast-icon"><ToastIcon size={18} strokeWidth={2.2} /></span>
       <span class="toast-msg">{toast.message}</span>
     </button>
   {/each}
@@ -23,12 +23,12 @@
 <style>
   .toast-stack {
     position: fixed;
-    right: 18px;
-    bottom: 18px;
+    right: 24px;
+    bottom: 24px;
     z-index: 500;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     align-items: flex-end;
     pointer-events: none;
   }
@@ -36,47 +36,63 @@
     pointer-events: auto;
     display: flex;
     align-items: center;
-    gap: 9px;
-    max-width: 380px;
-    padding: 10px 14px;
-    border-radius: 9px;
-    background: var(--surface-2);
-    border: 1px solid var(--border-strong);
-    color: var(--text);
-    font-size: 13px;
-    box-shadow: var(--shadow);
-    cursor: pointer;
+    gap: 12px;
+    max-width: 420px;
+    min-height: 52px;
+    padding: 10px 20px 10px 14px;
+    border: 0;
+    border-radius: 16px;
+    background: #e8ecf3;
+    color: #10141b;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 560;
+    line-height: 1.4;
     text-align: left;
+    cursor: pointer;
+    box-shadow:
+      0 20px 44px -14px rgba(0, 0, 0, 0.75),
+      0 4px 12px rgba(0, 0, 0, 0.35);
+    animation: toast-in 0.3s var(--ease-out) both;
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .toast:hover {
+    background: #f4f6fa;
+  }
+  .toast:focus-visible {
+    outline: none;
+    box-shadow:
+      0 0 0 3px var(--accent),
+      0 20px 44px -14px rgba(0, 0, 0, 0.75);
   }
   .toast-icon {
-    width: 18px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex: none;
   }
-  .toast-success {
-    border-color: color-mix(in srgb, var(--success) 55%, transparent);
-  }
   .toast-success .toast-icon {
-    color: var(--success);
-  }
-  .toast-error {
-    border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+    color: #0f8f5c;
   }
   .toast-error .toast-icon {
-    color: var(--danger);
-  }
-  .toast-warning {
-    border-color: color-mix(in srgb, var(--warn) 55%, transparent);
+    color: #d3353f;
   }
   .toast-warning .toast-icon {
-    color: var(--warn);
+    color: #b9790c;
   }
   .toast-info .toast-icon {
-    color: var(--accent);
+    color: #1f6fd0;
   }
   .toast-msg {
-    line-height: 1.35;
+    line-height: 1.4;
   }
 </style>

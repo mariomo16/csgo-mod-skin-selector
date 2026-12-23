@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { X } from "@lucide/svelte";
+  import { Check, FileText, X } from "@lucide/svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
   import GridToolbar from "#lib/components/GridToolbar.svelte";
   import OptionCard from "#lib/components/OptionCard.svelte";
@@ -73,26 +73,27 @@
     <span class="chip chip-warn">Pick an arm mode first</span>
   {/if}
 
-  <div class="selection-row">
-    <span class="foot-field selected-field">
-      <span class="subtle small selected-label">Selected:</span>
-      <span class={["small ellipsis selected-value", { "selected-name": selectedSleeve }]}>
-        {selectedSleeve ? selectedSleeve.displayName : "none"}
-      </span>
-    </span>
-    <div class="selection-foot card">
-      <span class="foot-field file-field">
-        <span class="subtle small">File:</span>
-        <span class="mono small ellipsis">
-          {selectedSleeve ? fileName(selectedSleeve.path) : "No sleeve selected"}
+  <div class="selection-bar">
+    <div class={["selection-main", { "has-value": selectedSleeve }]}>
+      <span class="selection-icon"><Check size={15} strokeWidth={2.5} /></span>
+      <div class="selection-text">
+        <span class="selection-label">Selected sleeve</span>
+        <span class="selection-value ellipsis">
+          {selectedSleeve ? selectedSleeve.displayName : "None"}
         </span>
+      </div>
+    </div>
+    <div class="selection-file">
+      <span class="selection-file-icon"><FileText size={14} /></span>
+      <span class="selection-file-name mono">
+        {selectedSleeve ? fileName(selectedSleeve.path) : "No sleeve selected"}
       </span>
       <button
-        class={["clear-btn", { invisible: !selectedSleeve }]}
+        class={["selection-clear", { invisible: !selectedSleeve }]}
         onclick={() => selectedSleeve && selection.setCosmetic("sleeve", null)}
         aria-label="Clear selection"
       >
-        <X size={18} />
+        <X size={15} />
       </button>
     </div>
   </div>
@@ -161,103 +162,59 @@
   .view {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding-bottom: 30px;
-  }
-  .selection-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-  .selected-name {
-    color: var(--accent-strong);
-  }
-  .foot-field {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-  }
-  .selected-field {
-    flex: 0 0 38%;
-  }
-  .file-field {
-    flex: 1 1 0;
-  }
-  .foot-field > .ellipsis {
-    min-width: 0;
-  }
-  .selection-foot {
-    flex: 1 1 0;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-  }
-  .clear-btn {
-    margin-left: auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--text-2);
-    cursor: pointer;
-    transition: color 0.15s ease;
-  }
-  .clear-btn:hover {
-    border: 0;
-    background: transparent;
-    color: var(--danger);
-  }
-  .invisible {
-    visibility: hidden;
-  }
-  .small {
-    font-size: 11.5px;
-  }
-  .selected-label,
-  .selected-value {
-    font-size: 14px;
-    line-height: 18.2px;
+    gap: 20px;
+    padding-bottom: 40px;
   }
   .grid-wrap {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 18px;
   }
   .tabs {
-    display: flex;
+    display: inline-flex;
     gap: 4px;
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 3px;
+    background: var(--surface-container-high);
+    border: 0;
+    border-radius: var(--radius-full);
+    padding: 4px;
     width: fit-content;
   }
   .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
     border: 0;
     background: transparent;
     color: var(--text-2);
-    padding: 5px 12px;
-    border-radius: 6px;
-    font-size: 12px;
+    padding: 0 18px;
+    border-radius: var(--radius-full);
+    font-size: 13px;
+    font-weight: 580;
     cursor: pointer;
     font-family: inherit;
+    transition:
+      background 0.18s var(--ease),
+      color 0.18s var(--ease);
+  }
+  .tab:hover {
+    color: var(--text);
   }
   .tab.active {
-    background: var(--surface-3);
-    color: var(--text);
-    font-weight: 600;
+    background: var(--accent-container);
+    color: var(--accent-strong);
+    font-weight: 650;
   }
   .tab-count {
-    margin-left: 5px;
-    font-size: 10px;
+    font-size: 10.5px;
+    font-weight: 650;
     color: var(--text-3);
+    padding: 1px 6px;
+    border-radius: var(--radius-full);
+    background: var(--surface-2);
+  }
+  .tab.active .tab-count {
+    color: var(--accent-strong);
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
   }
 </style>

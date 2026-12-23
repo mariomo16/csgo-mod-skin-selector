@@ -77,32 +77,32 @@
 
 <style>
   .titlebar {
-    height: 36px;
+    height: 34px;
     flex: none;
     display: flex;
     align-items: stretch;
-    background: var(--bg-elev);
-    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border-subtle);
   }
   .titlebar-brand {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 0 12px;
+    padding: 0 14px;
     flex: 1;
     min-width: 0;
   }
   .titlebar-icon {
     width: 16px;
     height: 16px;
-    border-radius: 4px;
+    border-radius: 5px;
     object-fit: contain;
     pointer-events: none;
   }
   .titlebar-title {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
-    color: var(--text-2);
+    color: var(--text-3);
     letter-spacing: 0.02em;
   }
   .titlebar-controls {
@@ -110,7 +110,7 @@
     flex: none;
   }
   .caption-btn {
-    width: 46px;
+    width: 44px;
     border: 0;
     background: transparent;
     color: var(--text-2);
@@ -119,15 +119,15 @@
     justify-content: center;
     cursor: default;
     transition:
-      background 0.1s ease,
-      color 0.1s ease;
+      background 0.12s ease,
+      color 0.12s ease;
   }
   .caption-btn:hover {
-    background: var(--surface-3);
+    background: var(--surface-2);
     color: var(--text);
   }
   .caption-btn:active {
-    background: var(--surface-2);
+    background: var(--surface-3);
   }
   .caption-close:hover {
     background: #e81123;

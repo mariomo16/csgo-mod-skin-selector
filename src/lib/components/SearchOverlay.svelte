@@ -197,7 +197,7 @@
     z-index: 320;
     display: flex;
     justify-content: center;
-    padding-top: 12vh;
+    padding-top: 11vh;
   }
   .search-backdrop {
     position: absolute;
@@ -206,33 +206,55 @@
     height: 100%;
     border: 0;
     padding: 0;
-    background: rgba(4, 6, 10, 0.66);
-    backdrop-filter: blur(3px);
+    background: var(--scrim);
     cursor: default;
+    animation: backdrop-in 0.2s ease both;
+  }
+  @keyframes backdrop-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
   .search-dialog {
     position: relative;
-    width: min(640px, calc(100vw - 48px));
-    max-height: 64vh;
+    width: min(700px, calc(100vw - 48px));
+    max-height: 68vh;
     display: flex;
     flex-direction: column;
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow);
+    background: var(--surface-container-high);
+    border: 0;
+    border-radius: 28px;
+    box-shadow:
+      0 36px 90px -16px rgba(0, 0, 0, 0.88),
+      0 10px 28px rgba(0, 0, 0, 0.5);
     overflow: hidden;
+    animation: search-in 0.24s var(--ease-out) both;
+  }
+  @keyframes search-in {
+    from {
+      opacity: 0;
+      transform: translateY(-16px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
   .search-input-row {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 13px 16px;
-    border-bottom: 1px solid var(--border);
+    gap: 14px;
+    padding: 16px 20px;
+    background: var(--surface-container-high);
+    border-bottom: 1px solid var(--border-subtle);
   }
   .search-icon {
     display: flex;
     align-items: center;
-    color: var(--text-3);
+    color: var(--accent-strong);
   }
   .search-input {
     flex: 1;
@@ -240,7 +262,7 @@
     outline: none;
     background: transparent;
     color: var(--text);
-    font-size: 14px;
+    font-size: 17px;
     font-family: inherit;
   }
   .search-input::placeholder {
@@ -248,47 +270,51 @@
   }
   .search-results {
     overflow-y: auto;
-    padding: 8px;
+    padding: 10px;
+    background: var(--surface-container);
   }
   .search-hint {
-    padding: 22px;
+    padding: 44px 22px;
     text-align: center;
-    font-size: 13px;
+    font-size: 13.5px;
   }
   .result-group {
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
   .result-group-title {
-    font-size: 10px;
+    font-size: 11px;
     text-transform: uppercase;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.07em;
     color: var(--text-3);
-    font-weight: 700;
-    padding: 8px 10px 4px;
+    font-weight: 680;
+    padding: 10px 12px 6px;
   }
   .result {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 14px;
     width: 100%;
-    padding: 6px 10px;
+    padding: 8px 10px;
     border: 0;
-    border-radius: 8px;
+    border-radius: 16px;
     background: transparent;
     color: var(--text);
     cursor: pointer;
     text-align: left;
     font-family: inherit;
+    transition: background 0.14s var(--ease);
   }
-  .result:hover {
-    background: var(--surface-2);
+  .result:hover,
+  .result:focus-visible {
+    background: var(--surface-container-highest);
+    outline: none;
   }
   .result-thumb {
-    width: 44px;
-    height: 30px;
-    border-radius: 6px;
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
+    width: 60px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -297,6 +323,7 @@
     font-size: 11px;
     font-weight: 700;
     color: var(--text-3);
+    padding: 3px;
   }
   .result-thumb img {
     max-width: 100%;
@@ -310,15 +337,16 @@
   .result-text {
     display: flex;
     flex-direction: column;
+    gap: 1px;
     min-width: 0;
     flex: 1;
   }
   .result-title {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
   }
   .result-sub {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--text-3);
   }
 </style>

@@ -26,18 +26,18 @@
   <div class="modal-layer">
     <button class="modal-backdrop" aria-label="Close dialog" onclick={onclose}></button>
     <div
-      class={["modal-box fade-in", { wide }]}
+      class={["modal-box", { wide }]}
       role="dialog"
       aria-modal="true"
       aria-label={title ?? "Dialog"}
     >
       {#if title}
         <header class="modal-head">
-          <div>
+          <div class="modal-titles">
             <h2>{title}</h2>
             {#if subtitle}<p class="modal-subtitle">{subtitle}</p>{/if}
           </div>
-          <button class="btn btn-ghost btn-icon" onclick={onclose} aria-label="Close"><X size={16} /></button>
+          <button class="close-btn" onclick={onclose} aria-label="Close"><X size={20} /></button>
         </header>
       {/if}
       <div class="modal-content">
@@ -66,41 +66,95 @@
     padding: 0;
     margin: 0;
     cursor: default;
-    background: rgba(4, 6, 10, 0.66);
-    backdrop-filter: blur(3px);
+    background: var(--scrim);
+    animation: backdrop-in 0.2s ease both;
+  }
+  @keyframes backdrop-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
   .modal-box {
     position: relative;
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow);
-    width: min(560px, 100%);
+    width: min(580px, 100%);
     max-height: calc(100vh - 56px);
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    border-radius: 28px;
+    background: var(--surface-container-high);
+    box-shadow:
+      0 32px 80px -16px rgba(0, 0, 0, 0.85),
+      0 8px 24px rgba(0, 0, 0, 0.45);
+    animation: modal-in 0.24s var(--ease-out) both;
+  }
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
   .modal-box.wide {
-    width: min(760px, 100%);
+    width: min(800px, 100%);
   }
   .modal-head {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
-    padding: 18px 20px 12px;
+    gap: 14px;
+    padding: 24px 24px 14px;
+  }
+  .modal-titles {
+    min-width: 0;
   }
   .modal-head h2 {
-    font-size: 17px;
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: 660;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
   }
   .modal-subtitle {
     color: var(--text-2);
-    font-size: 12.5px;
-    margin-top: 3px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+  }
+  .close-btn {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    margin: -6px -6px 0 0;
+    border: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: var(--text-2);
+    cursor: pointer;
+    transition:
+      background 0.18s var(--ease),
+      color 0.18s var(--ease);
+  }
+  .close-btn:hover {
+    background: var(--surface-4);
+    color: var(--text);
+  }
+  .close-btn:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
   }
   .modal-content {
-    padding: 4px 20px 20px;
+    padding: 4px 24px 24px;
     overflow-y: auto;
   }
 </style>

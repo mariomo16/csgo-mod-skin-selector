@@ -222,35 +222,45 @@
 <style>
   .cfm-toolbar {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     flex-wrap: wrap;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: 14px;
+    padding: 12px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--surface-container);
   }
   .cfm-list {
     max-height: 320px;
     overflow-y: auto;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--bg-elev);
+    border: 0;
+    border-radius: 18px;
+    background: var(--surface-container);
   }
   .cfm-row {
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding: 6px 10px;
-    border-bottom: 1px solid var(--border);
-    font-size: 12px;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 13px;
     cursor: pointer;
+    transition: background 0.14s var(--ease);
   }
   .cfm-row:last-child {
     border-bottom: 0;
   }
   .cfm-row:hover {
-    background: var(--surface);
+    background: var(--surface-container-highest);
+  }
+  .cfm-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
   }
   .cfm-row.other-row {
-    background: color-mix(in srgb, var(--warn) 4%, transparent);
+    background: color-mix(in srgb, var(--warn) 5%, transparent);
   }
   .cfm-name {
     flex: 1;
@@ -258,14 +268,18 @@
   }
   .cfm-size {
     font-variant-numeric: tabular-nums;
-    font-size: 11px;
+    font-size: 11.5px;
   }
   .cfm-note {
-    margin-top: 12px;
-    line-height: 1.5;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: var(--surface-container);
+    border: 0;
+    line-height: 1.6;
   }
   .pad {
-    padding: 18px 4px;
+    padding: 22px 4px;
   }
   .small {
     font-size: 11.5px;

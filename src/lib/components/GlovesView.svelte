@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { X } from "@lucide/svelte";
+  import { Check, FileText, X } from "@lucide/svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
   import GridToolbar from "#lib/components/GridToolbar.svelte";
   import OptionCard from "#lib/components/OptionCard.svelte";
@@ -92,26 +92,27 @@
     <span class="chip chip-warn">Pick an arm mode first</span>
   {/if}
 
-  <div class="selection-row">
-    <span class="foot-field selected-field">
-      <span class="subtle small selected-label">Selected:</span>
-      <span class={["small ellipsis selected-value", { "selected-name": selectedGlove }]}>
-        {selectedGlove ? gloveTitle(selectedGlove) : "none"}
-      </span>
-    </span>
-    <div class="selection-foot card">
-      <span class="foot-field file-field">
-        <span class="subtle small">File:</span>
-        <span class="mono small ellipsis">
-          {selectedGlove ? fileName(selectedGlove.path) : "No gloves selected"}
+  <div class="selection-bar">
+    <div class={["selection-main", { "has-value": selectedGlove }]}>
+      <span class="selection-icon"><Check size={15} strokeWidth={2.5} /></span>
+      <div class="selection-text">
+        <span class="selection-label">Selected gloves</span>
+        <span class="selection-value ellipsis">
+          {selectedGlove ? gloveTitle(selectedGlove) : "None"}
         </span>
+      </div>
+    </div>
+    <div class="selection-file">
+      <span class="selection-file-icon"><FileText size={14} /></span>
+      <span class="selection-file-name mono">
+        {selectedGlove ? fileName(selectedGlove.path) : "No gloves selected"}
       </span>
       <button
-        class={["clear-btn", { invisible: !selectedGlove }]}
+        class={["selection-clear", { invisible: !selectedGlove }]}
         onclick={() => selectedGlove && selection.setCosmetic("glove", null)}
         aria-label="Clear selection"
       >
-        <X size={18} />
+        <X size={15} />
       </button>
     </div>
   </div>
@@ -164,74 +165,12 @@
   .view {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding-bottom: 30px;
-  }
-  .selection-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-  .selected-name {
-    color: var(--accent-strong);
-  }
-  .foot-field {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-  }
-  .selected-field {
-    flex: 0 0 38%;
-  }
-  .file-field {
-    flex: 1 1 0;
-  }
-  .foot-field > .ellipsis {
-    min-width: 0;
-  }
-  .selection-foot {
-    flex: 1 1 0;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-  }
-  .clear-btn {
-    margin-left: auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--text-2);
-    cursor: pointer;
-    transition: color 0.15s ease;
-  }
-  .clear-btn:hover {
-    border: 0;
-    background: transparent;
-    color: var(--danger);
-  }
-  .invisible {
-    visibility: hidden;
-  }
-  .small {
-    font-size: 11.5px;
-  }
-  .selected-label,
-  .selected-value {
-    font-size: 14px;
-    line-height: 18.2px;
+    gap: 20px;
+    padding-bottom: 40px;
   }
   .grid-wrap {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 18px;
   }
 </style>

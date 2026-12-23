@@ -22,29 +22,3 @@
     <div class="progress-fill" style:width={`${pct}%`}></div>
   </div>
 </div>
-
-<style>
-  .progress {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    width: 100%;
-  }
-  .progress-head {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 12px;
-  }
-  .progress-label {
-    color: var(--text-2);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .progress-detail {
-    color: var(--text-3);
-    flex: none;
-    font-variant-numeric: tabular-nums;
-  }
-</style>

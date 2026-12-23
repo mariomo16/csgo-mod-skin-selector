@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Target, X } from "@lucide/svelte";
+  import { Check, FileText, Target, X } from "@lucide/svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
   import SkinGrid from "#lib/components/SkinGrid.svelte";
   import { catalog } from "#lib/stores/catalog.svelte";
@@ -33,26 +33,27 @@
     <span class="chip chip-warn">Pick a model first</span>
   {/if}
 
-  <div class="selection-row">
-    <span class="foot-field selected-field">
-      <span class="subtle small selected-label">Selected:</span>
-      <span class={["small ellipsis selected-value", { "selected-name": selectedSkin }]}>
-        {selectedSkin ? skinDisplayName(item.label, selectedSkin.displayName) : "none"}
-      </span>
-    </span>
-    <div class="selection-foot card">
-      <span class="foot-field file-field">
-        <span class="subtle small">File:</span>
-        <span class="mono small ellipsis">
-          {selectedSkin ? fileName(selectedSkin.path) : "No skin selected"}
+  <div class="selection-bar">
+    <div class={["selection-main", { "has-value": selectedSkin }]}>
+      <span class="selection-icon"><Check size={15} strokeWidth={2.5} /></span>
+      <div class="selection-text">
+        <span class="selection-label">Selected skin</span>
+        <span class="selection-value ellipsis">
+          {selectedSkin ? skinDisplayName(item.label, selectedSkin.displayName) : "None"}
         </span>
+      </div>
+    </div>
+    <div class="selection-file">
+      <span class="selection-file-icon"><FileText size={14} /></span>
+      <span class="selection-file-name mono">
+        {selectedSkin ? fileName(selectedSkin.path) : "No skin selected"}
       </span>
       <button
-        class={["clear-btn", { invisible: !selectedSkin }]}
+        class={["selection-clear", { invisible: !selectedSkin }]}
         onclick={() => selectedSkin && selection.toggleSkin(item.key, selectedSkin.path)}
         aria-label="Clear selection"
       >
-        <X size={18} />
+        <X size={15} />
       </button>
     </div>
   </div>
@@ -77,69 +78,7 @@
   .view {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding-bottom: 30px;
-  }
-  .selection-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-  .selected-name {
-    color: var(--accent-strong);
-  }
-  .foot-field {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-  }
-  .selected-field {
-    flex: 0 0 38%;
-  }
-  .file-field {
-    flex: 1 1 0;
-  }
-  .foot-field > .ellipsis {
-    min-width: 0;
-  }
-  .selection-foot {
-    flex: 1 1 0;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-  }
-  .clear-btn {
-    margin-left: auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--text-2);
-    cursor: pointer;
-    transition: color 0.15s ease;
-  }
-  .clear-btn:hover {
-    border: 0;
-    background: transparent;
-    color: var(--danger);
-  }
-  .invisible {
-    visibility: hidden;
-  }
-  .small {
-    font-size: 11.5px;
-  }
-  .selected-label,
-  .selected-value {
-    font-size: 14px;
-    line-height: 18.2px;
+    gap: 20px;
+    padding-bottom: 40px;
   }
 </style>

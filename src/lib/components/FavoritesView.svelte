@@ -89,7 +89,10 @@
   {:else}
     {#each groups as group (group.label)}
       <section class="fav-group">
-        <h3 class="fav-title">{group.label} <span class="subtle">({group.items.length})</span></h3>
+        <h3 class="fav-title">
+          {group.label}
+          <span class="fav-count">{group.items.length}</span>
+        </h3>
         {#if group.kind === "gloves"}
           <div class="skin-grid">
             {#each group.items as file (file.path)}
@@ -138,19 +141,32 @@
   .view {
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    padding-bottom: 30px;
+    gap: 28px;
+    padding-bottom: 40px;
   }
   .fav-group {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 16px;
   }
   .fav-title {
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: var(--text-2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    font-weight: 660;
+  }
+  .fav-count {
+    font-size: 11px;
     font-weight: 650;
+    font-family: var(--font);
+    letter-spacing: 0;
+    color: var(--accent-strong);
+    background: var(--accent-container);
+    border-radius: var(--radius-full);
+    padding: 2px 10px;
   }
 </style>

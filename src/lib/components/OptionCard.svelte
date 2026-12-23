@@ -44,39 +44,39 @@
 <div
   class={["option-card", { selected }]}
   style:--rarity={rarityColor(rarity)}
-  style:animation-delay={`${Math.min(index, 12) * 8}ms`}
+  style:animation-delay={`${Math.min(index, 12) * 12}ms`}
 >
-  <button class={["option-main", { "image-cover": imageFit === "cover" }]} onclick={onselect}>
-    {#if src}
-      <img
-        src={src}
-        alt={title}
-        loading="lazy"
-        draggable="false"
-        onerror={() => {
-          failed = true;
-        }}
-      />
-    {:else}
-      <span class="option-placeholder">NO IMAGE</span>
-    {/if}
-    {#if selected}<span class="option-check"><Check size={12} strokeWidth={3} /></span>{/if}
-    {#if badge}<span class="option-badge">{badge}</span>{/if}
-  </button>
-  {#if showFavorite}
-    <button
-      class={["option-heart", { active: favorite }]}
-      onclick={onfavorite}
-      aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
-    >
-      <Heart
-        size={13}
-        strokeWidth={1.5}
-        absoluteStrokeWidth
-        fill={favorite ? "currentColor" : "none"}
-      />
+  <div class="option-media">
+    <button class={["option-main", { "image-cover": imageFit === "cover" }]} onclick={onselect}>
+      {#if src}
+        <img
+          src={src}
+          alt={title}
+          loading="lazy"
+          draggable="false"
+          onerror={() => {
+            failed = true;
+          }}
+        />
+      {:else}
+        <span class="option-placeholder">No image</span>
+      {/if}
     </button>
-  {/if}
+    {#if showFavorite}
+      <button
+        class={["option-heart", { active: favorite }]}
+        onclick={onfavorite}
+        aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
+        aria-pressed={favorite}
+      >
+        <Heart size={16} strokeWidth={2} fill={favorite ? "currentColor" : "none"} />
+      </button>
+    {/if}
+    {#if selected}
+      <span class="option-check" aria-hidden="true"><Check size={15} strokeWidth={3} /></span>
+    {/if}
+    {#if badge}<span class="option-badge">{badge}</span>{/if}
+  </div>
   {#if showName}
     <div class="option-meta">
       <span class="option-title ellipsis">{title}</span>
@@ -90,146 +90,175 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 6px;
     min-width: 0;
-    animation: card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    border-radius: 20px;
+    background: var(--surface-container-low);
+    box-shadow: 0 0 0 1px var(--border-subtle);
+    overflow: hidden;
+    contain: layout style paint;
+    animation: card-in 0.4s var(--ease-out) both;
+    transition:
+      background 0.2s var(--ease),
+      box-shadow 0.2s var(--ease),
+      transform 0.2s var(--ease);
   }
   @keyframes card-in {
     from {
-      transform: translateY(8px) scale(0.985);
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
     }
     to {
+      opacity: 1;
       transform: none;
     }
+  }
+  .option-card:hover {
+    background: var(--surface-container);
+    box-shadow:
+      0 0 0 1px var(--border-subtle),
+      0 14px 30px -20px rgba(0, 0, 0, 0.75);
+    transform: translateY(-2px);
+  }
+  .option-card.selected {
+    background: var(--surface-container);
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 16px 34px -22px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  .option-card.selected:hover {
+    transform: translateY(-1px);
+  }
+  .option-media {
+    position: relative;
   }
   .option-main {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
     aspect-ratio: 16 / 9;
-    padding: 8px;
-    border-radius: 9px;
-    border: 1px solid var(--border);
-    background:
-      radial-gradient(
-        ellipse at 50% 120%,
-        color-mix(in srgb, var(--rarity) 22%, transparent),
-        transparent 60%
-      ),
-      var(--surface);
+    padding: 14px 14px 16px;
+    border: 0;
+    font-family: inherit;
     cursor: pointer;
     overflow: hidden;
-    transition:
-      border-color 0.25s ease,
-      box-shadow 0.3s ease;
+    background:
+      radial-gradient(
+        115% 95% at 50% 112%,
+        color-mix(in srgb, var(--rarity) 40%, transparent),
+        transparent 68%
+      ),
+      linear-gradient(160deg, var(--surface-2), var(--surface-container-low) 75%);
   }
-  .option-main:hover {
-    border-color: var(--border-strong);
-  }
-  .selected .option-main {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent), 0 0 18px var(--accent-soft);
+  .option-main:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--accent);
   }
   .option-main img {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+    transition: transform 0.35s var(--ease-out);
   }
   .option-main.image-cover {
     padding: 0;
   }
   .option-main.image-cover img {
     object-fit: cover;
+    filter: none;
   }
-  .option-main:hover img {
-    transform: scale(1.05);
+  .option-card:hover .option-main img {
+    transform: scale(1.06) rotate(-0.4deg);
   }
   .option-placeholder {
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--text-3);
   }
   .option-check {
     position: absolute;
-    right: 6px;
-    top: 6px;
-    width: 19px;
-    height: 19px;
+    right: 10px;
+    top: 10px;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
     background: var(--accent);
     color: var(--accent-contrast);
-    font-size: 11px;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
   }
   .option-badge {
     position: absolute;
-    left: 6px;
-    bottom: 6px;
-    font-size: 9.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    left: 10px;
+    bottom: 10px;
+    padding: 3px 8px;
+    border-radius: var(--radius-full);
+    font-size: 9px;
     font-weight: 700;
-    background: var(--surface-3);
-    border: 1px solid var(--border-strong);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
     color: var(--text-2);
-    padding: 1px 6px;
-    border-radius: 999px;
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
   }
   .option-heart {
     position: absolute;
-    left: 6px;
-    top: 6px;
-    border: 0;
+    left: 10px;
+    top: 10px;
+    width: 34px;
+    height: 34px;
     padding: 0;
-    background: rgba(10, 13, 19, 0.72);
-    color: var(--text-2);
-    width: 25px;
-    height: 25px;
-    border-radius: 7px;
-    cursor: pointer;
-    display: flex;
+    border: 0;
+    border-radius: 50%;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    line-height: 0;
-    opacity: 0;
+    cursor: pointer;
+    color: var(--text);
+    background: color-mix(in srgb, var(--bg) 60%, transparent);
     transition:
-      opacity 0.25s ease,
-      color 0.25s ease;
+      background 0.18s var(--ease),
+      color 0.18s var(--ease),
+      transform 0.15s var(--ease);
+  }
+  .option-heart:hover {
+    background: var(--surface-4);
+    color: #ff9aa0;
+    transform: scale(1.06);
+  }
+  .option-heart:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+  }
+  .option-heart.active {
+    color: #ff8f96;
+    background: color-mix(in srgb, var(--danger) 26%, var(--bg));
   }
   .option-heart :global(svg) {
     display: block;
     flex: none;
   }
-  .option-card:hover .option-heart,
-  .option-heart.active {
-    opacity: 1;
-  }
-  .option-heart.active {
-    color: var(--accent);
-  }
-  .option-heart:hover {
-    color: var(--accent-strong);
-    background: rgba(10, 13, 19, 0.95);
-  }
   .option-meta {
     display: flex;
     flex-direction: column;
+    gap: 1px;
     min-width: 0;
-    padding: 0 2px;
+    padding: 10px 15px 13px;
   }
   .option-title {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
-    color: var(--text-2);
+    letter-spacing: -0.005em;
+    color: var(--text);
   }
   .option-subtitle {
-    font-size: 11px;
+    font-size: 11.5px;
     color: var(--text-3);
   }
 </style>

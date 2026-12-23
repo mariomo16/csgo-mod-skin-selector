@@ -81,28 +81,38 @@
   .dlg-msg {
     color: var(--text-2);
     font-size: 13.5px;
-    line-height: 1.55;
+    line-height: 1.6;
   }
   .dlg-warn {
     display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 10px;
-    padding: 9px 12px;
-    border-radius: 8px;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 16px;
     background: var(--warn-soft);
-    border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+    border: 0;
     color: var(--warn);
-    font-size: 12.5px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .dlg-warn :global(svg) {
+    flex: none;
+    margin-top: 2px;
   }
   .dlg-actions {
     display: flex;
     justify-content: flex-end;
-    gap: 8px;
-    margin-top: 18px;
+    gap: 10px;
+    margin-top: 24px;
   }
   .prompt-input {
     width: 100%;
-    margin-top: 12px;
+    height: 46px;
+    margin-top: 16px;
+    padding: 0 16px;
+    font-size: 14px;
+    border-radius: var(--radius-full);
+    background: var(--surface-container-highest);
   }
 </style>

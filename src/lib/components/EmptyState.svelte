@@ -29,21 +29,37 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 42px 20px;
-    gap: 6px;
+    padding: 64px 24px;
+    gap: 8px;
     color: var(--text-2);
+    border-radius: 28px;
+    background:
+      radial-gradient(420px 200px at 50% 0%, var(--accent-soft), transparent 75%),
+      var(--surface-container-low);
+    box-shadow: 0 0 0 1px var(--border-subtle);
   }
   .empty-icon {
-    font-size: 30px;
-    opacity: 0.6;
-    margin-bottom: 4px;
-    color: var(--accent);
+    width: 76px;
+    height: 76px;
+    border-radius: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    color: var(--accent-strong);
+    background: var(--accent-container);
   }
   .empty-title {
     color: var(--text);
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 660;
+    letter-spacing: -0.02em;
   }
   .empty-msg {
-    max-width: 420px;
-    font-size: 13px;
+    max-width: 400px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text-2);
   }
 </style>

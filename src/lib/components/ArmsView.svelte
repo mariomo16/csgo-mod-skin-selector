@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Info } from "@lucide/svelte";
+  import { Check, Gamepad2, Info, Sparkles } from "@lucide/svelte";
   import OptionCard from "#lib/components/OptionCard.svelte";
   import { catalog } from "#lib/stores/catalog.svelte";
   import { selection } from "#lib/stores/selection.svelte";
@@ -23,12 +23,24 @@
     <h3 class="block-title">Arm mode</h3>
     <div class="mode-grid">
       <button class={["mode-card", { selected: mode === "csgo" }]} onclick={() => setMode("csgo")}>
-        <span class="mode-name">CS:GO Arms</span>
-        <span class="mode-desc">Custom arms, sleeves and gloves (pick one of each).</span>
+        <span class="mode-icon"><Sparkles size={18} strokeWidth={2} /></span>
+        <span class="mode-text">
+          <span class="mode-name">CS:GO Arms</span>
+          <span class="mode-desc">Custom arms, sleeves and gloves (pick one of each).</span>
+        </span>
+        <span class="mode-radio">
+          {#if mode === "csgo"}<Check size={12} strokeWidth={3} />{/if}
+        </span>
       </button>
       <button class={["mode-card", { selected: mode === "css" }]} onclick={() => setMode("css")}>
-        <span class="mode-name">CS:S Arms (original)</span>
-        <span class="mode-desc">Uses the original CS:S arms.</span>
+        <span class="mode-icon"><Gamepad2 size={18} strokeWidth={2} /></span>
+        <span class="mode-text">
+          <span class="mode-name">CS:S Arms (original)</span>
+          <span class="mode-desc">Uses the original CS:S arms.</span>
+        </span>
+        <span class="mode-radio">
+          {#if mode === "css"}<Check size={12} strokeWidth={3} />{/if}
+        </span>
       </button>
     </div>
     {#if mode === null}
@@ -74,70 +86,137 @@
   .view {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding-bottom: 30px;
+    gap: 20px;
+    padding-bottom: 40px;
   }
   .block {
-    padding: 16px;
+    padding: 28px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 18px;
   }
   .block-title {
-    font-size: 13px;
+    font-size: 12px;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-3);
-    font-weight: 650;
+    letter-spacing: 0.07em;
+    color: var(--text-2);
+    font-weight: 680;
   }
   .mode-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
   }
   .mode-card {
+    position: relative;
     display: flex;
-    flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
+    gap: 16px;
     text-align: left;
-    padding: 16px;
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
-    background: var(--surface-2);
+    padding: 22px;
+    border-radius: 24px;
+    border: 0;
+    background: var(--surface-container-high);
     color: var(--text);
     cursor: pointer;
     font-family: inherit;
     transition:
-      border-color 0.15s ease,
-      box-shadow 0.15s ease;
+      background 0.2s var(--ease),
+      box-shadow 0.2s var(--ease),
+      transform 0.2s var(--ease);
   }
   .mode-card:hover {
-    border-color: var(--border-strong);
+    background: var(--surface-container-highest);
+    transform: translateY(-2px);
+  }
+  .mode-card:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
   }
   .mode-card.selected {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent), 0 0 22px var(--accent-soft);
-    background: var(--accent-soft);
+    background:
+      radial-gradient(300px 150px at 0% 0%, var(--accent-container), transparent 72%),
+      var(--surface-container-high);
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .mode-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 16px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-3);
+    color: var(--text-2);
+    transition:
+      background 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+  .mode-card.selected .mode-icon {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .mode-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
   }
   .mode-name {
+    font-family: var(--font-display);
     font-weight: 650;
-    font-size: 14px;
+    font-size: 15.5px;
+    letter-spacing: -0.015em;
   }
   .mode-desc {
-    font-size: 12px;
+    font-size: 13px;
+    line-height: 1.5;
     color: var(--text-2);
+  }
+  .mode-radio {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--border-strong);
+    color: var(--accent-contrast);
+    background: transparent;
+    transition:
+      background 0.2s var(--ease),
+      border-color 0.2s var(--ease);
+  }
+  .mode-card.selected .mode-radio {
+    background: var(--accent);
+    border-color: var(--accent);
   }
   .note {
     display: flex;
-    gap: 10px;
+    gap: 14px;
     align-items: flex-start;
   }
   .note-icon {
-    color: var(--accent);
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    flex: none;
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-container);
+    color: var(--accent-strong);
+  }
+  .note strong {
+    font-size: 14.5px;
+    font-weight: 640;
   }
   .small {
-    font-size: 12px;
+    font-size: 13px;
+    line-height: 1.55;
+    margin-top: 2px;
   }
 </style>

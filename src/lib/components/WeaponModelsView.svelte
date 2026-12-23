@@ -77,11 +77,12 @@
       {#each slots as [slot, options] (slot)}
         {const picked = $derived(selection.state.weaponPicks[slot])}
         {const pickedOption = $derived(picked ? options.find((o) => o.variant === picked) : undefined)}
-        <section class="slot card">
+        <section class={["slot card", { picked: !!pickedOption }]}>
           <header class="slot-head">
-            <div>
+            <div class="slot-title">
               <h3>{SLOT_META[slot] ?? slot}</h3>
-              <p class="subtle small">
+              <p class={["slot-status", { picked: !!pickedOption }]}>
+                <span class="status-dot"></span>
                 {pickedOption
                   ? `Selected: ${modelLabel(slot, pickedOption.variant, pickedOption.displayName)}`
                   : "No model selected yet"}
@@ -124,28 +125,63 @@
   .view {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 20px;
   }
   .slot-list {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding-bottom: 30px;
+    gap: 20px;
+    padding-bottom: 40px;
   }
   .slot {
-    padding: 16px;
+    padding: 28px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 18px;
+  }
+  .slot.picked {
+    background:
+      radial-gradient(560px 200px at 0% 0%, var(--accent-soft), transparent 72%),
+      var(--surface-container-low);
   }
   .slot-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 14px;
+    flex-wrap: wrap;
   }
-  .small {
-    font-size: 12px;
-    margin-top: 2px;
+  .slot-title {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+  .slot-title h3 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 660;
+    letter-spacing: -0.02em;
+  }
+  .slot-status {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    color: var(--text-3);
+  }
+  .slot-status.picked {
+    color: var(--text-2);
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--border-strong);
+    flex: none;
+  }
+  .slot-status.picked .status-dot {
+    background: var(--success);
+    box-shadow: 0 0 0 4px var(--success-soft);
   }
 </style>

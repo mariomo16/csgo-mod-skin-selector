@@ -233,49 +233,55 @@
   .view {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding-bottom: 30px;
+    gap: 22px;
+    padding-bottom: 40px;
   }
   .loadout-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 18px;
   }
   .loadout-card {
     position: relative;
     overflow: hidden;
-    padding: 15px 16px 13px;
+    padding: 24px;
     display: flex;
     flex-direction: column;
-    gap: 13px;
+    gap: 18px;
+    border-radius: 28px;
+    background: var(--surface-container-low);
+    box-shadow: 0 0 0 1px var(--border-subtle);
+    transition:
+      background 0.2s var(--ease),
+      box-shadow 0.2s var(--ease),
+      transform 0.2s var(--ease);
   }
   .loadout-card:hover {
-    border-color: var(--border-strong);
+    background: var(--surface-container);
+    transform: translateY(-2px);
+    box-shadow:
+      0 0 0 1px var(--border-subtle),
+      0 18px 36px -22px rgba(0, 0, 0, 0.75);
   }
   .loadout-card.active {
-    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
     background:
-      radial-gradient(ellipse at 0% 0%, var(--accent-soft), transparent 60%),
-      var(--surface);
-  }
-  .loadout-card.active::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 3px;
-    background: var(--accent);
+      radial-gradient(360px 180px at 0% 0%, var(--accent-container), transparent 70%),
+      var(--surface-container);
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 20px 40px -24px color-mix(in srgb, var(--accent) 55%, transparent);
   }
   .loadout-head {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
     min-width: 0;
   }
   .head-main {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 3px;
     min-width: 0;
   }
   .name-wrap {
@@ -285,8 +291,10 @@
     min-width: 0;
   }
   .loadout-name {
-    font-size: 14.5px;
-    font-weight: 650;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 660;
+    letter-spacing: -0.02em;
     min-width: 0;
   }
   .saved {
@@ -296,81 +304,89 @@
     flex: none;
   }
   .name-edit {
-    width: 24px;
-    height: 24px;
-    padding: 3px;
+    width: 30px;
+    height: 30px;
+    padding: 6px;
     flex: none;
     color: var(--text-3);
     opacity: 0;
-    transition: opacity 0.12s ease, color 0.12s ease;
+    transition:
+      opacity 0.15s ease,
+      background 0.15s ease,
+      color 0.15s ease;
   }
   .loadout-card:hover .name-edit,
   .name-edit:focus-visible {
     opacity: 1;
   }
   .name-edit:hover:not(:disabled) {
-    background: transparent;
+    background: var(--surface-4);
     color: var(--text);
   }
   .loadout-body {
     display: flex;
     align-items: center;
-    gap: 12px;
-    min-height: 30px;
+    gap: 16px;
+    min-height: 40px;
     min-width: 0;
   }
   .skin-stat {
     display: flex;
-    align-items: baseline;
-    gap: 5px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
     flex: none;
-    padding-right: 12px;
-    border-right: 1px solid var(--border);
+    padding-right: 16px;
+    border-right: 1px solid var(--border-subtle);
   }
   .skin-stat-value {
-    font-size: 23px;
+    font-family: var(--font-display);
+    font-size: 30px;
     font-weight: 700;
     line-height: 1;
+    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
+    color: var(--accent-strong);
   }
   .skin-stat-label {
     font-size: 10px;
-    font-weight: 650;
-    letter-spacing: 0.08em;
+    font-weight: 660;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
     color: var(--text-3);
   }
   .loadout-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 6px;
     min-width: 0;
     align-items: center;
   }
   .loadout-tag {
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.01em;
     color: var(--text-2);
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 2px 8px;
+    background: var(--surface-container-high);
+    border: 0;
+    border-radius: var(--radius-full);
+    padding: 4px 11px;
     white-space: nowrap;
   }
   .loadout-actions {
     display: flex;
-    gap: 5px;
-    padding-top: 11px;
-    border-top: 1px solid var(--border);
+    gap: 8px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-subtle);
     margin-top: auto;
   }
   .loadout-actions .btn {
     flex: 1;
     min-width: 0;
-    padding-inline: 6px;
+    padding-inline: 8px;
+    height: 34px;
   }
   .tiny {
-    font-size: 11px;
+    font-size: 12px;
   }
 </style>

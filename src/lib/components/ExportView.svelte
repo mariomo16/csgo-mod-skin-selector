@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ArrowRight, CircleCheck, CircleX, TriangleAlert } from "@lucide/svelte";
+  import { ArrowRight, CircleCheck, CircleX, FolderOpen, TriangleAlert } from "@lucide/svelte";
   import { onMount } from "svelte";
   import type { UnlistenFn } from "@tauri-apps/api/event";
   import { goto } from "$app/navigation";
@@ -272,10 +272,10 @@
   {#if !completion.complete}
     <section class="card banner-warn">
       <div class="row">
-        <span class="banner-icon"><TriangleAlert size={18} /></span>
+        <span class="banner-icon"><TriangleAlert size={17} /></span>
         <div>
           <strong>Your loadout is not complete yet.</strong>
-          <p class="muted small">
+          <p class="secondary small">
             Missing: {completion.missing.slice(0, 5).join(", ")}{completion.missing.length > 5
               ? ` and ${completion.missing.length - 5} more`
               : ""}
@@ -290,6 +290,7 @@
       <section class="card folder-card">
         <h3 class="block-title">Export folder</h3>
         <div class="path-row">
+          <span class="path-icon"><FolderOpen size={15} /></span>
           <span class="mono small ellipsis" title={exportDir ?? ""}>
             {exportDir ?? "No folder selected yet"}
           </span>
@@ -454,26 +455,45 @@
   .view {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding-bottom: 30px;
+    gap: 20px;
+    padding-bottom: 40px;
   }
   .banner-warn {
-    padding: 14px 16px;
+    padding: 16px 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+    gap: 14px;
+    border: 0;
+    border-radius: 22px;
     background: var(--warn-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 24%, transparent);
+  }
+  .banner-warn .row {
+    align-items: center;
+    gap: 14px;
+  }
+  .banner-warn strong {
+    font-size: 14px;
   }
   .banner-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
     color: var(--warn);
+    background: color-mix(in srgb, var(--warn) 15%, transparent);
+  }
+  .secondary {
+    color: var(--text-2);
   }
   .export-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: 12px;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 20px;
     align-items: start;
   }
   @media (max-width: 1080px) {
@@ -485,95 +505,113 @@
   .side-col {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 20px;
     min-width: 0;
   }
   .folder-card,
   .side-card {
-    padding: 16px;
+    padding: 24px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 16px;
   }
   .block-title {
     font-size: 12px;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-3);
-    font-weight: 650;
+    letter-spacing: 0.07em;
+    color: var(--text-2);
+    font-weight: 680;
   }
   .path-row {
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 8px 10px;
-    min-height: 34px;
+    background: var(--surface-container);
+    border: 0;
+    border-radius: 16px;
+    padding: 12px 16px;
+    min-height: 46px;
     display: flex;
     align-items: center;
+    gap: 11px;
+  }
+  .path-icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--accent-strong);
   }
   .export-hero {
-    padding: 18px;
+    position: relative;
+    overflow: hidden;
+    padding: 30px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 24px;
+    border: 0;
+    border-radius: 28px;
     background:
-      radial-gradient(ellipse at 100% 0%, var(--accent-soft), transparent 55%),
-      var(--surface);
+      radial-gradient(560px 280px at 100% 0%, var(--accent-container), transparent 68%),
+      var(--surface-container);
+    box-shadow: 0 0 0 1px var(--border-subtle);
   }
   .hero-head {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
+    gap: 14px;
     flex-wrap: wrap;
   }
   .hero-titles {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 5px;
     min-width: 0;
   }
   .hero-title {
-    font-size: 16px;
-    font-weight: 650;
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 680;
+    letter-spacing: -0.03em;
   }
   .stat-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
   }
   .stat {
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 10px 12px;
+    background: var(--surface-container-high);
+    border: 0;
+    border-radius: 18px;
+    padding: 14px 16px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
     min-width: 0;
   }
   .stat-label {
     font-size: 10.5px;
+    font-weight: 650;
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.07em;
     color: var(--text-3);
   }
   .stat-value {
-    font-size: 15px;
-    font-weight: 650;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 680;
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
+    color: var(--text);
   }
   .hero-actions {
     display: flex;
-    gap: 8px;
+    gap: 10px;
     flex-wrap: wrap;
     align-items: center;
   }
   .export-cta {
-    min-width: 200px;
+    min-width: 220px;
   }
   .export-note {
     margin-left: auto;
+    font-weight: 550;
   }
   .export-note.ok {
     color: var(--success);
@@ -583,24 +621,29 @@
   }
   .custom-size {
     display: flex;
-    align-items: baseline;
-    gap: 8px;
+    flex-direction: column;
+    gap: 4px;
   }
   .custom-size-value {
-    font-size: 22px;
+    font-family: var(--font-display);
+    font-size: 36px;
     font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
     font-variant-numeric: tabular-nums;
+    color: var(--accent-strong);
   }
   .side-actions {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
+    margin-top: 4px;
   }
   .side-actions .btn {
     justify-content: flex-start;
   }
   .small {
-    font-size: 12px;
+    font-size: 12.5px;
   }
   .warn-text {
     color: var(--warn);

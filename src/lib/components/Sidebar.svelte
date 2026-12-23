@@ -1,7 +1,15 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { Backpack, Heart, LayoutGrid } from "@lucide/svelte";
+  import {
+    ArrowRight,
+    Backpack,
+    Crosshair,
+    Hand,
+    Heart,
+    LayoutGrid,
+    Shirt,
+  } from "@lucide/svelte";
   import { fromAction } from "svelte/attachments";
   import { tooltip } from "#lib/actions/tooltip";
   import { NAV_ORDER } from "#lib/data/constants";
@@ -18,9 +26,9 @@
   ] as const;
 
   const modelsNav = [
-    { key: "/weapons", label: "Weapon Models", path: pathFor.weapons() },
-    { key: "/arms", label: "Arms", path: pathFor.arms() },
-    { key: "/sleeves", label: "Sleeves & Watches", path: pathFor.sleeves() },
+    { key: "/weapons", label: "Weapon Models", icon: Crosshair, path: pathFor.weapons() },
+    { key: "/arms", label: "Arms", icon: Hand, path: pathFor.arms() },
+    { key: "/sleeves", label: "Sleeves & Watches", icon: Shirt, path: pathFor.sleeves() },
   ] as const;
 
   const cssArms = $derived(selection.state.armMode === "css");
@@ -101,15 +109,7 @@
   }
 </script>
 
-<aside class="sidebar">
-  <header class="brand">
-    <img src="/icon.png" alt="" class="brand-logo" />
-    <div class="brand-text">
-      <span class="brand-title">Skin Selector</span>
-      <span class="brand-sub">CS:GO Mod for CS:S</span>
-    </div>
-  </header>
-
+<aside class="drawer">
   <nav class="nav-scroll" aria-label="Main navigation">
     <div class="nav-group">
       {#each primaryNav as item (item.key)}
@@ -125,39 +125,41 @@
               strokeWidth={isActive(item.key) && !item.filled ? 2.5 : 2}
             />
           </span>
-          <span>{item.label}</span>
+          <span class="nav-text">{item.label}</span>
         </button>
       {/each}
     </div>
 
     <div class="nav-group">
-      <div class="nav-label">Models</div>
+      <div class="nav-label">Loadout setup</div>
       {#each modelsNav as item (item.key)}
         {const blocked = $derived(cssArms && item.key === "/sleeves")}
+        {const NavIcon = $derived(item.icon)}
         <button
-          class={["nav-item nav-item-sm", { active: isActive(item.key) }]}
+          class={["nav-item", { active: isActive(item.key) }]}
           aria-disabled={blocked ? "true" : undefined}
           {@attach fromAction(tooltip, () => (blocked ? "Not available with CS:S arms" : ""))}
           onclick={() => {
             if (!blocked) goto(item.path);
           }}
         >
-          <span>{item.label}</span>
+          <span class="nav-icon">
+            <NavIcon size={19} strokeWidth={isActive(item.key) ? 2.4 : 2} />
+          </span>
+          <span class="nav-text">{item.label}</span>
         </button>
       {/each}
     </div>
 
     <div class="nav-group">
-      <div class="group-head">
-        <span>Equipment</span>
-      </div>
+      <div class="nav-label">Equipment</div>
       <button
         class={["nav-item nav-item-sm", { active: isActive("/knife") }]}
         onclick={() => goto(pathFor.knife())}
       >
-        <span>Knife</span>
+        <span class="nav-text">Knife</span>
         {#if selection.state.knifeSkin}
-          <span class="nav-dot"></span>
+          <span class="nav-dot" aria-label="Selected"></span>
         {/if}
       </button>
       <button
@@ -168,170 +170,125 @@
           if (!cssArms) goto(pathFor.gloves());
         }}
       >
-        <span>Gloves</span>
+        <span class="nav-text">Gloves</span>
         {#if selection.state.glove}
-          <span class="nav-dot"></span>
+          <span class="nav-dot" aria-label="Selected"></span>
         {/if}
       </button>
-      {#each groups as group (group.label)}
-        <div class="group-head">
-          <span>{group.label}</span>
-        </div>
+    </div>
+
+    {#each groups as group (group.label)}
+      <div class="nav-group">
+        <div class="nav-label">{group.label}</div>
         {#each group.items as item (item.key)}
           {const path = $derived(pathFor.skin(item))}
           <button
             class={["nav-item nav-item-sm", { active: isActive(path) }]}
             onclick={() => goto(path)}
           >
-            <span>{item.label}</span>
+            <span class="nav-text">{item.label}</span>
             {#if selection.state.skins[item.key]}
-              <span class="nav-dot"></span>
+              <span class="nav-dot" aria-label="Selected"></span>
             {/if}
           </button>
         {/each}
-      {/each}
-    </div>
+      </div>
+    {/each}
   </nav>
 
-  <footer class="sidebar-foot">
-    <div class="progress-line">
-      <span class="progress-label">Loadout</span>
-      <span class="progress-value">{completion.filled}/{completion.total}</span>
+  <footer class="drawer-foot">
+    <div class="loadout-card">
+      <div class="progress-head">
+        <span class="progress-label">Loadout progress</span>
+        <span class="progress-value">{progress}%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style:width={`${progress}%`}></div>
+      </div>
+      <div class="progress-detail">{completion.filled} of {completion.total} slots filled</div>
+      <button
+        class="btn btn-primary export-btn"
+        onclick={() => goto(pathFor.export())}
+        title={completion.complete
+          ? "Everything is selected - review and export"
+          : "Some required selections are missing - review what is left"}
+      >
+        Export to Game
+        <ArrowRight size={16} strokeWidth={2.4} />
+      </button>
     </div>
-    <div class="progress-track">
-      <div class="progress-fill" style:width={`${progress}%`}></div>
-    </div>
-    <button
-      class="btn btn-primary continue-btn"
-      onclick={() => goto(pathFor.export())}
-      title={completion.complete
-        ? "Everything is selected - review and export"
-        : "Some required selections are missing - review what is left"}
-    >
-      Export to Game
-    </button>
   </footer>
 </aside>
 
 <style>
-  .sidebar {
+  .drawer {
     width: var(--sidebar-w);
     flex: none;
     display: flex;
     flex-direction: column;
-    background:
-      linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--surface) 30%, transparent),
-        transparent 240px
-      ),
-      var(--bg-elev);
-    border-right: 1px solid var(--border);
+    background: var(--bg-elev);
+    border-right: 1px solid var(--border-subtle);
     min-height: 0;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    padding: 18px 18px 14px;
-  }
-  .brand-logo {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    object-fit: contain;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-  }
-  .brand-text {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.25;
-    min-width: 0;
-  }
-  .brand-title {
-    font-weight: 650;
-    font-size: 13.5px;
-    letter-spacing: -0.01em;
-    color: var(--text);
-  }
-  .brand-sub {
-    font-size: 10.5px;
-    color: var(--text-3);
-    letter-spacing: 0.01em;
   }
   .nav-scroll {
     flex: 1;
     overflow-y: auto;
-    padding: 2px 12px 16px;
+    padding: 14px 14px 20px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
     min-height: 0;
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
-  }
-  .nav-scroll::-webkit-scrollbar {
-    width: 8px;
-  }
-  .nav-scroll::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--border-strong) 65%, transparent);
-    border: 2px solid transparent;
-    background-clip: padding-box;
-    border-radius: 999px;
-  }
-  .nav-scroll::-webkit-scrollbar-thumb:hover {
-    background: var(--border-strong);
-    background-clip: padding-box;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
   }
   .nav-group {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 2px;
   }
   .nav-label {
-    font-size: 10.5px;
+    font-size: 11px;
+    letter-spacing: 0.055em;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
     color: var(--text-3);
-    font-weight: 650;
-    padding: 6px 10px;
+    font-weight: 660;
+    padding: 4px 16px 6px;
   }
   .nav-item {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     width: 100%;
-    padding: 8px 10px;
+    height: 42px;
+    padding: 0 16px;
     border: 0;
-    border-radius: 9px;
+    border-radius: var(--radius-full);
     background: transparent;
     color: var(--text-2);
-    font-size: 13.5px;
-    font-weight: 500;
     font-family: inherit;
-    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 550;
     text-align: left;
+    cursor: pointer;
     transition:
-      background 0.16s cubic-bezier(0.2, 0.6, 0.2, 1),
-      color 0.16s ease,
-      box-shadow 0.16s ease;
+      background 0.18s var(--ease),
+      color 0.18s var(--ease);
   }
   .nav-item:hover {
-    background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+    background: color-mix(in srgb, var(--surface-3) 62%, transparent);
     color: var(--text);
   }
   .nav-item:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
+    outline: none;
+    box-shadow: var(--ring);
   }
   .nav-item.active {
-    background: var(--accent-soft);
+    background: var(--accent-container);
     color: var(--accent-strong);
-    font-weight: 600;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+    font-weight: 650;
   }
   .nav-item[aria-disabled="true"] {
-    opacity: 0.42;
+    opacity: 0.38;
     cursor: not-allowed;
   }
   .nav-item[aria-disabled="true"]:hover {
@@ -339,114 +296,89 @@
     color: var(--text-2);
   }
   .nav-icon {
-    width: 18px;
+    width: 20px;
+    height: 20px;
     flex: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
+  }
+  .nav-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .nav-item-sm {
-    padding: 6.5px 10px;
+    height: 36px;
+    padding: 0 16px 0 20px;
     font-size: 13px;
-    justify-content: space-between;
+    font-weight: 500;
   }
   .nav-dot {
     width: 6px;
     height: 6px;
     border-radius: 50%;
     background: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
     flex: none;
   }
-  .group-head {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    border-top: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
-    color: var(--text-3);
-    font-size: 10.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-weight: 650;
-    padding: 14px 10px 6px;
-    margin-top: 8px;
+  .drawer-foot {
+    flex: none;
+    padding: 10px 14px 16px;
   }
-  .group-head:first-child {
-    border-top: 0;
-    padding-top: 6px;
-    margin-top: 0;
-  }
-  .sidebar-foot {
-    padding: 13px 16px 16px;
-    border-top: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  .loadout-card {
     display: flex;
     flex-direction: column;
-    gap: 9px;
-    background: linear-gradient(
-      180deg,
-      transparent,
-      color-mix(in srgb, var(--surface) 28%, transparent)
-    );
+    gap: 8px;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    background: var(--surface-container);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-sm);
   }
-  .progress-line {
+  .progress-head {
     display: flex;
-    justify-content: space-between;
     align-items: baseline;
-    font-size: 11px;
-    color: var(--text-2);
+    justify-content: space-between;
+    gap: 8px;
   }
   .progress-label {
-    font-weight: 600;
-    letter-spacing: 0.01em;
+    font-size: 12.5px;
+    font-weight: 620;
+    color: var(--text);
   }
   .progress-value {
+    font-size: 11.5px;
+    font-weight: 650;
     font-variant-numeric: tabular-nums;
-    color: var(--text-3);
-    font-size: 10.5px;
-    font-weight: 600;
+    color: var(--accent-strong);
   }
   .progress-track {
     height: 6px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--surface-3) 80%, transparent);
+    border-radius: var(--radius-full);
+    background: var(--surface-4);
     overflow: hidden;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
   }
   .progress-fill {
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, var(--accent), var(--accent-strong));
-    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
-    transition: width 0.25s cubic-bezier(0.2, 0.6, 0.2, 1);
+    background: var(--accent);
+    transition: width 0.3s var(--ease-out);
   }
-  .continue-btn {
+  .progress-detail {
+    font-size: 11.5px;
+    color: var(--text-3);
+  }
+  .loadout-card .progress-track {
+    background: var(--surface-4);
+  }
+  .loadout-card .progress-fill {
+    background: var(--accent);
+  }
+  .export-btn {
     width: 100%;
-    padding: 10px;
-    border-radius: 10px;
-    border-color: transparent;
-    background: linear-gradient(180deg, var(--accent-strong), var(--accent));
-    box-shadow:
-      0 6px 18px color-mix(in srgb, var(--accent) 22%, transparent),
-      inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    transition:
-      transform 0.16s ease,
-      box-shadow 0.16s ease,
-      filter 0.16s ease;
-  }
-  .continue-btn:hover:not(:disabled) {
-    transform: translateY(-1px);
-    background: linear-gradient(180deg, var(--accent-strong), var(--accent));
-    border-color: transparent;
-    filter: brightness(1.05) saturate(1.04);
-    box-shadow:
-      0 9px 24px color-mix(in srgb, var(--accent) 32%, transparent),
-      inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  }
-  .continue-btn:active:not(:disabled) {
-    transform: translateY(0);
-    box-shadow:
-      0 4px 12px color-mix(in srgb, var(--accent) 20%, transparent),
-      inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    height: 40px;
+    margin-top: 6px;
   }
 </style>
