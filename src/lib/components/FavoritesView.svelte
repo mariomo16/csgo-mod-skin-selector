@@ -1,6 +1,6 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import { Star } from "@lucide/svelte";
+  import { Heart } from "@lucide/svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
   import OptionCard from "#lib/components/OptionCard.svelte";
   import { pathFor } from "#lib/routes";
@@ -75,16 +75,16 @@
   }
 </script>
 
-{#snippet starIcon()}
-  <Star size={30} strokeWidth={1.75} />
+{#snippet heartIcon()}
+  <Heart size={30} strokeWidth={1.75} />
 {/snippet}
 
 <div class="view">
   {#if groups.length === 0}
     <EmptyState
-      icon={starIcon}
+      icon={heartIcon}
       title="No favorites yet"
-      message="Click the star on any skin card to collect it here."
+      message="Click the heart on any skin card to collect it here."
     />
   {:else}
     {#each groups as group (group.label)}

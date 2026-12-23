@@ -133,7 +133,7 @@
               ? "No watches"
               : "No sleeves"}
         message={onlyFavorites
-          ? "Star entries to collect them here."
+          ? "Heart entries to collect them here."
           : query
             ? "Try a different filter."
             : "No variants found in the mod files."}

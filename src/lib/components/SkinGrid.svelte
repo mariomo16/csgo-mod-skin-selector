@@ -87,7 +87,7 @@
       icon={targetIcon}
       title={onlyFavorites ? "No favorites here" : query ? "No matches" : "No skins"}
       message={onlyFavorites
-        ? "Star skins to collect them here."
+        ? "Heart skins to collect them here."
         : query
           ? "Try a different filter."
           : emptyMessage}

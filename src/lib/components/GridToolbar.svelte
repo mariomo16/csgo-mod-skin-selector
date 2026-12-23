@@ -5,8 +5,8 @@
     Check,
     ChevronDown,
     ChevronUp,
+    Heart,
     Search,
-    Star,
     X,
   } from "@lucide/svelte";
   import type { SortOrder } from "#lib/types";
@@ -96,7 +96,7 @@
       onclick={() => (onlyFavorites = !onlyFavorites)}
       title="Show only favorites"
     >
-      <Star size={16} fill={onlyFavorites ? "currentColor" : "none"} />
+      <Heart size={16} fill={onlyFavorites ? "currentColor" : "none"} />
       Favorites
     </button>
   {/if}

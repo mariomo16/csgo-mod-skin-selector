@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Check, Star } from "@lucide/svelte";
+  import { Check, Heart } from "@lucide/svelte";
   import { rarityColor } from "#lib/data/rarities";
 
   interface Props {
@@ -66,12 +66,12 @@
   </button>
   {#if showFavorite}
     <button
-      class="option-star"
+      class="option-heart"
       class:active={favorite}
       onclick={onfavorite}
       aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
     >
-      <Star size={16} fill={favorite ? "currentColor" : "none"} />
+      <Heart size={16} fill={favorite ? "currentColor" : "none"} />
     </button>
   {/if}
   {#if showName}
@@ -178,7 +178,7 @@
     padding: 1px 6px;
     border-radius: 999px;
   }
-  .option-star {
+  .option-heart {
     position: absolute;
     left: 6px;
     top: 6px;
@@ -197,14 +197,14 @@
       opacity 0.25s ease,
       color 0.25s ease;
   }
-  .option-card:hover .option-star,
-  .option-star.active {
+  .option-card:hover .option-heart,
+  .option-heart.active {
     opacity: 1;
   }
-  .option-star.active {
+  .option-heart.active {
     color: var(--gold);
   }
-  .option-star:hover {
+  .option-heart:hover {
     color: var(--gold);
     background: rgba(10, 13, 19, 0.95);
   }

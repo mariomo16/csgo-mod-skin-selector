@@ -244,7 +244,7 @@
         <EmptyState
           title={onlyFavorites ? "No favorites here" : "No matches"}
           message={onlyFavorites
-            ? "Star knife skins to collect them here."
+            ? "Heart knife skins to collect them here."
             : "Try a different filter."}
         />
       {:else}

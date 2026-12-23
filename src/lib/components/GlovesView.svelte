@@ -133,7 +133,7 @@
       <EmptyState
         title={onlyFavorites ? "No favorites here" : query ? "No matches" : "No gloves"}
         message={onlyFavorites
-          ? "Star gloves to collect them here."
+          ? "Heart gloves to collect them here."
           : query
             ? "Try a different filter."
             : "No glove variants found."}

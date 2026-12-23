@@ -176,7 +176,7 @@
       title: "Export to Game",
       subtitle: "Install your loadout into Counter-Strike: Source",
     },
-    "/favorites": { title: "Favorites", subtitle: "Skin you starred" },
+    "/favorites": { title: "Favorites", subtitle: "Skins you hearted" },
   };
 </script>
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { Backpack, LayoutGrid, Star } from "@lucide/svelte";
+  import { Backpack, Heart, LayoutGrid } from "@lucide/svelte";
   import { tooltip } from "#lib/actions/tooltip";
   import { pathFor } from "#lib/routes";
   import { catalog } from "#lib/stores/catalog.svelte";
@@ -12,7 +12,7 @@
   const primaryNav = [
     { key: "/", label: "Overview", icon: LayoutGrid, filled: true, path: pathFor.overview() },
     { key: "/loadouts", label: "Loadouts", icon: Backpack, filled: false, path: pathFor.loadouts() },
-    { key: "/favorites", label: "Favorites", icon: Star, filled: true, path: pathFor.favorites() },
+    { key: "/favorites", label: "Favorites", icon: Heart, filled: true, path: pathFor.favorites() },
   ] as const;
 
   const modelsNav = [
