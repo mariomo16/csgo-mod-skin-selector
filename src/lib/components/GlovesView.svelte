@@ -95,7 +95,7 @@
   <div class="selection-row">
     <span class="foot-field selected-field">
       <span class="subtle small selected-label">Selected:</span>
-      <span class="small ellipsis selected-value" class:selected-name={selectedGlove}>
+      <span class={["small ellipsis selected-value", { "selected-name": selectedGlove }]}>
         {selectedGlove ? gloveTitle(selectedGlove) : "none"}
       </span>
     </span>
@@ -107,8 +107,7 @@
         </span>
       </span>
       <button
-        class="clear-btn"
-        class:invisible={!selectedGlove}
+        class={["clear-btn", { invisible: !selectedGlove }]}
         onclick={() => selectedGlove && selection.setCosmetic("glove", null)}
         aria-label="Clear selection"
       >

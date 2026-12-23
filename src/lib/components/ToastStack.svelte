@@ -12,7 +12,7 @@
 
 <div class="toast-stack" aria-live="polite">
   {#each toasts.items as toast (toast.id)}
-    {@const ToastIcon = icons[toast.kind]}
+    {const ToastIcon = $derived(icons[toast.kind])}
     <button class="toast toast-{toast.kind} fade-in" onclick={() => toasts.dismiss(toast.id)}>
       <span class="toast-icon"><ToastIcon size={15} /></span>
       <span class="toast-msg">{toast.message}</span>

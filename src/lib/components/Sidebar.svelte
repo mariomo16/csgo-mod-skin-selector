@@ -2,6 +2,7 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { Backpack, Heart, LayoutGrid } from "@lucide/svelte";
+  import { fromAction } from "svelte/attachments";
   import { tooltip } from "#lib/actions/tooltip";
   import { NAV_ORDER } from "#lib/data/constants";
   import { pathFor } from "#lib/routes";
@@ -114,8 +115,7 @@
       {#each primaryNav as item (item.key)}
         {const NavIcon = $derived(item.icon)}
         <button
-          class="nav-item"
-          class:active={isActive(item.key)}
+          class={["nav-item", { active: isActive(item.key) }]}
           onclick={() => goto(item.path)}
         >
           <span class="nav-icon">
@@ -135,10 +135,9 @@
       {#each modelsNav as item (item.key)}
         {const blocked = $derived(cssArms && item.key === "/sleeves")}
         <button
-          class="nav-item nav-item-sm"
-          class:active={isActive(item.key)}
+          class={["nav-item nav-item-sm", { active: isActive(item.key) }]}
           aria-disabled={blocked ? "true" : undefined}
-          use:tooltip={blocked ? "Not available with CS:S arms" : ""}
+          {@attach fromAction(tooltip, () => (blocked ? "Not available with CS:S arms" : ""))}
           onclick={() => {
             if (!blocked) goto(item.path);
           }}
@@ -153,8 +152,7 @@
         <span>Equipment</span>
       </div>
       <button
-        class="nav-item nav-item-sm"
-        class:active={isActive("/knife")}
+        class={["nav-item nav-item-sm", { active: isActive("/knife") }]}
         onclick={() => goto(pathFor.knife())}
       >
         <span>Knife</span>
@@ -163,10 +161,9 @@
         {/if}
       </button>
       <button
-        class="nav-item nav-item-sm"
-        class:active={isActive("/gloves")}
+        class={["nav-item nav-item-sm", { active: isActive("/gloves") }]}
         aria-disabled={cssArms ? "true" : undefined}
-        use:tooltip={cssArms ? "Not available with CS:S arms" : ""}
+        {@attach fromAction(tooltip, () => (cssArms ? "Not available with CS:S arms" : ""))}
         onclick={() => {
           if (!cssArms) goto(pathFor.gloves());
         }}
@@ -183,8 +180,7 @@
         {#each group.items as item (item.key)}
           {const path = $derived(pathFor.skin(item))}
           <button
-            class="nav-item nav-item-sm"
-            class:active={isActive(path)}
+            class={["nav-item nav-item-sm", { active: isActive(path) }]}
             onclick={() => goto(path)}
           >
             <span>{item.label}</span>

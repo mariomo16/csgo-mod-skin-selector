@@ -148,7 +148,7 @@
           <span class="chip">Zip · 3.6 GB</span>
           <span class="chip">Extracted · 8.8 GB</span>
           {#if freeBytes !== null}
-            <span class="chip" class:chip-warn={lowSpace}>
+            <span class={["chip", { "chip-warn": lowSpace }]}>
               {lowSpace ? "Low space" : "Drive free"} · {formatBytes(freeBytes)}
             </span>
           {:else}

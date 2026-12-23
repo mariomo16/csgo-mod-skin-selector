@@ -39,9 +39,7 @@
         {confirmRequest.cancelLabel ?? "Cancel"}
       </button>
       <button
-        class="btn"
-        class:btn-danger={confirmRequest.danger}
-        class:btn-primary={!confirmRequest.danger}
+        class={["btn", { "btn-danger": confirmRequest.danger, "btn-primary": !confirmRequest.danger }]}
         onclick={() => dialogs.resolveConfirm(true)}
       >
         {confirmRequest.confirmLabel ?? "Continue"}

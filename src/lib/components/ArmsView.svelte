@@ -22,11 +22,11 @@
   <section class="card block">
     <h3 class="block-title">Arm mode</h3>
     <div class="mode-grid">
-      <button class="mode-card" class:selected={mode === "csgo"} onclick={() => setMode("csgo")}>
+      <button class={["mode-card", { selected: mode === "csgo" }]} onclick={() => setMode("csgo")}>
         <span class="mode-name">CS:GO Arms</span>
         <span class="mode-desc">Custom arms, sleeves and gloves (pick one of each).</span>
       </button>
-      <button class="mode-card" class:selected={mode === "css"} onclick={() => setMode("css")}>
+      <button class={["mode-card", { selected: mode === "css" }]} onclick={() => setMode("css")}>
         <span class="mode-name">CS:S Arms (original)</span>
         <span class="mode-desc">Uses the original CS:S arms.</span>
       </button>

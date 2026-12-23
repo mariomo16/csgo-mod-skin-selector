@@ -42,12 +42,11 @@
 </script>
 
 <div
-  class="option-card"
-  class:selected
+  class={["option-card", { selected }]}
   style:--rarity={rarityColor(rarity)}
   style:animation-delay={`${Math.min(index, 12) * 8}ms`}
 >
-  <button class="option-main" class:image-cover={imageFit === "cover"} onclick={onselect}>
+  <button class={["option-main", { "image-cover": imageFit === "cover" }]} onclick={onselect}>
     {#if src}
       <img
         src={src}
@@ -66,8 +65,7 @@
   </button>
   {#if showFavorite}
     <button
-      class="option-heart"
-      class:active={favorite}
+      class={["option-heart", { active: favorite }]}
       onclick={onfavorite}
       aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
     >

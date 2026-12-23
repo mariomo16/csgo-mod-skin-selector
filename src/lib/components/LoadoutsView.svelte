@@ -173,8 +173,7 @@
         {const parts = $derived(detailParts(loadout.data))}
         {const skins = $derived(skinCount(loadout.data))}
         <article
-          class="loadout-card card"
-          class:active={selection.activeLoadoutName === loadout.name}
+          class={["loadout-card card", { active: selection.activeLoadoutName === loadout.name }]}
         >
           <header class="loadout-head">
             <div class="head-main">

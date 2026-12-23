@@ -76,7 +76,7 @@
   <div class="selection-row">
     <span class="foot-field selected-field">
       <span class="subtle small selected-label">Selected:</span>
-      <span class="small ellipsis selected-value" class:selected-name={selectedSleeve}>
+      <span class={["small ellipsis selected-value", { "selected-name": selectedSleeve }]}>
         {selectedSleeve ? selectedSleeve.displayName : "none"}
       </span>
     </span>
@@ -88,8 +88,7 @@
         </span>
       </span>
       <button
-        class="clear-btn"
-        class:invisible={!selectedSleeve}
+        class={["clear-btn", { invisible: !selectedSleeve }]}
         onclick={() => selectedSleeve && selection.setCosmetic("sleeve", null)}
         aria-label="Clear selection"
       >
@@ -102,8 +101,7 @@
     <div class="tabs">
       {#each [["sleeves", "Sleeves"], ["watches", "Watches"]] as const as [key, label] (key)}
         <button
-          class="tab"
-          class:active={sleeveTab === key}
+          class={["tab", { active: sleeveTab === key }]}
           onclick={() => (sleeveTab = key)}
         >
           {label}

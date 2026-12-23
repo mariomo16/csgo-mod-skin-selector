@@ -26,8 +26,7 @@
   <div class="modal-layer">
     <button class="modal-backdrop" aria-label="Close dialog" onclick={onclose}></button>
     <div
-      class="modal-box fade-in"
-      class:wide
+      class={["modal-box fade-in", { wide }]}
       role="dialog"
       aria-modal="true"
       aria-label={title ?? "Dialog"}

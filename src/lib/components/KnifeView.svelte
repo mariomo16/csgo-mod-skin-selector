@@ -201,7 +201,7 @@
   <div class="selection-row">
     <span class="foot-field selected-field">
       <span class="subtle small selected-label">Selected:</span>
-      <span class="small ellipsis selected-value" class:selected-name={selectedSkin || picked}>
+      <span class={["small ellipsis selected-value", { "selected-name": selectedSkin || picked }]}>
         {selectedSkin
           ? `${weaponLabel} ${skinDisplayName(weaponLabel, selectedSkin.displayName)}`
           : picked
@@ -217,8 +217,7 @@
         </span>
       </span>
       <button
-        class="clear-btn"
-        class:invisible={!picked && !selectedSkin}
+        class={["clear-btn", { invisible: !picked && !selectedSkin }]}
         onclick={clearAll}
         aria-label="Clear selection"
       >

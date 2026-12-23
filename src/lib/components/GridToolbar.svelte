@@ -91,8 +91,7 @@
   </div>
   {#if showFavorites}
     <button
-      class="btn fav-filter"
-      class:active={onlyFavorites}
+      class={["btn fav-filter", { active: onlyFavorites }]}
       onclick={() => (onlyFavorites = !onlyFavorites)}
       title="Show only favorites"
     >
@@ -102,8 +101,7 @@
   {/if}
   <div class="sort-select" bind:this={sortEl}>
     <button
-      class="sort-trigger"
-      class:open={sortOpen}
+      class={["sort-trigger", { open: sortOpen }]}
       aria-haspopup="listbox"
       aria-expanded={sortOpen}
       aria-label={`Sort ${sortLabel}: ${sortText}`}
@@ -123,8 +121,7 @@
       <div class="sort-menu" role="listbox" aria-label={`Sort ${sortLabel}`}>
         {#each visibleSortOptions as option (option.value)}
           <button
-            class="sort-option"
-            class:active={sort === option.value}
+            class={["sort-option", { active: sort === option.value }]}
             role="option"
             aria-selected={sort === option.value}
             onclick={() => pickSort(option.value)}

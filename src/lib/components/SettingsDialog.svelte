@@ -86,8 +86,7 @@
         </div>
         <div class="row">
           <button
-            class="btn btn-sm btn-ghost"
-            class:invisible={!settings.exportDir}
+            class={["btn btn-sm btn-ghost", { invisible: !settings.exportDir }]}
             disabled={!settings.exportDir}
             onclick={() => userData.updateSettings({ exportDir: null })}
           >
