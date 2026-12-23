@@ -20,7 +20,6 @@
     { key: "/weapons", label: "Weapon Models", path: pathFor.weapons() },
     { key: "/arms", label: "Arms", path: pathFor.arms() },
     { key: "/sleeves", label: "Sleeves & Watches", path: pathFor.sleeves() },
-    { key: "/gloves", label: "Gloves", path: pathFor.gloves() },
   ] as const;
 
   const cssArms = $derived(selection.state.armMode === "css");
@@ -134,8 +133,7 @@
     <div class="nav-group">
       <div class="nav-label">Models</div>
       {#each modelsNav as item (item.key)}
-        {@const blocked =
-          cssArms && (item.key === "/sleeves" || item.key === "/gloves")}
+        {@const blocked = cssArms && item.key === "/sleeves"}
         <button
           class="nav-item nav-item-sm"
           class:active={isActive(item.key)}
@@ -150,42 +148,51 @@
       {/each}
     </div>
 
-    {#if groups.length > 0}
-      <div class="nav-group">
-        <div class="group-head">
-          <span>Melee</span>
-        </div>
-        <button
-          class="nav-item nav-item-sm"
-          class:active={isActive("/knife")}
-          onclick={() => goto(pathFor.knife())}
-        >
-          <span>Knife</span>
-          {#if selection.state.knifeSkin}
-            <span class="nav-dot"></span>
-          {/if}
-        </button>
-        {#each groups as group (group.label)}
-          <div class="group-head">
-            <span>{group.label}</span>
-            <span class="group-count">{group.items.length}</span>
-          </div>
-          {#each group.items as item (item.key)}
-            {@const path = pathFor.skin(item)}
-            <button
-              class="nav-item nav-item-sm"
-              class:active={isActive(path)}
-              onclick={() => goto(path)}
-            >
-              <span>{item.label}</span>
-              {#if selection.state.skins[item.key]}
-                <span class="nav-dot"></span>
-              {/if}
-            </button>
-          {/each}
-        {/each}
+    <div class="nav-group">
+      <div class="group-head">
+        <span>Equipment</span>
       </div>
-    {/if}
+      <button
+        class="nav-item nav-item-sm"
+        class:active={isActive("/knife")}
+        onclick={() => goto(pathFor.knife())}
+      >
+        <span>Knife</span>
+        {#if selection.state.knifeSkin}
+          <span class="nav-dot"></span>
+        {/if}
+      </button>
+      <button
+        class="nav-item nav-item-sm"
+        class:active={isActive("/gloves")}
+        aria-disabled={cssArms ? "true" : undefined}
+        use:tooltip={cssArms ? "Not available with CS:S arms" : ""}
+        onclick={() => {
+          if (!cssArms) goto(pathFor.gloves());
+        }}
+      >
+        <span>Gloves</span>
+      </button>
+      {#each groups as group (group.label)}
+        <div class="group-head">
+          <span>{group.label}</span>
+          <span class="group-count">{group.items.length}</span>
+        </div>
+        {#each group.items as item (item.key)}
+          {@const path = pathFor.skin(item)}
+          <button
+            class="nav-item nav-item-sm"
+            class:active={isActive(path)}
+            onclick={() => goto(path)}
+          >
+            <span>{item.label}</span>
+            {#if selection.state.skins[item.key]}
+              <span class="nav-dot"></span>
+            {/if}
+          </button>
+        {/each}
+      {/each}
+    </div>
   </nav>
 
   <footer class="sidebar-foot">
