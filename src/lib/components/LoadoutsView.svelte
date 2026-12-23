@@ -170,8 +170,8 @@
   {:else}
     <div class="loadout-grid">
       {#each loadouts as loadout (loadout.name)}
-        {@const parts = detailParts(loadout.data)}
-        {@const skins = skinCount(loadout.data)}
+        {const parts = $derived(detailParts(loadout.data))}
+        {const skins = $derived(skinCount(loadout.data))}
         <article
           class="loadout-card card"
           class:active={selection.activeLoadoutName === loadout.name}

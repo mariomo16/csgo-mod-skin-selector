@@ -112,7 +112,7 @@
   <nav class="nav-scroll" aria-label="Main navigation">
     <div class="nav-group">
       {#each primaryNav as item (item.key)}
-        {@const NavIcon = item.icon}
+        {const NavIcon = $derived(item.icon)}
         <button
           class="nav-item"
           class:active={isActive(item.key)}
@@ -133,7 +133,7 @@
     <div class="nav-group">
       <div class="nav-label">Models</div>
       {#each modelsNav as item (item.key)}
-        {@const blocked = cssArms && item.key === "/sleeves"}
+        {const blocked = $derived(cssArms && item.key === "/sleeves")}
         <button
           class="nav-item nav-item-sm"
           class:active={isActive(item.key)}
@@ -181,7 +181,7 @@
           <span>{group.label}</span>
         </div>
         {#each group.items as item (item.key)}
-          {@const path = pathFor.skin(item)}
+          {const path = $derived(pathFor.skin(item))}
           <button
             class="nav-item nav-item-sm"
             class:active={isActive(path)}

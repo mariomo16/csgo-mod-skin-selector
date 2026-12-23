@@ -141,7 +141,7 @@
     {:else}
       <div class="option-grid">
         {#each filtered as file, i (file.path)}
-          {@const glove = gloveInfo(file.displayName)}
+          {const glove = $derived(gloveInfo(file.displayName))}
             <OptionCard
               title={glove?.name ?? file.displayName}
               subtitle={glove?.className ?? "Gloves"}

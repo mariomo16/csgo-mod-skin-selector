@@ -93,7 +93,7 @@
         {#if group.kind === "gloves"}
           <div class="skin-grid">
             {#each group.items as file (file.path)}
-              {@const glove = gloveInfo(file.displayName)}
+              {const glove = $derived(gloveInfo(file.displayName))}
               <OptionCard
                 title={glove?.name ?? file.displayName}
                 subtitle={glove?.className ?? "Gloves"}

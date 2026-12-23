@@ -75,8 +75,8 @@
   {:else}
     <div class="slot-list">
       {#each slots as [slot, options] (slot)}
-        {@const picked = selection.state.weaponPicks[slot]}
-        {@const pickedOption = picked ? options.find((o) => o.variant === picked) : undefined}
+        {const picked = $derived(selection.state.weaponPicks[slot])}
+        {const pickedOption = $derived(picked ? options.find((o) => o.variant === picked) : undefined)}
         <section class="slot card">
           <header class="slot-head">
             <div>
