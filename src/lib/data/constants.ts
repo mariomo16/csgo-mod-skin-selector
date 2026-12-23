@@ -337,9 +337,12 @@ export const NAV_ORDER: Record<string, number> = {
   "MAG-7": 45,
 };
 
+const SHOTGUN_WEAPONS = new Set(["Nova", "Sawed-Off", "XM1014", "MAG-7"]);
+
 export function navGroupFor(displayName: string): string {
+  if (SHOTGUN_WEAPONS.has(displayName)) return "Shotguns";
   const order = NAV_ORDER[displayName] ?? 99;
-  if (order >= 40) return "Heavy";
+  if (order >= 40) return "Machine Guns";
   if (order >= 30) return "Pistols";
   if (order >= 20) return "SMGs";
   if (order >= 10) return "Snipers";
