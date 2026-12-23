@@ -172,6 +172,9 @@
         }}
       >
         <span>Gloves</span>
+        {#if selection.state.glove}
+          <span class="nav-dot"></span>
+        {/if}
       </button>
       {#each groups as group (group.label)}
         <div class="group-head">
