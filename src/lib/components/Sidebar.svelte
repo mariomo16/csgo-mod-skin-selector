@@ -179,7 +179,6 @@
       {#each groups as group (group.label)}
         <div class="group-head">
           <span>{group.label}</span>
-          <span class="group-count">{group.items.length}</span>
         </div>
         {#each group.items as item (item.key)}
           {@const path = pathFor.skin(item)}
@@ -343,10 +342,6 @@
     font-weight: 650;
     padding: 10px 8px 4px;
     margin-top: 4px;
-  }
-  .group-count {
-    margin-left: auto;
-    font-variant-numeric: tabular-nums;
   }
   .sidebar-foot {
     padding: 12px 16px 16px;
