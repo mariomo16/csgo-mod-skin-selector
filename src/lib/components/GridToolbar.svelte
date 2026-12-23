@@ -195,6 +195,9 @@
   .fav-filter {
     height: var(--toolbar-h);
     padding-left: 10px;
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease;
   }
   .sort-select {
     position: relative;
