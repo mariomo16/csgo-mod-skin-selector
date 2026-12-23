@@ -1,13 +1,10 @@
 import { api } from "#lib/api";
 import type {
-  ExportHistoryEntry,
   LoadoutSnapshot,
   SavedLoadout,
   Settings,
   UserData,
 } from "#lib/types";
-
-const EXPORT_HISTORY_LIMIT = 10;
 
 export const DEFAULT_SETTINGS: Settings = {
   exportDir: null,
@@ -23,7 +20,6 @@ export const DEFAULT_SETTINGS: Settings = {
 class UserDataStore {
   data = $state<UserData | null>(null);
   loadouts = $state<Record<string, SavedLoadout>>({});
-  exportHistory = $state<ExportHistoryEntry[]>([]);
   loaded = $state(false);
   private timer: ReturnType<typeof setTimeout> | null = null;
   /** Loadout name -> .loadout file path, so saves overwrite the same file. */
@@ -32,24 +28,7 @@ class UserDataStore {
   async load(): Promise<void> {
     this.data = await api.loadUserData();
     await this.loadSavedLoadouts();
-    await this.loadExportHistory();
     this.loaded = true;
-  }
-
-  /** Export history lives in its own JSON file, not in user-data.json. */
-  private async loadExportHistory(): Promise<void> {
-    this.exportHistory = (await api.loadExportHistory().catch(() => [])).slice(
-      0,
-      EXPORT_HISTORY_LIMIT,
-    );
-  }
-
-  private async persistExportHistory(): Promise<void> {
-    try {
-      await api.saveExportHistory([...this.exportHistory]);
-    } catch (err) {
-      console.error("Could not save export history", err);
-    }
   }
 
   /** Saved loadouts live as .loadout files in the loadouts folder. */
@@ -172,15 +151,10 @@ class UserDataStore {
     return "ok";
   }
 
-  recordExport(entry: ExportHistoryEntry): void {
+  rememberExportDir(dir: string): void {
     if (!this.data) return;
-    this.exportHistory = [entry, ...this.exportHistory].slice(
-      0,
-      EXPORT_HISTORY_LIMIT,
-    );
-    this.data.lastExportDir = entry.exportDir;
+    this.data.lastExportDir = dir;
     this.scheduleSave();
-    void this.persistExportHistory();
   }
 
   scheduleSave(delay = 400): void {

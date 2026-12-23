@@ -18,27 +18,6 @@ pub fn load_user_data(state: State<'_, AppState>) -> UserData {
     state.load_user_data()
 }
 
-const EXPORT_HISTORY_LIMIT: usize = 10;
-
-#[tauri::command]
-pub fn load_export_history(state: State<'_, AppState>) -> AppResult<Vec<Value>> {
-    match fs::read_to_string(state.export_history_path()) {
-        Ok(raw) => Ok(serde_json::from_str(&raw).unwrap_or_default()),
-        Err(_) => Ok(Vec::new())
-    }
-}
-
-#[tauri::command]
-pub fn save_export_history(state: State<'_, AppState>, entries: Vec<Value>) -> AppResult<()> {
-    let path = state.export_history_path();
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)?;
-    }
-    let capped = &entries[..entries.len().min(EXPORT_HISTORY_LIMIT)];
-    fs::write(&path, serde_json::to_string_pretty(&capped)?)?;
-    Ok(())
-}
-
 fn merge_preserving_mod_dir(current: &mut UserData, incoming: UserData) {
     let mod_dir = current.mod_dir.take();
     *current = incoming;

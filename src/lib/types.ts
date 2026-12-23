@@ -133,14 +133,6 @@ export interface UserData {
   lastExportDir: string | null;
 }
 
-export interface ExportHistoryEntry {
-  id: string;
-  timestamp: number;
-  loadoutName: string;
-  exportDir: string;
-  fileCount: number;
-}
-
 export interface LoadoutSnapshot {
   weaponPicks: Record<string, string>;
   selectedSkins: Record<string, string>;

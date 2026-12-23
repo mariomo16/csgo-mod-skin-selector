@@ -5,7 +5,6 @@ import type {
   BackupResult,
   DeleteResult,
   DiffResult,
-  ExportHistoryEntry,
   ExportProgress,
   ExportResult,
   ExportScan,
@@ -44,9 +43,6 @@ export const api = {
   // User data + loadout files
   loadUserData: () => invoke<UserData>("load_user_data"),
   saveUserData: (data: UserData) => invoke<void>("save_user_data", { data }),
-  loadExportHistory: () => invoke<ExportHistoryEntry[]>("load_export_history"),
-  saveExportHistory: (entries: ExportHistoryEntry[]) =>
-    invoke<void>("save_export_history", { entries }),
   listLoadoutFiles: () => invoke<LoadoutFileInfo[]>("list_loadout_files"),
   saveLoadoutFile: (path: string | null, name: string, snapshot: unknown) =>
     invoke<string>("save_loadout_file", { path, name, snapshot }),

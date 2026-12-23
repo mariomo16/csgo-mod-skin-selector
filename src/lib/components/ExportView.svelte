@@ -15,7 +15,7 @@
   import { ui } from "#lib/stores/ui.svelte";
   import { userData } from "#lib/stores/userData.svelte";
   import type { DiffResult, ExportProgress, ExportScan } from "#lib/types";
-  import { formatBytes, formatRelative } from "#lib/utils/format";
+  import { formatBytes } from "#lib/utils/format";
   import { fileName } from "#lib/utils/names";
 
   const exportDir = $derived(userData.settings.exportDir);
@@ -216,13 +216,7 @@
       const result = await api.exportFiles(pathsToExport, dir);
       exportedCount = result.count;
       exportPhase = "success";
-      userData.recordExport({
-        id: `exp-${Date.now()}`,
-        timestamp: Date.now(),
-        loadoutName: selection.activeLoadoutName ?? "Unnamed loadout",
-        exportDir: dir,
-        fileCount: result.count,
-      });
+      userData.rememberExportDir(dir);
       userData.saveSession(selection.toSnapshot(selection.activeLoadoutName ?? undefined));
       toasts.success(`${result.count} file(s) exported.`);
       await refresh();
@@ -388,27 +382,6 @@
             Save / share loadout
           </button>
         </div>
-      </section>
-
-      <section class="card side-card">
-        <h3 class="block-title">Export history</h3>
-        {#if userData.exportHistory.length > 0}
-          <ul class="history">
-            {#each userData.exportHistory.slice(0, 6) as entry (entry.id)}
-              <li>
-                <span class="history-dot"></span>
-                <div class="history-main">
-                  <span class="history-name ellipsis">{entry.loadoutName}</span>
-                  <span class="subtle tiny">
-                    {formatRelative(entry.timestamp)} · {entry.fileCount} files
-                  </span>
-                </div>
-              </li>
-            {/each}
-          </ul>
-        {:else}
-          <p class="muted small">No exports yet.</p>
-        {/if}
       </section>
     </aside>
   </div>
@@ -608,46 +581,8 @@
   .small {
     font-size: 12px;
   }
-  .tiny {
-    font-size: 11px;
-  }
   .warn-text {
     color: var(--warn);
-  }
-  .history {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .history li {
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-    padding: 7px 2px;
-    border-bottom: 1px solid var(--border);
-  }
-  .history li:last-child {
-    border-bottom: 0;
-  }
-  .history-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--success);
-    flex: none;
-    margin-top: 6px;
-  }
-  .history-main {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .history-name {
-    font-size: 12.5px;
-    font-weight: 600;
   }
   .success-line {
     display: flex;

@@ -39,8 +39,6 @@ pub fn run() {
             // User data & loadout files
             commands::data::load_user_data,
             commands::data::save_user_data,
-            commands::data::load_export_history,
-            commands::data::save_export_history,
             commands::data::list_loadout_files,
             commands::data::save_loadout_file,
             commands::data::read_loadout_file,

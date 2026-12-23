@@ -44,10 +44,6 @@ impl AppState {
         self.base_dir.join("loadouts")
     }
 
-    pub fn export_history_path(&self) -> PathBuf {
-        self.base_dir.join("export-history.json")
-    }
-
     pub fn load_user_data(&self) -> UserData {
         let _guard = self.lock.lock().unwrap_or_else(|p| p.into_inner());
         self.read_user_data_unlocked()
