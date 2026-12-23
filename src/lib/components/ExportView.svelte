@@ -334,13 +334,6 @@
                 nothing yet
               {/if}
             </span>
-            {#if scan?.manifest}
-              {#if upToDate}
-                <span class="stat-status ok">up to date</span>
-              {:else if exportDiff}
-                <span class="stat-status">differs from loadout</span>
-              {/if}
-            {/if}
           </div>
         </div>
 
@@ -348,7 +341,6 @@
           <button
             class="btn btn-primary btn-lg export-cta"
             disabled={!completion.complete || exporting || upToDate}
-            title={upToDate ? "No changes since your last export" : undefined}
             onclick={exportNow}
           >
             <ArrowRight size={13} strokeWidth={2.5} />
@@ -372,10 +364,12 @@
               Play CS:S
             </button>
           {/if}
+          {#if upToDate}
+            <span class="export-note ok small">No changes since your last export.</span>
+          {:else if exportDiff}
+            <span class="export-note warn small">Differs from loadout.</span>
+          {/if}
         </div>
-        {#if upToDate}
-          <p class="export-note subtle small">No changes since your last export.</p>
-        {/if}
       </section>
     </div>
 
@@ -569,13 +563,6 @@
     font-weight: 650;
     font-variant-numeric: tabular-nums;
   }
-  .stat-status {
-    font-size: 11px;
-    color: var(--warn);
-  }
-  .stat-status.ok {
-    color: var(--success);
-  }
   .hero-actions {
     display: flex;
     gap: 8px;
@@ -586,7 +573,13 @@
     min-width: 200px;
   }
   .export-note {
-    margin-top: -8px;
+    margin-left: auto;
+  }
+  .export-note.ok {
+    color: var(--success);
+  }
+  .export-note.warn {
+    color: var(--warn);
   }
   .custom-size {
     display: flex;
