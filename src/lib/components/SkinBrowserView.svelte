@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Target, X } from "@lucide/svelte";
+  import { File, Target, X } from "@lucide/svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
   import SkinGrid from "#lib/components/SkinGrid.svelte";
   import { catalog } from "#lib/stores/catalog.svelte";
@@ -42,7 +42,7 @@
     </span>
     <div class="selection-foot card">
       <span class="foot-field file-field">
-        <span class="subtle small">File:</span>
+        <File size={14} class="subtle" />
         <span class="mono small ellipsis">
           {selectedSkin ? fileName(selectedSkin.path) : "No skin selected"}
         </span>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { X } from "@lucide/svelte";
+  import { File, X } from "@lucide/svelte";
   import EmptyState from "#lib/components/EmptyState.svelte";
   import GridToolbar from "#lib/components/GridToolbar.svelte";
   import OptionCard from "#lib/components/OptionCard.svelte";
@@ -211,7 +211,7 @@
     </span>
     <div class="selection-foot card">
       <span class="foot-field file-field">
-        <span class="subtle small">File:</span>
+        <File size={14} class="subtle" />
         <span class="mono small ellipsis">
           {selectedFile ?? "No knife selected"}
         </span>
