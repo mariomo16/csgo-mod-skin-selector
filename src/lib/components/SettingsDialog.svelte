@@ -17,14 +17,14 @@
   });
 
   const accents = [
-    ["orange", "Orange (default)"],
-    ["blue", "Blue"],
-    ["green", "Green"],
-    ["purple", "Purple"],
-    ["red", "Red"],
-    ["gold", "Gold"],
-    ["pink", "Pink"],
-    ["teal", "Teal"],
+    ["orange", "Orange (default)", "#f08a24"],
+    ["blue", "Blue", "#4d9fff"],
+    ["green", "Green", "#3ecf8e"],
+    ["purple", "Purple", "#a78bfa"],
+    ["red", "Red", "#f0565e"],
+    ["gold", "Gold", "#d9a441"],
+    ["pink", "Pink", "#f472b6"],
+    ["teal", "Teal", "#2dd4bf"],
   ] as const;
 
   const cardSizes = [
@@ -110,15 +110,19 @@
           <span class="setting-label">Accent color</span>
           <span class="setting-desc">The highlight color used across the app.</span>
         </div>
-        <select
-          class="select"
-          value={settings.accent}
-          onchange={(e) => userData.updateSettings({ accent: e.currentTarget.value })}
-        >
-          {#each accents as [value, label] (value)}
-            <option {value}>{label}</option>
+        <div class="swatches" role="group" aria-label="Accent color">
+          {#each accents as [value, label, color] (value)}
+            <button
+              type="button"
+              class={["swatch", { active: settings.accent === value }]}
+              style={`--swatch: ${color}`}
+              title={label}
+              aria-label={label}
+              aria-pressed={settings.accent === value}
+              onclick={() => userData.updateSettings({ accent: value })}
+            ></button>
           {/each}
-        </select>
+        </div>
       </div>
       <div class="setting-row">
         <div class="setting-info">
@@ -292,6 +296,46 @@
   .setting-path {
     max-width: none;
     overflow-wrap: anywhere;
+  }
+  .swatches {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .swatch {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--swatch);
+    cursor: pointer;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+  .swatch:hover {
+    transform: scale(1.1);
+  }
+  .swatch.active {
+    box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--swatch);
+  }
+  .swatch.active::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 4px;
+    width: 5px;
+    height: 10px;
+    border: solid var(--accent-contrast);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .swatch:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 5px;
   }
   .segmented {
     display: inline-flex;
