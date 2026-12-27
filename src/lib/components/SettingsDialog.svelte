@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { invoke } from "@tauri-apps/api/core";
   import { open } from "@tauri-apps/plugin-dialog";
   import Dialog from "#lib/components/Dialog.svelte";
   import { api } from "#lib/api";
@@ -31,6 +32,12 @@
     ["normal", "Normal"],
     ["large", "Large"],
   ] as const;
+
+  function openLink(event: MouseEvent) {
+    event.preventDefault();
+    const { href } = event.currentTarget as HTMLAnchorElement;
+    invoke("open_url_cmd", { url: href }).catch(console.error);
+  }
 
   async function chooseExportDir() {
     const picked = await open({ directory: true, multiple: false });
@@ -239,11 +246,10 @@
     <section class="setting-section about">
       <h3 class="section-title">About</h3>
       <p class="muted small">
-        <strong>[CS:GO Mod] for CS:S - Skin Selector</strong> v{appVersion || "0.1.0"} ·
-        unofficial community tool. Mod by TheZombieDon. Skin data & images from bymykel/CSGO-API.
+        <strong>Skin Selector for CS:GO Mod</strong> by <a href="https://github.com/mariomo16" onclick={openLink}>mariomo16</a>.<br />
+        Unofficial community tool. <a href="https://gamebanana.com/mods/217513" onclick={openLink}>[CS:GO Mod] for CS:S</a> by TheZombieDon. Skin data & images from <a href="https://github.com/ByMykel/CSGO-API" onclick={openLink}>ByMykel/CSGO-API</a>.<br />
         Not affiliated with Valve Corporation.
       </p>
-      <p class="muted small">Built with ❤️ by <a href="https://github.com/mariomo16" target="_blank" rel="noopener noreferrer">mariomo16</a>.</p>
     </section>
   </div>
 </Dialog>
