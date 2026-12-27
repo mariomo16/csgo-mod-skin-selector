@@ -377,3 +377,6 @@ export function buildNavSkinItems(): NavSkinItem[] {
 
 export const MOD_DOWNLOAD_URL =
   "https://1drv.ms/u/c/080206807860f8f2/IQBkidnUnkF-S5wm1xbIJQcgAXIfeI79sy9u-j3tE1iXqT0";
+
+export const GITHUB_LATEST_RELEASE_URL =
+  "https://api.github.com/repos/mariomo16/csgo-mod-skin-selector/releases/latest";

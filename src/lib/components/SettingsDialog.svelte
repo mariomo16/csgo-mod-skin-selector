@@ -3,6 +3,7 @@
   import { open } from "@tauri-apps/plugin-dialog";
   import Dialog from "#lib/components/Dialog.svelte";
   import { api } from "#lib/api";
+  import { GITHUB_LATEST_RELEASE_URL } from "#lib/data/constants";
   import { dialogs } from "#lib/stores/dialogs.svelte";
   import { toasts } from "#lib/stores/toasts.svelte";
   import { ui } from "#lib/stores/ui.svelte";
@@ -26,12 +27,48 @@
 
   const settings = $derived(userData.settings);
   let appVersion = $state("");
+  let latestVersion = $state<string | null>(null);
+  let latestVersionFetched = false;
 
   $effect(() => {
     if (ui.settingsOpen && !appVersion) {
       api.appInfo().then((info) => (appVersion = info.version)).catch(() => {});
     }
+    if (!latestVersionFetched) {
+      latestVersionFetched = true;
+      fetchLatestVersion();
+    }
   });
+
+  async function fetchLatestVersion() {
+    try {
+      const res = await fetch(GITHUB_LATEST_RELEASE_URL);
+      if (!res.ok) return;
+      const data = (await res.json()) as { tag_name?: unknown };
+      if (typeof data.tag_name === "string" && data.tag_name) {
+        latestVersion = data.tag_name.replace(/^v/, "");
+      }
+    } catch {
+      // Network or parse failure: the about section just shows the local version.
+    }
+  }
+
+  function versionNumbers(version: string): number[] {
+    return version
+      .trim()
+      .replace(/^v/i, "")
+      .split(".")
+      .map((part) => parseInt(part, 10) || 0);
+  }
+
+  function isSameVersion(a: string, b: string): boolean {
+    const pa = versionNumbers(a);
+    const pb = versionNumbers(b);
+    for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+      if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return false;
+    }
+    return true;
+  }
 
   function openLink(event: MouseEvent) {
     event.preventDefault();
@@ -244,12 +281,24 @@
     </section>
 
     <section class="setting-section about">
-      <h3 class="section-title">About</h3>
+      <h3 class="section-title">About & Updates</h3>
       <p class="muted small">
         <strong>Skin Selector for CS:GO Mod</strong> by <a href="https://github.com/mariomo16" onclick={openLink}>mariomo16</a>.<br />
         Unofficial community tool. <a href="https://gamebanana.com/mods/217513" onclick={openLink}>[CS:GO Mod] for CS:S</a> by TheZombieDon. Skin data & images from <a href="https://github.com/ByMykel/CSGO-API" onclick={openLink}>ByMykel/CSGO-API</a>.<br />
         Not affiliated with Valve Corporation.
       </p>
+      <div class="version-block">
+        {#if appVersion}
+          <p class="small">Version {appVersion}</p>
+        {/if}
+        {#if latestVersion !== null && appVersion}
+          {#if isSameVersion(appVersion, latestVersion)}
+            <p class="muted small">You're up to date</p>
+          {:else}
+            <p class="version-warning">Version {latestVersion} is available</p>
+          {/if}
+        {/if}
+      </div>
     </section>
   </div>
 </Dialog>
@@ -427,7 +476,16 @@
     padding-top: 4px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 12px;
+  }
+  .version-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .version-warning {
+    font-size: 12px;
+    color: color-mix(in srgb, var(--danger) 70%, var(--text-3));
   }
   .invisible {
     visibility: hidden;
