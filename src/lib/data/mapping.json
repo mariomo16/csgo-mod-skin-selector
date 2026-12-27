@@ -5900,35 +5900,35 @@
     "weapon": "m9bayonet",
     "name": "Gamma Doppler (Phase 1)",
     "rarity": "covert",
-    "file": "__M9_Bayonet___Gamma_Doppler.webp"
+    "file": "__M9_Bayonet___Gamma_Doppler_Phase1.webp"
   },
   {
     "id": "m9bayonet_gamma_doppler_phase_2",
     "weapon": "m9bayonet",
     "name": "Gamma Doppler (Phase 2)",
     "rarity": "covert",
-    "file": "__M9_Bayonet___Gamma_Doppler.webp"
+    "file": "__M9_Bayonet___Gamma_Doppler_Phase2.webp"
   },
   {
     "id": "m9bayonet_gamma_doppler_phase_3",
     "weapon": "m9bayonet",
     "name": "Gamma Doppler (Phase 3)",
     "rarity": "covert",
-    "file": "__M9_Bayonet___Gamma_Doppler.webp"
+    "file": "__M9_Bayonet___Gamma_Doppler_Phase3.webp"
   },
   {
     "id": "m9bayonet_gamma_doppler_phase_4",
     "weapon": "m9bayonet",
     "name": "Gamma Doppler (Phase 4)",
     "rarity": "covert",
-    "file": "__M9_Bayonet___Gamma_Doppler.webp"
+    "file": "__M9_Bayonet___Gamma_Doppler_Phase4.webp"
   },
   {
     "id": "m9bayonet_gamma_doppler_emerald",
     "weapon": "m9bayonet",
     "name": "Gamma Doppler (Emerald)",
     "rarity": "covert",
-    "file": "__M9_Bayonet___Gamma_Doppler.webp"
+    "file": "__M9_Bayonet___Gamma_Doppler_Emerald.webp"
   },
   {
     "id": "m9bayonet_lore",
@@ -9955,41 +9955,6 @@
     "name": "Freehand",
     "rarity": "covert",
     "file": "__Shadow_Daggers___Freehand.webp"
-  },
-  {
-    "id": "shadowdaggers_gamma_doppler_phase_1",
-    "weapon": "shadowdaggers",
-    "name": "Gamma Doppler (Phase 1)",
-    "rarity": "covert",
-    "file": "__Shadow_Daggers___Gamma_Doppler.webp"
-  },
-  {
-    "id": "shadowdaggers_gamma_doppler_phase_2",
-    "weapon": "shadowdaggers",
-    "name": "Gamma Doppler (Phase 2)",
-    "rarity": "covert",
-    "file": "__Shadow_Daggers___Gamma_Doppler.webp"
-  },
-  {
-    "id": "shadowdaggers_gamma_doppler_phase_3",
-    "weapon": "shadowdaggers",
-    "name": "Gamma Doppler (Phase 3)",
-    "rarity": "covert",
-    "file": "__Shadow_Daggers___Gamma_Doppler.webp"
-  },
-  {
-    "id": "shadowdaggers_gamma_doppler_phase_4",
-    "weapon": "shadowdaggers",
-    "name": "Gamma Doppler (Phase 4)",
-    "rarity": "covert",
-    "file": "__Shadow_Daggers___Gamma_Doppler.webp"
-  },
-  {
-    "id": "shadowdaggers_gamma_doppler_emerald",
-    "weapon": "shadowdaggers",
-    "name": "Gamma Doppler (Emerald)",
-    "rarity": "covert",
-    "file": "__Shadow_Daggers___Gamma_Doppler.webp"
   },
   {
     "id": "shadowdaggers_lore",
