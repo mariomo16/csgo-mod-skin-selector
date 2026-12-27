@@ -27,6 +27,11 @@
     ["teal", "Teal"],
   ] as const;
 
+  const cardSizes = [
+    ["normal", "Normal"],
+    ["large", "Large"],
+  ] as const;
+
   async function chooseExportDir() {
     const picked = await open({ directory: true, multiple: false });
     if (typeof picked !== "string") return;
@@ -120,15 +125,18 @@
           <span class="setting-label">Card size</span>
           <span class="setting-desc">How large skin cards render in the grids.</span>
         </div>
-        <select
-          class="select"
-          value={settings.cardSize}
-          onchange={(e) =>
-            userData.updateSettings({ cardSize: e.currentTarget.value as "normal" | "large" })}
-        >
-          <option value="normal">Normal</option>
-          <option value="large">Large</option>
-        </select>
+        <div class="segmented" role="group" aria-label="Card size">
+          {#each cardSizes as [value, label] (value)}
+            <button
+              type="button"
+              class={["segment", { active: settings.cardSize === value }]}
+              aria-pressed={settings.cardSize === value}
+              onclick={() => userData.updateSettings({ cardSize: value })}
+            >
+              {label}
+            </button>
+          {/each}
+        </div>
       </div>
       <div class="setting-row">
         <div class="setting-info">
@@ -284,6 +292,41 @@
   .setting-path {
     max-width: none;
     overflow-wrap: anywhere;
+  }
+  .segmented {
+    display: inline-flex;
+    flex: none;
+    gap: 2px;
+    padding: 3px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .segment {
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
+  }
+  .segment:hover:not(.active) {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .segment.active {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .segment:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
   .toggle {
     position: relative;
