@@ -29,7 +29,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["nsis"],
     "useLocalToolsDir": true,
     "category": "Utility",
     "shortDescription": "Unofficial skin selector for the [CS:GO Mod] for CS:S",
