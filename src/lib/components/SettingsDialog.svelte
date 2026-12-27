@@ -29,6 +29,11 @@
   let appVersion = $state("");
   let latestVersion = $state<string | null>(null);
   let latestVersionFetched = false;
+  let checkingUpdates = $state(false);
+
+  const updateAvailable = $derived(
+    latestVersion !== null && appVersion !== "" && !isSameVersion(appVersion, latestVersion),
+  );
 
   $effect(() => {
     if (ui.settingsOpen && !appVersion) {
@@ -36,11 +41,13 @@
     }
     if (!latestVersionFetched) {
       latestVersionFetched = true;
-      fetchLatestVersion();
+      void checkForUpdates();
     }
   });
 
-  async function fetchLatestVersion() {
+  async function checkForUpdates() {
+    if (checkingUpdates) return;
+    checkingUpdates = true;
     try {
       const res = await fetch(GITHUB_LATEST_RELEASE_URL);
       if (!res.ok) return;
@@ -49,7 +56,9 @@
         latestVersion = data.tag_name.replace(/^v/, "");
       }
     } catch {
-      // Network or parse failure: the about section just shows the local version.
+      // Network or parse failure: keep previous result.
+    } finally {
+      checkingUpdates = false;
     }
   }
 
@@ -287,17 +296,28 @@
         Unofficial community tool. <a href="https://gamebanana.com/mods/217513" onclick={openLink}>[CS:GO Mod] for CS:S</a> by TheZombieDon. Skin data & images from <a href="https://github.com/ByMykel/CSGO-API" onclick={openLink}>ByMykel/CSGO-API</a>.<br />
         Not affiliated with Valve Corporation.
       </p>
-      <div class="version-block">
-        {#if appVersion}
-          <p class="small">Version {appVersion}</p>
-        {/if}
-        {#if latestVersion !== null && appVersion}
-          {#if isSameVersion(appVersion, latestVersion)}
-            <p class="muted small">You're up to date</p>
-          {:else}
-            <p class="version-warning">Version {latestVersion} is available</p>
+      <div class="version-row">
+        <div class="version-block">
+          {#if appVersion}
+            <p class="small">Version {appVersion}</p>
           {/if}
-        {/if}
+          {#if latestVersion !== null && appVersion}
+            {#if isSameVersion(appVersion, latestVersion)}
+              <p class="muted small">You're up to date</p>
+            {:else}
+              <p class="version-warning">Version {latestVersion} is available</p>
+            {/if}
+          {/if}
+        </div>
+        <button
+          class="btn btn-sm"
+          disabled={checkingUpdates}
+          onclick={() => {
+            if (!updateAvailable) void checkForUpdates();
+          }}
+        >
+          {updateAvailable ? "Update" : checkingUpdates ? "Checking..." : "Check for updates"}
+        </button>
       </div>
     </section>
   </div>
@@ -478,10 +498,20 @@
     flex-direction: column;
     gap: 12px;
   }
+  .version-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
   .version-block {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
+  }
+  .version-row > .btn {
+    flex: none;
   }
   .version-warning {
     font-size: 12px;
