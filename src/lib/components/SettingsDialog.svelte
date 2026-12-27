@@ -8,15 +8,6 @@
   import { ui } from "#lib/stores/ui.svelte";
   import { DEFAULT_SETTINGS, userData } from "#lib/stores/userData.svelte";
 
-  const settings = $derived(userData.settings);
-  let appVersion = $state("");
-
-  $effect(() => {
-    if (ui.settingsOpen && !appVersion) {
-      api.appInfo().then((info) => (appVersion = info.version)).catch(() => {});
-    }
-  });
-
   const accents = [
     ["orange", "Orange (default)", "#f08a24"],
     ["blue", "Blue", "#4d9fff"],
@@ -32,6 +23,15 @@
     ["normal", "Normal"],
     ["large", "Large"],
   ] as const;
+
+  const settings = $derived(userData.settings);
+  let appVersion = $state("");
+
+  $effect(() => {
+    if (ui.settingsOpen && !appVersion) {
+      api.appInfo().then((info) => (appVersion = info.version)).catch(() => {});
+    }
+  });
 
   function openLink(event: MouseEvent) {
     event.preventDefault();
