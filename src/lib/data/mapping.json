@@ -4839,20 +4839,6 @@
     "file": "__Hydra_Gloves___Emerald.webp"
   },
   {
-    "id": "hydragloves_jade",
-    "weapon": "hydragloves",
-    "name": "jade",
-    "rarity": "extraordinary",
-    "file": "studded_hydra_gloves_operation_10_metalic_green_light_large.webp"
-  },
-  {
-    "id": "hydragloves_jaguar_queen",
-    "weapon": "hydragloves",
-    "name": "jaguar queen",
-    "rarity": "extraordinary",
-    "file": "studded_hydra_gloves_operation10_jaguar_purple_light_large.webp"
-  },
-  {
     "id": "hydragloves_mangrove",
     "weapon": "hydragloves",
     "name": "Mangrove",
@@ -4860,32 +4846,11 @@
     "file": "__Hydra_Gloves___Mangrove.webp"
   },
   {
-    "id": "hydragloves_mayan_dreams",
-    "weapon": "hydragloves",
-    "name": "mayan dreams",
-    "rarity": "extraordinary",
-    "file": "studded_hydra_gloves_operation_10_mayan_clouds_light_large.webp"
-  },
-  {
-    "id": "hydragloves_poison_dart",
-    "weapon": "hydragloves",
-    "name": "poison dart",
-    "rarity": "extraordinary",
-    "file": "studded_hydra_gloves_operation10_poison_frog_red_green_light_large.webp"
-  },
-  {
     "id": "hydragloves_rattler",
     "weapon": "hydragloves",
     "name": "Rattler",
     "rarity": "extraordinary",
     "file": "__Hydra_Gloves___Rattler.webp"
-  },
-  {
-    "id": "hydragloves_unhinged",
-    "weapon": "hydragloves",
-    "name": "unhinged",
-    "rarity": "extraordinary",
-    "file": "studded_hydra_gloves_operation_10_snakeskin_black_light_large.webp"
   },
   {
     "id": "karambit_vanilla",
@@ -8351,13 +8316,6 @@
     "name": "Re.built",
     "rarity": "mil_spec",
     "file": "P250___Re.webp"
-  },
-  {
-    "id": "p250_rebuilt",
-    "weapon": "p250",
-    "name": "rebuilt",
-    "rarity": "mil_spec",
-    "file": "weapon_p250_cu_p250_rebuilt_light_large.webp"
   },
   {
     "id": "p250_red_rock",
