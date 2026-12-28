@@ -292,22 +292,42 @@ class SelectionStore {
 
   selectedFilePaths(catalog: ModCatalog): string[] {
     const paths: string[] = [];
-    for (const file of catalog.required) {
-      if (isC4File(file.name)) {
-        if (this.state.armMode === "css" && this.state.c4Mode === "csgo")
-          paths.push(file.path);
-        continue;
+
+    // In CS:GO arms mode export all required base files.
+    // In CS:S arms mode export only explicitly selected items (+ CSS arms file below).
+    if (this.state.armMode === "csgo") {
+      for (const file of catalog.required) paths.push(file.path);
+    } else if (this.state.armMode === "css") {
+      const neededBases: { slotCode: string; label: string }[] = [];
+      for (const item of navSkinItems(catalog)) {
+        if (!this.state.skins[item.key]) continue;
+        if (item.pickOneSlot) continue;
+        neededBases.push({ slotCode: item.slotCode, label: item.label });
       }
-      if (isGrenadesFile(file.name)) {
-        if (
-          this.state.armMode === "css" &&
-          this.state.grenadesMode === "csgo"
-        ) {
-          paths.push(file.path);
+
+      for (const file of catalog.required) {
+        if (isC4File(file.name)) {
+          if (this.state.c4Mode === "csgo") paths.push(file.path);
+          continue;
         }
-        continue;
+        if (isGrenadesFile(file.name)) {
+          if (this.state.grenadesMode === "csgo") paths.push(file.path);
+          continue;
+        }
+
+        const n = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+        const fn = n(file.displayName);
+        const fn2 = n(file.name);
+        const needed = neededBases.some(({ slotCode, label }) => {
+          const sc = n(slotCode);
+          const lb = n(label);
+          return (
+            (sc.length > 0 && (fn.includes(sc) || fn2.includes(sc))) ||
+            (lb.length > 0 && (fn.includes(lb) || lb.includes(fn) || fn2.includes(lb)))
+          );
+        });
+        if (needed) paths.push(file.path);
       }
-      paths.push(file.path);
     }
 
     for (const [slot, variant] of Object.entries(this.state.weaponPicks)) {
