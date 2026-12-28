@@ -70,6 +70,8 @@
     exportDiff !== null && exportDiff.changed.length === 0 && !hasRemovals,
   );
   const exportedSize = $derived(scan?.files.reduce((sum, f) => sum + f.size, 0) ?? 0);
+  const exportedOursSize = $derived(scan?.files.filter((f) => f.isOurs).reduce((sum, f) => sum + f.size, 0) ?? 0);
+  const sizeDiff = $derived(loadoutSize !== null && scan ? loadoutSize - exportedOursSize : null);
   const otherFiles = $derived(scan?.files.filter((f) => !f.isOurs).length ?? 0);
 
   onMount(() => {
@@ -331,21 +333,25 @@
         <div class="stat-grid">
           <div class="stat">
             <span class="stat-label">Loadout size</span>
-            <span class="stat-value">{loadoutSize !== null ? formatBytes(loadoutSize) : "…"}</span>
+            <span class="stat-value">{loadoutSize !== null ? formatBytes(loadoutSize) : "—"}</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Size diff</span>
+            <span class="stat-value">
+              {#if sizeDiff === null}
+                —
+              {:else if sizeDiff === 0}
+                0 B
+              {:else if sizeDiff > 0}
+                +{formatBytes(sizeDiff)}
+              {:else}
+                -{formatBytes(Math.abs(sizeDiff))}
+              {/if}
+            </span>
           </div>
           <div class="stat">
             <span class="stat-label">Free on target drive</span>
-            <span class="stat-value">{freeBytes !== null ? formatBytes(freeBytes) : "…"}</span>
-          </div>
-          <div class="stat">
-            <span class="stat-label">In custom folder</span>
-            <span class="stat-value">
-              {#if scan?.manifest}
-                {scan.files.length} files
-              {:else}
-                nothing yet
-              {/if}
-            </span>
+            <span class="stat-value">{freeBytes !== null ? formatBytes(freeBytes) : "—"}</span>
           </div>
         </div>
 
