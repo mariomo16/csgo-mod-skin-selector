@@ -61,8 +61,12 @@
     };
   });
 
+  const hasRemovals = $derived((exportDiff?.removed.length ?? 0) > 0);
+  const onlyCleanup = $derived(
+    exportDiff !== null && exportDiff.changed.length === 0 && hasRemovals,
+  );
   const upToDate = $derived(
-    filePaths.length > 0 && exportDiff !== null && exportDiff.changed.length === 0,
+    exportDiff !== null && exportDiff.changed.length === 0 && !hasRemovals && filePaths.length > 0,
   );
   const exportedSize = $derived(scan?.files.reduce((sum, f) => sum + f.size, 0) ?? 0);
   const otherFiles = $derived(scan?.files.filter((f) => !f.isOurs).length ?? 0);
@@ -143,7 +147,8 @@
   }
 
   async function exportNow() {
-    if (!catalog.catalog || !canExport || exporting) return;
+    if (!catalog.catalog || exporting) return;
+    if (!canExport && !(exportDiff && exportDiff.changed.length === 0 && exportDiff.removed.length > 0)) return;
     const dir = await ensureExportDir();
     if (!dir) {
       toasts.warning("Choose your CS:S custom folder first.");
@@ -342,11 +347,11 @@
         <div class="hero-actions">
           <button
             class="btn btn-primary btn-lg export-cta"
-            disabled={!canExport || exporting || upToDate}
+            disabled={(!canExport && !onlyCleanup) || exporting || upToDate}
             onclick={exportNow}
           >
             <ArrowRight size={13} strokeWidth={2.5} />
-            Export loadout
+            {onlyCleanup ? "Clean old exports" : "Export loadout"}
           </button>
           {#if userData.lastExportDir && userData.lastExportDir !== exportDir}
             <button
@@ -368,6 +373,8 @@
           {/if}
           {#if upToDate}
             <span class="export-note ok small">No changes since your last export.</span>
+          {:else if onlyCleanup}
+            <span class="export-note warn small">Old exported files can be cleaned up.</span>
           {:else if exportDiff}
             <span class="export-note warn small">Differs from loadout.</span>
           {/if}
