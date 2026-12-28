@@ -122,7 +122,9 @@ class SelectionStore {
   }
 
   clearWeapons(): void {
+    this.state.weaponPicks = {};
     this.state.skins = {};
+    this.state.knifePick = null;
     this.state.knifeSkin = null;
     this.state.glove = null;
   }
