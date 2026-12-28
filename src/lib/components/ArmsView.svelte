@@ -43,8 +43,7 @@
         <div>
           <strong>CS:S arms mode</strong>
           <p class="muted small">
-            The game's original arms will be used. Arms, sleeves and gloves selections are ignored
-            in this mode - you can switch back to CS:GO arms at any time.
+            The game's original arms will be used. Sleeves & Watches and Gloves are disabled in this mode.
           </p>
         </div>
       </div>
