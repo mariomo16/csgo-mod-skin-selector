@@ -9,12 +9,14 @@
   import { selection } from "#lib/stores/selection.svelte";
   import { toasts } from "#lib/stores/toasts.svelte";
   import {
+    knifeHasSkins,
     knifeVariantMeta,
     labelForKey,
     navItemForKey,
+    navSkinItems,
     skinsForKey,
   } from "#lib/utils/catalog";
-  import { navGroupFor } from "#lib/data/constants";
+  import { navGroupFor, REQUIRED_WEAPON_SKINS } from "#lib/data/constants";
   import {
     baseWeaponImageUrl,
     cosmeticImageUrl,
@@ -40,6 +42,59 @@
       selection.state.knifeSkin !== null ||
       selection.state.glove !== null,
   );
+
+  const continuePath = $derived.by(() => {
+    const cat = catalog.catalog;
+    if (!cat) return pathFor.arms();
+
+    const armMode = selection.state.armMode;
+    const cssArms = armMode === "css";
+    const armsDone =
+      armMode === null ? false : armMode === "csgo" ? !!selection.state.arm : true;
+    if (!armsDone) return pathFor.arms();
+
+    const weaponModelsDone = Object.keys(cat.pickOne)
+      .filter((slot) => slot !== "Knife")
+      .every((slot) => !!selection.state.weaponPicks[slot]);
+    const knifeDone = (() => {
+      if (!selection.state.knifePick) return false;
+      return knifeHasSkins(cat, selection.state.knifePick)
+        ? !!selection.state.knifeSkin
+        : true;
+    })();
+    const glovesDone = !!selection.state.glove;
+    const sleevesDone = !!selection.state.sleeve;
+    const grenadeC4Done =
+      selection.state.c4Mode !== null && selection.state.grenadesMode !== null;
+
+    const candidates: { path: string; disabled: boolean; done: boolean }[] = [
+      { path: pathFor.weapons(), disabled: armMode === null, done: cssArms ? true : weaponModelsDone },
+      { path: pathFor.sleeves(), disabled: armMode !== "csgo", done: sleevesDone },
+      { path: pathFor.grenades(), disabled: !cssArms, done: grenadeC4Done },
+      { path: pathFor.knife(), disabled: armMode === null, done: cssArms ? true : knifeDone },
+      { path: pathFor.gloves(), disabled: armMode !== "csgo", done: glovesDone },
+    ];
+
+    for (const item of navSkinItems(cat)) {
+      const selected = !!selection.state.skins[item.key];
+      const required =
+        armMode === "csgo" &&
+        (item.pickOneSlot
+          ? selection.state.weaponPicks[item.pickOneSlot]?.toLowerCase() ===
+            item.variant.toLowerCase()
+          : REQUIRED_WEAPON_SKINS.some(
+              (w) => w.slotCode === item.slotCode && w.variant === item.variant,
+            ));
+      candidates.push({
+        path: pathFor.skin(item),
+        disabled: armMode === null,
+        done: cssArms ? true : !required || selected,
+      });
+    }
+
+    const next = candidates.find((c) => !c.disabled && !c.done);
+    return next?.path ?? pathFor.export();
+  });
 
   interface CurrentCard {
     id: string;
@@ -155,7 +210,7 @@
       </div>
     </div>
     <div class="hero-actions">
-      <button class="btn btn-primary" onclick={() => goto(pathFor.weapons())}>
+      <button class="btn btn-primary" onclick={() => goto(continuePath)}>
         <ArrowRight size={13} strokeWidth={2.5} />
         {completion.filled ? "Continue loadout" : "Start a loadout"}
       </button>
