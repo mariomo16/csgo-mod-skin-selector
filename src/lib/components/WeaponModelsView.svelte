@@ -81,11 +81,6 @@
           <header class="slot-head">
             <div>
               <h3>{SLOT_META[slot] ?? slot}</h3>
-              <p class="subtle small">
-                {pickedOption
-                  ? `Selected: ${modelLabel(slot, pickedOption.variant, pickedOption.displayName)}`
-                  : "No model selected yet"}
-              </p>
             </div>
             {#if pickedOption}
               <button
@@ -100,7 +95,7 @@
                 View skins
                 <ArrowRight size={13} strokeWidth={2.5} />
               </button>
-            {:else}
+            {:else if selection.state.armMode === "csgo"}
               <span class="chip chip-warn">Required</span>
             {/if}
           </header>
@@ -143,9 +138,6 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-  }
-  .small {
-    font-size: 12px;
-    margin-top: 2px;
+    min-height: 32px;
   }
 </style>
