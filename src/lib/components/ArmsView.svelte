@@ -10,7 +10,8 @@
   const armList = $derived(catalog.catalog?.arms ?? []);
 
   function toggleArm(file: ModFile) {
-    selection.setCosmetic("arm", selection.state.arm === file.path ? null : file.path);
+    if (selection.state.arm === file.path) return;
+    selection.setCosmetic("arm", file.path);
   }
 
   function setMode(next: ArmMode) {
