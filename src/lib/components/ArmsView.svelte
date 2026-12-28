@@ -66,6 +66,17 @@
         </div>
       {/if}
     </section>
+    <section class="card block">
+      <div class="note">
+        <span class="note-icon"><Info size={16} /></span>
+        <div>
+          <strong>CS:GO arms mode</strong>
+          <p class="muted small">
+            CS:GO arms are enabled. C4 & Grenades is disabled in this mode.
+          </p>
+        </div>
+      </div>
+    </section>
   {/if}
 </div>
 
