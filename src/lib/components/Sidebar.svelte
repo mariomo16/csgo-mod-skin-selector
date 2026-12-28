@@ -394,8 +394,8 @@
     text-transform: uppercase;
     letter-spacing: 0.09em;
     font-weight: 650;
-    padding: 10px 8px 4px;
-    margin-top: 4px;
+    padding: 10px 0 4px;
+    margin: 4px 9px 0 8px;
   }
   .sidebar-foot {
     padding: 12px 16px 16px;
