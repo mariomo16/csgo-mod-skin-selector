@@ -128,7 +128,13 @@ class SelectionStore {
   }
 
   pickWeapon(slot: string, variant: string): void {
-    if (this.state.weaponPicks[slot] === variant) return;
+    if (this.state.weaponPicks[slot] === variant) {
+      if (this.state.armMode !== "css") return;
+      const next = { ...this.state.weaponPicks };
+      delete next[slot];
+      this.state.weaponPicks = next;
+      return;
+    }
     this.state.weaponPicks = { ...this.state.weaponPicks, [slot]: variant };
   }
 
@@ -336,7 +342,8 @@ class SelectionStore {
     paths.push(...this.activeSkinPaths(catalog));
 
     if (this.state.armMode === "css") {
-      if (catalog.cssArmsFile && paths.length > 0) paths.push(catalog.cssArmsFile);
+      if (catalog.cssArmsFile && paths.length > 0)
+        paths.push(catalog.cssArmsFile);
     } else {
       if (catalog.cssArmsInvisible) paths.push(catalog.cssArmsInvisible);
       for (const path of [

@@ -315,7 +315,14 @@
         {#each group.items as item (item.key)}
           {const path = $derived(pathFor.skin(item))}
           {const selected = $derived(!!selection.state.skins[item.key])}
-          {const required = $derived(selection.state.armMode === "csgo" && armsDone && skinRequired(item))}
+          {const required = $derived(
+            (selection.state.armMode === "csgo" && armsDone && skinRequired(item)) ||
+              (cssArms &&
+                armsDone &&
+                !!item.pickOneSlot &&
+                selection.state.weaponPicks[item.pickOneSlot]?.toLowerCase() ===
+                  item.variant.toLowerCase()),
+          )}
           {const activeVariant = $derived(
             !item.pickOneSlot ||
               selection.state.weaponPicks[item.pickOneSlot]?.toLowerCase() ===
