@@ -38,6 +38,24 @@
     return true;
   });
 
+  const armsHasUse = $derived.by(() => {
+    if (!armsDone) return false;
+    if (selection.state.armMode === "csgo") return true;
+    const cat = catalog.catalog;
+    if (!cat) return false;
+    if (Object.keys(selection.state.weaponPicks).length > 0) return true;
+    if (selection.state.knifePick || selection.state.knifeSkin) return true;
+    if (selection.state.c4Mode === "csgo" || selection.state.grenadesMode === "csgo") return true;
+    for (const item of navSkinItems(cat)) {
+      if (!selection.state.skins[item.key]) continue;
+      const activeVariant =
+        !item.pickOneSlot ||
+        selection.state.weaponPicks[item.pickOneSlot]?.toLowerCase() === item.variant.toLowerCase();
+      if (activeVariant) return true;
+    }
+    return false;
+  });
+
   const sleevesRequired = $derived(selection.state.armMode === "csgo");
   const sleevesDone = $derived(!!selection.state.sleeve);
 
@@ -211,7 +229,10 @@
         >
           <span>{item.label}</span>
           {#if !blocked && done}
-            <CircleCheck size={14} class="nav-status done" />
+            <CircleCheck
+              size={14}
+              class={`nav-status ${item.key === "/arms" ? (armsHasUse ? "done" : "needed") : "done"}`}
+            />
           {:else if !blocked && required}
             <CircleDashed size={14} class="nav-status needed" />
           {/if}

@@ -336,7 +336,7 @@ class SelectionStore {
     paths.push(...this.activeSkinPaths(catalog));
 
     if (this.state.armMode === "css") {
-      if (catalog.cssArmsFile) paths.push(catalog.cssArmsFile);
+      if (catalog.cssArmsFile && paths.length > 0) paths.push(catalog.cssArmsFile);
     } else {
       if (catalog.cssArmsInvisible) paths.push(catalog.cssArmsInvisible);
       for (const path of [
