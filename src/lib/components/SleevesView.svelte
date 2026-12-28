@@ -9,7 +9,6 @@
   import type { ModFile, SortOrder } from "#lib/types";
   import { cosmeticImageUrl, fileName, sleeveImageUrl } from "#lib/utils/names";
 
-  let sleeveTab = $state<"sleeves" | "watches">("sleeves");
   let query = $state("");
   let sort = $state<SortOrder>("name-asc");
   let onlyFavorites = $state(false);
@@ -18,11 +17,10 @@
   const sleeveLists = $derived(
     catalog.catalog?.sleeveCategories ?? { sleeves: [], watches: [], none: [] },
   );
+  const watchPaths = $derived(new Set(sleeveLists.watches.map((file) => file.path)));
   const favorites = $derived(new Set(userData.favorites));
   const selectedSleeve = $derived(
-    (catalog.catalog?.sleeves ?? []).find(
-      (file) => file.path === selection.state.sleeve,
-    ) ?? null,
+    (catalog.catalog?.sleeves ?? []).find((file) => file.path === selection.state.sleeve) ?? null,
   );
 
   function isNoSleevesOption(file: ModFile): boolean {
@@ -30,14 +28,10 @@
     return lower.includes("no sleeves") && !lower.includes("watch");
   }
 
-  const tabLists = $derived.by<Record<"sleeves" | "watches", ModFile[]>>(() => {
+  const sleeveList = $derived.by<ModFile[]>(() => {
     const noSleeves = sleeveLists.none.filter(isNoSleevesOption);
-    return {
-      sleeves: [...noSleeves, ...sleeveLists.sleeves],
-      watches: sleeveLists.watches,
-    };
+    return [...noSleeves, ...sleeveLists.sleeves, ...sleeveLists.watches];
   });
-  const sleeveList = $derived<ModFile[]>(tabLists[sleeveTab] ?? []);
 
   const filtered = $derived.by(() => {
     const q = query.trim().toLowerCase();
@@ -46,18 +40,24 @@
       if (q && !file.displayName.toLowerCase().includes(q)) return false;
       return true;
     });
-    // No-sleeves options always come first.
-    const priority = (file: ModFile) => (isNoSleevesOption(file) ? 0 : 1);
+
+    const group = (file: ModFile): number => {
+      if (isNoSleevesOption(file)) return 0;
+      const isWatch = watchPaths.has(file.path);
+      if (sort === "name-desc") return isWatch ? 1 : 2;
+      return isWatch ? 2 : 1;
+    };
+
     return [...list].sort((a, b) => {
-      const byPriority = priority(a) - priority(b);
-      if (byPriority !== 0) return byPriority;
+      const byGroup = group(a) - group(b);
+      if (byGroup !== 0) return byGroup;
       const cmp = a.displayName.localeCompare(b.displayName);
       return sort === "name-asc" ? cmp : -cmp;
     });
   });
 
   function sleeveCategory(file: ModFile): string {
-    if (sleeveTab === "watches") return "Watch";
+    if (watchPaths.has(file.path)) return "Watch";
     return isNoSleevesOption(file) ? "No Sleeves" : "Sleeves";
   }
 
@@ -98,17 +98,6 @@
   </div>
 
   <div class="grid-wrap">
-    <div class="tabs">
-      {#each [["sleeves", "Sleeves"], ["watches", "Watches"]] as const as [key, label] (key)}
-        <button
-          class={["tab", { active: sleeveTab === key }]}
-          onclick={() => (sleeveTab = key)}
-        >
-          {label}
-          <span class="tab-count">{tabLists[key].length}</span>
-        </button>
-      {/each}
-    </div>
 
     <GridToolbar
       bind:query
@@ -116,20 +105,14 @@
       bind:onlyFavorites
       count={filtered.length}
       total={sleeveList.length}
-      placeholder={sleeveTab === "watches" ? "Filter watches…" : "Filter sleeves…"}
-      sortLabel={sleeveTab === "watches" ? "watches" : "sleeves"}
+      placeholder="Filter sleeves & watches..."
+      sortLabel="sleeves & watches"
       sorts={["name-asc", "name-desc"]}
     />
 
     {#if filtered.length === 0}
       <EmptyState
-        title={onlyFavorites
-          ? "No favorites here"
-          : query
-            ? "No matches"
-            : sleeveTab === "watches"
-              ? "No watches"
-              : "No sleeves"}
+        title={onlyFavorites ? "No favorites here" : query ? "No matches" : "No sleeves or watches"}
         message={onlyFavorites
           ? "Heart entries to collect them here."
           : query
@@ -143,7 +126,7 @@
             title={file.displayName}
             subtitle={sleeveCategory(file)}
             image={sleeveImageUrl(file.name) ?? cosmeticImageUrl(file.displayName)}
-            imageFit={sleeveTab === "watches" ? "cover" : "contain"}
+            imageFit={watchPaths.has(file.path) ? "cover" : "contain"}
             selected={selection.state.sleeve === file.path}
             favorite={favorites.has(file.path)}
             showFavorite
@@ -230,34 +213,5 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-  }
-  .tabs {
-    display: flex;
-    gap: 4px;
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 3px;
-    width: fit-content;
-  }
-  .tab {
-    border: 0;
-    background: transparent;
-    color: var(--text-2);
-    padding: 5px 12px;
-    border-radius: 6px;
-    font-size: 12px;
-    cursor: pointer;
-    font-family: inherit;
-  }
-  .tab.active {
-    background: var(--surface-3);
-    color: var(--text);
-    font-weight: 600;
-  }
-  .tab-count {
-    margin-left: 5px;
-    font-size: 10px;
-    color: var(--text-3);
   }
 </style>
