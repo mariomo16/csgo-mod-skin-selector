@@ -1,5 +1,6 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
+  import { fade, slide } from "svelte/transition";
   import { page } from "$app/state";
   import { Backpack, CircleCheck, CircleDashed, CircleDashedCheck, Heart, LayoutGrid } from "@lucide/svelte";
   import { fromAction } from "svelte/attachments";
@@ -361,12 +362,16 @@
 
   <footer class="sidebar-foot">
     {#if selection.state.armMode === "csgo" && !!selection.state.arm}
-      <div class="progress-line">
-        <span class="progress-label">Loadout</span>
-        <span class="progress-value">{completion.filled}/{completion.total}</span>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" style:width={`${progress}%`}></div>
+      <div class="progress-wrap" transition:slide={{ duration: 180 }}>
+        <div class="progress-content" transition:fade={{ duration: 150 }}>
+          <div class="progress-line">
+            <span class="progress-label">Loadout</span>
+            <span class="progress-value">{completion.filled}/{completion.total}</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style:width={`${progress}%`}></div>
+          </div>
+        </div>
       </div>
     {/if}
     <button
@@ -516,6 +521,14 @@
     flex-direction: column;
     gap: 8px;
     background: var(--bg-elev);
+  }
+  .progress-wrap {
+    overflow: hidden;
+  }
+  .progress-content {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
   .progress-line {
     display: flex;

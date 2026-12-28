@@ -2,6 +2,7 @@
   import { ArrowRight, Dices, X } from "@lucide/svelte";
   import { onMount } from "svelte";
   import { goto } from "$app/navigation";
+  import { fade } from "svelte/transition";
   import { api } from "#lib/api";
   import OptionCard from "#lib/components/OptionCard.svelte";
   import { pathFor } from "#lib/routes";
@@ -303,7 +304,7 @@
           <span class="chip chip-accent">{selection.activeLoadoutName}</span>
         {/if}
         {#if selection.state.armMode === "csgo" && !!selection.state.arm}
-          <span class="chip">{completion.filled}/{completion.total}</span>
+          <span class="chip" transition:fade={{ duration: 150 }}>{completion.filled}/{completion.total}</span>
         {/if}
       </div>
     </header>
