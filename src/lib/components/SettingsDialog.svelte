@@ -28,15 +28,15 @@
   const settings = $derived(userData.settings);
   let appVersion = $state("");
   let latestVersion = $state<string | null>(null);
+  let latestReleaseUrl = $state<string | null>(null);
   let latestVersionFetched = false;
-  let checkingUpdates = $state(false);
 
   const updateAvailable = $derived(
     latestVersion !== null && appVersion !== "" && !isSameVersion(appVersion, latestVersion),
   );
 
   $effect(() => {
-    if (ui.settingsOpen && !appVersion) {
+    if (!appVersion) {
       api.appInfo().then((info) => (appVersion = info.version)).catch(() => {});
     }
     if (!latestVersionFetched) {
@@ -46,20 +46,26 @@
   });
 
   async function checkForUpdates() {
-    if (checkingUpdates) return;
-    checkingUpdates = true;
     try {
       const res = await fetch(GITHUB_LATEST_RELEASE_URL);
       if (!res.ok) return;
-      const data = (await res.json()) as { tag_name?: unknown };
+      const data = (await res.json()) as { tag_name?: unknown; html_url?: unknown };
       if (typeof data.tag_name === "string" && data.tag_name) {
         latestVersion = data.tag_name.replace(/^v/, "");
       }
+      if (typeof data.html_url === "string" && data.html_url) {
+        latestReleaseUrl = data.html_url;
+      }
     } catch {
       // Network or parse failure: keep previous result.
-    } finally {
-      checkingUpdates = false;
     }
+  }
+
+  function openLatestRelease() {
+    const url =
+      latestReleaseUrl ??
+      "https://github.com/mariomo16/csgo-mod-skin-selector/releases/latest";
+    invoke("open_url_cmd", { url }).catch(console.error);
   }
 
   function versionNumbers(version: string): number[] {
@@ -309,15 +315,9 @@
             {/if}
           {/if}
         </div>
-        <button
-          class="btn btn-sm"
-          disabled={checkingUpdates}
-          onclick={() => {
-            if (!updateAvailable) void checkForUpdates();
-          }}
-        >
-          {updateAvailable ? "Update" : checkingUpdates ? "Checking..." : "Check for updates"}
-        </button>
+        {#if updateAvailable}
+          <button class="btn btn-sm" onclick={openLatestRelease}>Update</button>
+        {/if}
       </div>
     </section>
   </div>
