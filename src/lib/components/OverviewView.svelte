@@ -44,38 +44,9 @@
       selection.state.glove !== null,
   );
 
-  const continuePath = $derived.by(() => {
+  const orderedSkinItems = $derived.by(() => {
     const cat = catalog.catalog;
-    if (!cat) return pathFor.arms();
-
-    const armMode = selection.state.armMode;
-    const cssArms = armMode === "css";
-    const armsDone =
-      armMode === null ? false : armMode === "csgo" ? !!selection.state.arm : true;
-    if (!armsDone) return pathFor.arms();
-
-    const weaponModelsDone = Object.keys(cat.pickOne)
-      .filter((slot) => slot !== "Knife")
-      .every((slot) => !!selection.state.weaponPicks[slot]);
-    const knifeDone = (() => {
-      if (!selection.state.knifePick) return false;
-      return knifeHasSkins(cat, selection.state.knifePick)
-        ? !!selection.state.knifeSkin
-        : true;
-    })();
-    const glovesDone = !!selection.state.glove;
-    const sleevesDone = !!selection.state.sleeve;
-    const grenadeC4Done =
-      selection.state.c4Mode !== null && selection.state.grenadesMode !== null;
-
-    const candidates: { path: string; disabled: boolean; done: boolean }[] = [
-      { path: pathFor.weapons(), disabled: armMode === null, done: cssArms ? true : weaponModelsDone },
-      { path: pathFor.sleeves(), disabled: armMode !== "csgo", done: sleevesDone },
-      { path: pathFor.grenades(), disabled: !cssArms, done: grenadeC4Done },
-      { path: pathFor.knife(), disabled: armMode === null, done: cssArms ? true : knifeDone },
-      { path: pathFor.gloves(), disabled: armMode !== "csgo", done: glovesDone },
-    ];
-
+    if (!cat) return [] as ReturnType<typeof navSkinItems>;
     const GROUP_ITEM_ORDER: Record<string, string[]> = {
       Pistols: [
         "Glock-18",
@@ -120,7 +91,7 @@
       list.push(item);
       byGroup.set(group, list);
     }
-    const orderedSkins: typeof skinItems = [];
+    const ordered: typeof skinItems = [];
     for (const group of groupOrder) {
       const list = byGroup.get(group);
       if (!list) continue;
@@ -134,10 +105,44 @@
         }
         return (NAV_ORDER[a.label] ?? 999) - (NAV_ORDER[b.label] ?? 999);
       });
-      orderedSkins.push(...list);
+      ordered.push(...list);
     }
+    return ordered;
+  });
 
-    for (const item of orderedSkins) {
+  const continuePath = $derived.by(() => {
+    const cat = catalog.catalog;
+    if (!cat) return pathFor.arms();
+
+    const armMode = selection.state.armMode;
+    const cssArms = armMode === "css";
+    const armsDone =
+      armMode === null ? false : armMode === "csgo" ? !!selection.state.arm : true;
+    if (!armsDone) return pathFor.arms();
+
+    const weaponModelsDone = Object.keys(cat.pickOne)
+      .filter((slot) => slot !== "Knife")
+      .every((slot) => !!selection.state.weaponPicks[slot]);
+    const knifeDone = (() => {
+      if (!selection.state.knifePick) return false;
+      return knifeHasSkins(cat, selection.state.knifePick)
+        ? !!selection.state.knifeSkin
+        : true;
+    })();
+    const glovesDone = !!selection.state.glove;
+    const sleevesDone = !!selection.state.sleeve;
+    const grenadeC4Done =
+      selection.state.c4Mode !== null && selection.state.grenadesMode !== null;
+
+    const candidates: { path: string; disabled: boolean; done: boolean }[] = [
+      { path: pathFor.weapons(), disabled: armMode === null, done: cssArms ? true : weaponModelsDone },
+      { path: pathFor.sleeves(), disabled: armMode !== "csgo", done: sleevesDone },
+      { path: pathFor.grenades(), disabled: !cssArms, done: grenadeC4Done },
+      { path: pathFor.knife(), disabled: armMode === null, done: cssArms ? true : knifeDone },
+      { path: pathFor.gloves(), disabled: armMode !== "csgo", done: glovesDone },
+    ];
+
+    for (const item of orderedSkinItems) {
       const selected = !!selection.state.skins[item.key];
       const required =
         armMode === "csgo" &&
@@ -172,29 +177,6 @@
     const cat = catalog.catalog;
     if (!cat) return [];
     const cards: CurrentCard[] = [];
-
-    for (const [key, path] of Object.entries(selection.state.skins)) {
-      const skin = skinsForKey(cat, key).find((s) => s.path === path);
-      if (!skin) continue;
-      const label = labelForKey(key);
-      const [slotCode = "", variant = ""] = key.split("::");
-      const item = navItemForKey(key) ?? {
-        key,
-        label,
-        slotCode,
-        variant,
-        group: navGroupFor(label),
-      };
-      cards.push({
-        id: key,
-        title: skinDisplayName(label, skin.displayName),
-        subtitle: label,
-        image: skinImageUrl(label, skin.displayName),
-        rarity: skinRarity(label, skin.displayName),
-        badge: skinBadge(skin.displayName),
-        target: pathFor.skin(item),
-      });
-    }
 
     const knifePick = selection.state.knifePick;
     if (knifePick && selection.state.knifeSkin) {
@@ -232,6 +214,34 @@
         });
       }
     }
+
+    const skinCards: CurrentCard[] = [];
+    const skinOrder = new Map(orderedSkinItems.map((item, i) => [item.key, i]));
+
+    for (const [key, path] of Object.entries(selection.state.skins)) {
+      const skin = skinsForKey(cat, key).find((s) => s.path === path);
+      if (!skin) continue;
+      const label = labelForKey(key);
+      const [slotCode = "", variant = ""] = key.split("::");
+      const item = navItemForKey(key) ?? {
+        key,
+        label,
+        slotCode,
+        variant,
+        group: navGroupFor(label),
+      };
+      skinCards.push({
+        id: key,
+        title: skinDisplayName(label, skin.displayName),
+        subtitle: label,
+        image: skinImageUrl(label, skin.displayName),
+        rarity: skinRarity(label, skin.displayName),
+        badge: skinBadge(skin.displayName),
+        target: pathFor.skin(item),
+      });
+    }
+    skinCards.sort((a, b) => (skinOrder.get(a.id) ?? 9999) - (skinOrder.get(b.id) ?? 9999));
+    cards.push(...skinCards);
 
     return cards;
   });
