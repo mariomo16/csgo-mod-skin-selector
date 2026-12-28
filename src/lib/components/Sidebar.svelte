@@ -1,15 +1,15 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { Backpack, Heart, LayoutGrid } from "@lucide/svelte";
+  import { Backpack, CircleCheck, CircleDashed, Heart, LayoutGrid } from "@lucide/svelte";
   import { fromAction } from "svelte/attachments";
   import { tooltip } from "#lib/actions/tooltip";
-  import { NAV_ORDER } from "#lib/data/constants";
+  import { NAV_ORDER, REQUIRED_WEAPON_SKINS } from "#lib/data/constants";
   import { pathFor } from "#lib/routes";
   import { catalog } from "#lib/stores/catalog.svelte";
   import { selection } from "#lib/stores/selection.svelte";
   import type { NavSkinItem } from "#lib/types";
-  import { navSkinItems } from "#lib/utils/catalog";
+  import { knifeHasSkins, navSkinItems } from "#lib/utils/catalog";
 
   const primaryNav = [
     { key: "/", label: "Overview", icon: LayoutGrid, filled: true, path: pathFor.overview() },
@@ -24,6 +24,45 @@
   ] as const;
 
   const cssArms = $derived(selection.state.armMode === "css");
+
+  const weaponModelsDone = $derived.by(() => {
+    const cat = catalog.catalog;
+    if (!cat) return false;
+    const slots = Object.keys(cat.pickOne).filter((slot) => slot !== "Knife");
+    return slots.length > 0 && slots.every((slot) => !!selection.state.weaponPicks[slot]);
+  });
+
+  const armsDone = $derived.by(() => {
+    if (selection.state.armMode === null) return false;
+    if (selection.state.armMode === "csgo") return !!selection.state.arm;
+    return true;
+  });
+
+  const sleevesRequired = $derived(selection.state.armMode === "csgo");
+  const sleevesDone = $derived(!!selection.state.sleeve);
+
+  const knifeDone = $derived.by(() => {
+    if (!selection.state.knifePick) return false;
+    const cat = catalog.catalog;
+    if (!cat) return !!selection.state.knifeSkin;
+    const hasSkins = knifeHasSkins(cat, selection.state.knifePick);
+    return hasSkins ? !!selection.state.knifeSkin : true;
+  });
+
+  const glovesRequired = $derived(selection.state.armMode === "csgo");
+  const glovesDone = $derived(!!selection.state.glove);
+
+  function skinRequired(item: NavSkinItem): boolean {
+    if (item.pickOneSlot) {
+      return (
+        selection.state.weaponPicks[item.pickOneSlot]?.toLowerCase() ===
+        item.variant.toLowerCase()
+      );
+    }
+    return REQUIRED_WEAPON_SKINS.some(
+      (weapon) => weapon.slotCode === item.slotCode && weapon.variant === item.variant,
+    );
+  }
 
   const skinItems = $derived(catalog.catalog ? navSkinItems(catalog.catalog) : []);
   const GROUP_ITEM_ORDER: Record<string, string[]> = {
@@ -134,6 +173,10 @@
       <div class="nav-label">Models</div>
       {#each modelsNav as item (item.key)}
         {const blocked = $derived(cssArms && item.key === "/sleeves")}
+        {const required = $derived(item.key === "/sleeves" ? sleevesRequired : true)}
+        {const done = $derived(
+          item.key === "/weapons" ? weaponModelsDone : item.key === "/arms" ? armsDone : sleevesDone,
+        )}
         <button
           class={["nav-item nav-item-sm", { active: isActive(item.key) }]}
           aria-disabled={blocked ? "true" : undefined}
@@ -143,6 +186,11 @@
           }}
         >
           <span>{item.label}</span>
+          {#if !blocked && done}
+            <CircleCheck size={14} class="nav-status done" />
+          {:else if !blocked && required}
+            <CircleDashed size={14} class="nav-status needed" />
+          {/if}
         </button>
       {/each}
     </div>
@@ -156,8 +204,10 @@
         onclick={() => goto(pathFor.knife())}
       >
         <span>Knife</span>
-        {#if selection.state.knifeSkin}
-          <span class="nav-dot"></span>
+        {#if knifeDone}
+          <CircleCheck size={14} class="nav-status done" />
+        {:else}
+          <CircleDashed size={14} class="nav-status needed" />
         {/if}
       </button>
       <button
@@ -169,8 +219,10 @@
         }}
       >
         <span>Gloves</span>
-        {#if selection.state.glove}
-          <span class="nav-dot"></span>
+        {#if !cssArms && glovesDone}
+          <CircleCheck size={14} class="nav-status done" />
+        {:else if !cssArms && glovesRequired}
+          <CircleDashed size={14} class="nav-status needed" />
         {/if}
       </button>
       {#each groups as group (group.label)}
@@ -179,13 +231,17 @@
         </div>
         {#each group.items as item (item.key)}
           {const path = $derived(pathFor.skin(item))}
+          {const selected = $derived(!!selection.state.skins[item.key])}
+          {const required = $derived(skinRequired(item))}
           <button
             class={["nav-item nav-item-sm", { active: isActive(path) }]}
             onclick={() => goto(path)}
           >
             <span>{item.label}</span>
-            {#if selection.state.skins[item.key]}
-              <span class="nav-dot"></span>
+            {#if selected}
+              <CircleCheck size={14} class="nav-status done" />
+            {:else if required}
+              <CircleDashed size={14} class="nav-status needed" />
             {/if}
           </button>
         {/each}
@@ -319,12 +375,14 @@
     font-size: 13.5px;
     justify-content: space-between;
   }
-  .nav-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent);
+  .nav-item :global(.nav-status) {
     flex: none;
+  }
+  .nav-item :global(.nav-status.needed) {
+    color: var(--text-3);
+  }
+  .nav-item :global(.nav-status.done) {
+    color: var(--accent);
   }
   .group-head {
     display: flex;
