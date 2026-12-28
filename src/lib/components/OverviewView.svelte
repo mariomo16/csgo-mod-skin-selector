@@ -302,7 +302,9 @@
         {#if selection.activeLoadoutName}
           <span class="chip chip-accent">{selection.activeLoadoutName}</span>
         {/if}
-        <span class="chip">{completion.filled}/{completion.total}</span>
+        {#if selection.state.armMode === "csgo"}
+          <span class="chip">{completion.filled}/{completion.total}</span>
+        {/if}
       </div>
     </header>
     {#if currentCards.length === 0}

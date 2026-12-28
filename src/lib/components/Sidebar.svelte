@@ -328,13 +328,15 @@
   </nav>
 
   <footer class="sidebar-foot">
-    <div class="progress-line">
-      <span class="progress-label">Loadout</span>
-      <span class="progress-value">{completion.filled}/{completion.total}</span>
-    </div>
-    <div class="progress-track">
-      <div class="progress-fill" style:width={`${progress}%`}></div>
-    </div>
+    {#if selection.state.armMode === "csgo"}
+      <div class="progress-line">
+        <span class="progress-label">Loadout</span>
+        <span class="progress-value">{completion.filled}/{completion.total}</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style:width={`${progress}%`}></div>
+      </div>
+    {/if}
     <button
       class="btn btn-primary continue-btn"
       onclick={() => goto(pathFor.export())}
