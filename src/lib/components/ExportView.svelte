@@ -435,16 +435,14 @@
     <div class="col">
       <p class="success-line"><CircleCheck size={15} /> {exportedCount} file(s) exported successfully.</p>
       <p class="muted small">Your loadout is ready in the game.</p>
-      <div class="row wrap">
-        {#if cssInstalled}
+      {#if cssInstalled}
+        <div class="row wrap">
           <button class="btn btn-primary" onclick={playCss}>
             <ArrowRight size={13} strokeWidth={2.5} />
             Play CS:S
           </button>
-        {/if}
-        <button class="btn" onclick={openExportFolder}>Open folder</button>
-        <button class="btn btn-ghost" onclick={() => (exportPhase = "idle")}>Close</button>
-      </div>
+        </div>
+      {/if}
     </div>
   {:else if exportPhase === "error"}
     <div class="col">
