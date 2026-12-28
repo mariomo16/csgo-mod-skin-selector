@@ -177,16 +177,18 @@
       <div class="nav-label">Models</div>
       {#each modelsNav as item (item.key)}
         {const blocked = $derived(
-          selection.state.armMode === null
-            ? item.key !== "/arms"
-            : cssArms && item.key === "/sleeves",
+          item.key === "/arms"
+            ? false
+            : !armsDone
+              ? true
+              : cssArms && item.key === "/sleeves",
         )}
         {const required = $derived(
           item.key === "/sleeves"
-            ? sleevesRequired
+            ? selection.state.armMode === "csgo" && armsDone
             : item.key === "/arms"
               ? selection.state.armMode !== "css"
-              : selection.state.armMode === "csgo",
+              : selection.state.armMode === "csgo" && armsDone,
         )}
         {const done = $derived(
           item.key === "/weapons" ? weaponModelsDone : item.key === "/arms" ? armsDone : sleevesDone,
@@ -196,9 +198,11 @@
           aria-disabled={blocked ? "true" : undefined}
           {@attach fromAction(tooltip, () =>
             blocked
-              ? selection.state.armMode === null
-                ? "Select an arm mode first"
-                : "Only available with CS:GO arms"
+              ? !armsDone
+                ? selection.state.armMode === "csgo"
+                  ? "Select an arm variant first"
+                  : "Select an arm mode first"
+                : "Not available with CS:S arms"
               : "",
           )}
           onclick={() => {
@@ -224,8 +228,10 @@
         aria-disabled={!cssArms ? "true" : undefined}
         {@attach fromAction(tooltip, () =>
           !cssArms
-            ? selection.state.armMode === null
-              ? "Select an arm mode first"
+            ? !armsDone
+              ? selection.state.armMode === "csgo"
+                ? "Select an arm variant first"
+                : "Select an arm mode first"
               : "Only available with CS:S arms"
             : "",
         )}
@@ -240,39 +246,45 @@
       </button>
       <button
         class={["nav-item nav-item-sm", { active: isActive("/knife") }]}
-        aria-disabled={selection.state.armMode === null ? "true" : undefined}
+        aria-disabled={!armsDone ? "true" : undefined}
         {@attach fromAction(tooltip, () =>
-          selection.state.armMode === null ? "Select an arm mode first" : "",
+          !armsDone
+            ? selection.state.armMode === "csgo"
+              ? "Select an arm variant first"
+              : "Select an arm mode first"
+            : "",
         )}
         onclick={() => {
-          if (selection.state.armMode !== null) goto(pathFor.knife());
+          if (armsDone) goto(pathFor.knife());
         }}
       >
         <span>Knife</span>
         {#if knifeDone}
           <CircleCheck size={14} class="nav-status done" />
-        {:else if selection.state.armMode === "csgo"}
+        {:else if selection.state.armMode === "csgo" && armsDone}
           <CircleDashed size={14} class="nav-status needed" />
         {/if}
       </button>
       <button
         class={["nav-item nav-item-sm", { active: isActive("/gloves") }]}
-        aria-disabled={selection.state.armMode !== "csgo" ? "true" : undefined}
+        aria-disabled={!armsDone || cssArms ? "true" : undefined}
         {@attach fromAction(tooltip, () =>
-          selection.state.armMode === null
-            ? "Select an arm mode first"
+          !armsDone
+            ? selection.state.armMode === "csgo"
+              ? "Select an arm variant first"
+              : "Select an arm mode first"
             : cssArms
-              ? "Only available with CS:GO arms"
+              ? "Not available with CS:S arms"
               : "",
         )}
         onclick={() => {
-          if (selection.state.armMode === "csgo") goto(pathFor.gloves());
+          if (armsDone && !cssArms) goto(pathFor.gloves());
         }}
       >
         <span>Gloves</span>
-        {#if selection.state.armMode === "csgo" && glovesDone}
+        {#if selection.state.armMode === "csgo" && armsDone && glovesDone}
           <CircleCheck size={14} class="nav-status done" />
-        {:else if selection.state.armMode === "csgo" && glovesRequired}
+        {:else if selection.state.armMode === "csgo" && armsDone && glovesRequired}
           <CircleDashed size={14} class="nav-status needed" />
         {/if}
       </button>
@@ -283,7 +295,7 @@
         {#each group.items as item (item.key)}
           {const path = $derived(pathFor.skin(item))}
           {const selected = $derived(!!selection.state.skins[item.key])}
-          {const required = $derived(selection.state.armMode === "csgo" && skinRequired(item))}
+          {const required = $derived(selection.state.armMode === "csgo" && armsDone && skinRequired(item))}
           {const activeVariant = $derived(
             !item.pickOneSlot ||
               selection.state.weaponPicks[item.pickOneSlot]?.toLowerCase() ===
@@ -291,12 +303,16 @@
           )}
           <button
             class={["nav-item nav-item-sm", { active: isActive(path) }]}
-            aria-disabled={selection.state.armMode === null ? "true" : undefined}
+            aria-disabled={!armsDone ? "true" : undefined}
             {@attach fromAction(tooltip, () =>
-              selection.state.armMode === null ? "Select an arm mode first" : "",
+              !armsDone
+                ? selection.state.armMode === "csgo"
+                  ? "Select an arm variant first"
+                  : "Select an arm mode first"
+                : "",
             )}
             onclick={() => {
-              if (selection.state.armMode !== null) goto(path);
+              if (armsDone) goto(path);
             }}
           >
             <span>{item.label}</span>
