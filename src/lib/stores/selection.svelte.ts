@@ -169,10 +169,6 @@ class SelectionStore {
 
   setArmMode(mode: ArmMode): void {
     this.state.armMode = mode;
-    if (mode === "csgo") {
-      this.state.c4Mode = null;
-      this.state.grenadesMode = null;
-    }
   }
 
   setC4Mode(mode: ArmMode): void {
@@ -280,12 +276,6 @@ class SelectionStore {
           ? legacyGrenadeC4
           : "csgo";
 
-    // C4/Grenades are only selectable with CS:S arms.
-    if (next.armMode !== "css") {
-      next.c4Mode = null;
-      next.grenadesMode = null;
-    }
-
     this.state = next;
     return warnings;
   }
@@ -323,7 +313,8 @@ class SelectionStore {
           const lb = n(label);
           return (
             (sc.length > 0 && (fn.includes(sc) || fn2.includes(sc))) ||
-            (lb.length > 0 && (fn.includes(lb) || lb.includes(fn) || fn2.includes(lb)))
+            (lb.length > 0 &&
+              (fn.includes(lb) || lb.includes(fn) || fn2.includes(lb)))
           );
         });
         if (needed) paths.push(file.path);
