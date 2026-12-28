@@ -19,14 +19,17 @@
     skinDisplayName,
     skinImageUrl,
     skinRarity,
+    sleeveImageUrl,
   } from "#lib/utils/names";
 
   type FavGroup =
     | { kind: "skins"; label: string; items: IndexedSkin[] }
-    | { kind: "gloves"; label: string; items: ModFile[] };
+    | { kind: "gloves"; label: string; items: ModFile[] }
+    | { kind: "sleeves"; label: string; items: ModFile[] };
 
   const allSkins = $derived(catalog.catalog ? indexSkins(catalog.catalog, labelForKey) : []);
   const favorites = $derived(new Set(userData.favorites));
+  const watchPaths = $derived(new Set((catalog.catalog?.sleeveCategories.watches ?? []).map((file) => file.path)));
 
   const groups = $derived.by<FavGroup[]>(() => {
     const favEntries = allSkins.filter((entry) => favorites.has(entry.skin.path));
@@ -42,6 +45,8 @@
       .map(([label, items]) => ({ kind: "skins" as const, label, items }));
     const gloves = (catalog.catalog?.gloves ?? []).filter((file) => favorites.has(file.path));
     if (gloves.length > 0) result.push({ kind: "gloves", label: "Gloves", items: gloves });
+    const sleeves = (catalog.catalog?.sleeves ?? []).filter((file) => favorites.has(file.path));
+    if (sleeves.length > 0) result.push({ kind: "sleeves", label: "Sleeves & Watches", items: sleeves });
     return result.sort((a, b) => a.label.localeCompare(b.label));
   });
 
@@ -56,6 +61,21 @@
   function openGlove(file: ModFile) {
     void goto(pathFor.gloves());
     selection.setCosmetic("glove", file.path);
+  }
+
+  function isNoSleevesOption(file: ModFile): boolean {
+    const lower = `${file.displayName} ${file.name}`.toLowerCase();
+    return lower.includes("no sleeves") && !lower.includes("watch");
+  }
+
+  function sleeveCategory(file: ModFile): string {
+    if (watchPaths.has(file.path)) return "Watch";
+    return isNoSleevesOption(file) ? "No Sleeves" : "Sleeves";
+  }
+
+  function openSleeve(file: ModFile) {
+    void goto(pathFor.sleeves());
+    selection.setCosmetic("sleeve", file.path);
   }
 
   function open(entry: IndexedSkin) {
@@ -104,6 +124,23 @@
                 showFavorite
                 showName={userData.settings.showCardNames}
                 onselect={() => openGlove(file)}
+                onfavorite={() => userData.toggleFavorite(file.path)}
+              />
+            {/each}
+          </div>
+        {:else if group.kind === "sleeves"}
+          <div class="skin-grid">
+            {#each group.items as file (file.path)}
+              <OptionCard
+                title={file.displayName}
+                subtitle={sleeveCategory(file)}
+                image={sleeveImageUrl(file.name) ?? cosmeticImageUrl(file.displayName)}
+                imageFit={watchPaths.has(file.path) ? "cover" : "contain"}
+                selected={selection.state.sleeve === file.path}
+                favorite
+                showFavorite
+                showName={userData.settings.showCardNames}
+                onselect={() => openSleeve(file)}
                 onfavorite={() => userData.toggleFavorite(file.path)}
               />
             {/each}
