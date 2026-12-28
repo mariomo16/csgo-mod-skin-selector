@@ -345,8 +345,17 @@ class SelectionStore {
     paths.push(...this.activeSkinPaths(catalog));
 
     if (this.state.armMode === "css") {
-      if (catalog.cssArmsFile && paths.length > 0)
-        paths.push(catalog.cssArmsFile);
+      if (paths.length > 0) {
+        const scriptsAndSounds = catalog.required.find((f) =>
+          f.name.toLowerCase().includes("scripts and sounds"),
+        );
+        if (scriptsAndSounds && !paths.includes(scriptsAndSounds.path)) {
+          paths.push(scriptsAndSounds.path);
+        }
+        if (catalog.cssArmsFile && !paths.includes(catalog.cssArmsFile)) {
+          paths.push(catalog.cssArmsFile);
+        }
+      }
     } else {
       if (catalog.cssArmsInvisible) paths.push(catalog.cssArmsInvisible);
       for (const path of [
