@@ -43,7 +43,6 @@
     if (selection.state.armMode === "csgo") return true;
     const cat = catalog.catalog;
     if (!cat) return false;
-    if (Object.keys(selection.state.weaponPicks).length > 0) return true;
     if (selection.state.knifePick || selection.state.knifeSkin) return true;
     if (selection.state.c4Mode === "csgo" || selection.state.grenadesMode === "csgo") return true;
     for (const item of navSkinItems(cat)) {
