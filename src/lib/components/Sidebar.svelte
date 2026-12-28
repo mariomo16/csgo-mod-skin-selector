@@ -250,13 +250,18 @@
           {const path = $derived(pathFor.skin(item))}
           {const selected = $derived(!!selection.state.skins[item.key])}
           {const required = $derived(!cssArms && skinRequired(item))}
+          {const activeVariant = $derived(
+            !item.pickOneSlot ||
+              selection.state.weaponPicks[item.pickOneSlot]?.toLowerCase() ===
+                item.variant.toLowerCase(),
+          )}
           <button
             class={["nav-item nav-item-sm", { active: isActive(path) }]}
             onclick={() => goto(path)}
           >
             <span>{item.label}</span>
             {#if selected}
-              <CircleCheck size={14} class="nav-status done" />
+              <CircleCheck size={14} class={`nav-status ${activeVariant ? "done" : "needed"}`} />
             {:else if required}
               <CircleDashed size={14} class="nav-status needed" />
             {/if}
