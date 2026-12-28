@@ -276,7 +276,7 @@
 </script>
 
 <div class="view">
-  {#if !completion.complete}
+  {#if !completion.complete && selection.state.armMode !== "css"}
     <section class="card banner-warn">
       <div class="row">
         <span class="banner-icon"><TriangleAlert size={18} /></span>
