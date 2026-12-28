@@ -1,7 +1,7 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
-  import { Backpack, CircleCheck, CircleDashed, Heart, LayoutGrid } from "@lucide/svelte";
+  import { Backpack, CircleCheck, CircleDashed, CircleDashedCheck, Heart, LayoutGrid } from "@lucide/svelte";
   import { fromAction } from "svelte/attachments";
   import { tooltip } from "#lib/actions/tooltip";
   import { NAV_ORDER, REQUIRED_WEAPON_SKINS } from "#lib/data/constants";
@@ -232,6 +232,8 @@
               size={14}
               class={`nav-status ${item.key === "/arms" ? (armsHasUse ? "done" : "needed") : "done"}`}
             />
+          {:else if !blocked && item.key === "/weapons" && Object.keys(selection.state.weaponPicks).length > 0}
+            <CircleDashedCheck size={14} class="nav-status needed" />
           {:else if !blocked && required}
             <CircleDashed size={14} class="nav-status needed" />
           {/if}
