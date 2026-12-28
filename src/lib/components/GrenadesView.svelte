@@ -18,20 +18,6 @@
 </script>
 
 <div class="view">
-  {#if !cssArms}
-    <section class="card block">
-      <div class="note">
-        <span class="note-icon"><Info size={16} /></span>
-        <div>
-          <strong>Only available with CS:S arms</strong>
-          <p class="muted small">
-            C4 &amp; Grenades selection is disabled when using CS:GO arms. Switch to CS:S arms to
-            choose them.
-          </p>
-        </div>
-      </div>
-    </section>
-  {:else}
     <section class="card block">
       <div class="note">
         <span class="note-icon"><Info size={16} /></span>
@@ -77,7 +63,6 @@
         </button>
       </div>
     </section>
-  {/if}
 </div>
 
 <style>

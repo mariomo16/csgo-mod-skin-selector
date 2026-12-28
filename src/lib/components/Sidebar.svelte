@@ -217,7 +217,7 @@
                 ? selection.state.armMode === "csgo"
                   ? "Select an arm variant first"
                   : "Select an arm mode first"
-                : "Not available with CS:S arms"
+                : "Only available with CS:GO arms"
               : "",
           )}
           onclick={() => {
@@ -300,7 +300,7 @@
               ? "Select an arm variant first"
               : "Select an arm mode first"
             : cssArms
-              ? "Not available with CS:S arms"
+              ? "Only available with CS:GO arms"
               : "",
         )}
         onclick={() => {
