@@ -27,6 +27,8 @@
   let exportPhase = $state<"idle" | "running" | "success" | "error">("idle");
   let exportError = $state<string | null>(null);
   let exportedCount = $state(0);
+  let lastExportWasCleanupOnly = $state(false);
+  let lastRemovedCount = $state(0);
 
   const completion = $derived(
     catalog.catalog
@@ -228,8 +230,10 @@
       }
       if (pathsToExport.length === 0) {
         toasts.success("Loadout updated (only removals were needed).");
-        exportPhase = "success";
+        lastExportWasCleanupOnly = true;
+        lastRemovedCount = removed.length;
         exportedCount = 0;
+        exportPhase = "success";
         exporting = false;
         await refresh();
         return;
@@ -240,6 +244,8 @@
 
       const result = await api.exportFiles(pathsToExport, dir);
       exportedCount = result.count;
+      lastExportWasCleanupOnly = false;
+      lastRemovedCount = removed.length;
       exportPhase = "success";
       userData.rememberExportDir(dir);
       userData.saveSession(selection.toSnapshot(selection.activeLoadoutName ?? undefined));
@@ -416,7 +422,11 @@
 
 <Dialog
   open={exportPhase !== "idle"}
-  title={exportPhase === "running" ? "Exporting…" : exportPhase === "success" ? "Export complete" : "Export failed"}
+  title={exportPhase === "running"
+    ? "Exporting…"
+    : exportPhase === "success"
+      ? (lastExportWasCleanupOnly ? "Cleanup complete" : "Export complete")
+      : "Export failed"}
   onclose={() => {
     if (!exporting) exportPhase = "idle";
   }}
@@ -433,8 +443,13 @@
     </div>
   {:else if exportPhase === "success"}
     <div class="col">
-      <p class="success-line"><CircleCheck size={15} /> {exportedCount} file(s) exported successfully.</p>
-      <p class="muted small">Your loadout is ready in the game.</p>
+      {#if lastExportWasCleanupOnly}
+        <p class="success-line"><CircleCheck size={15} /> {lastRemovedCount} outdated file(s) removed.</p>
+        <p class="muted small">Your custom folder is up to date.</p>
+      {:else}
+        <p class="success-line"><CircleCheck size={15} /> {exportedCount} file(s) exported successfully.</p>
+        <p class="muted small">Your loadout is ready in the game.</p>
+      {/if}
       {#if cssInstalled}
         <div class="row wrap">
           <button class="btn btn-primary" onclick={playCss}>
