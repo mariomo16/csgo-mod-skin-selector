@@ -33,6 +33,8 @@
       ? selection.completion(catalog.catalog)
       : { filled: 0, total: 0, missing: [], complete: false },
   );
+  const devMode = import.meta.env.DEV;
+  const canExport = $derived(completion.complete || devMode);
   const filePaths = $derived(catalog.catalog ? selection.selectedFilePaths(catalog.catalog) : []);
   let exportDiff = $state<DiffResult | null>(null);
 
@@ -141,7 +143,7 @@
   }
 
   async function exportNow() {
-    if (!catalog.catalog || !completion.complete || exporting) return;
+    if (!catalog.catalog || !canExport || exporting) return;
     const dir = await ensureExportDir();
     if (!dir) {
       toasts.warning("Choose your CS:S custom folder first.");
@@ -340,7 +342,7 @@
         <div class="hero-actions">
           <button
             class="btn btn-primary btn-lg export-cta"
-            disabled={!completion.complete || exporting || upToDate}
+            disabled={!canExport || exporting || upToDate}
             onclick={exportNow}
           >
             <ArrowRight size={13} strokeWidth={2.5} />
@@ -349,7 +351,7 @@
           {#if userData.lastExportDir && userData.lastExportDir !== exportDir}
             <button
               class="btn btn-outline"
-              disabled={!completion.complete || exporting}
+              disabled={!canExport || exporting}
               onclick={() => {
                 userData.updateSettings({ exportDir: userData.lastExportDir });
                 void exportNow();
