@@ -388,7 +388,7 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
     color: var(--text-3);
     font-size: 10.5px;
     text-transform: uppercase;
