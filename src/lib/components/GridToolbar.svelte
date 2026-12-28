@@ -195,6 +195,7 @@
   .fav-filter {
     height: var(--toolbar-h);
     padding-left: 10px;
+    border-radius: var(--radius-sm);
     transition:
       background 0.15s ease,
       border-color 0.15s ease;
