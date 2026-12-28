@@ -127,6 +127,7 @@ class SelectionStore {
     this.state.knifePick = null;
     this.state.knifeSkin = null;
     this.state.glove = null;
+    this.state.sleeve = null;
   }
 
   pickWeapon(slot: string, variant: string): void {

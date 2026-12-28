@@ -39,9 +39,12 @@
   );
 
   const hasWeaponSelection = $derived(
-    Object.keys(selection.state.skins).length > 0 ||
+    Object.keys(selection.state.weaponPicks).length > 0 ||
+      Object.keys(selection.state.skins).length > 0 ||
+      selection.state.knifePick !== null ||
       selection.state.knifeSkin !== null ||
-      selection.state.glove !== null,
+      selection.state.glove !== null ||
+      selection.state.sleeve !== null,
   );
 
   const exportReady = $derived(
@@ -305,7 +308,7 @@
         onclick={() => selection.clearWeapons()}
       >
         <X size={13} strokeWidth={2.5} />
-        Clear weapons
+        Clear selections
       </button>
       {#if cssInstalled}
         <button class="btn btn-outline" onclick={playCss}>
