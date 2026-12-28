@@ -258,9 +258,9 @@
   .sort-menu {
     position: absolute;
     top: calc(100% + 6px);
-    right: 0;
+    left: 0;
+    width: 100%;
     z-index: 40;
-    min-width: 170px;
     padding: 4px;
     background: var(--surface-2);
     border: 1px solid var(--border-strong);
