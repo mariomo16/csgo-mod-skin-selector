@@ -302,7 +302,7 @@
         {#if selection.activeLoadoutName}
           <span class="chip chip-accent">{selection.activeLoadoutName}</span>
         {/if}
-        {#if selection.state.armMode === "csgo"}
+        {#if selection.state.armMode === "csgo" && !!selection.state.arm}
           <span class="chip">{completion.filled}/{completion.total}</span>
         {/if}
       </div>

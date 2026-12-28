@@ -430,29 +430,46 @@ class SelectionStore {
     const missing: string[] = [];
     let total = 0;
     let filled = 0;
-    const check = (ok: boolean, label: string) => {
-      total += 1;
-      if (ok) filled += 1;
-      else missing.push(label);
+    const check = (ok: boolean, label: string, count = true) => {
+      if (count) {
+        total += 1;
+        if (ok) filled += 1;
+      }
+      if (!ok) missing.push(label);
     };
 
-    check(this.state.armMode !== null, "Arm mode");
+    check(this.state.armMode !== null, "Arm mode", false);
 
     if (this.state.armMode === "csgo") {
       for (const slot of Object.keys(catalog.pickOne)) {
         if (slot === "Knife") continue;
-        check(!!this.state.weaponPicks[slot], `Weapon model: ${slot}`);
+        check(!!this.state.weaponPicks[slot], `Weapon model: ${slot}`, false);
       }
 
-      for (const item of navSkinItems(catalog)) {
-        const needsSkin = item.pickOneSlot
-          ? this.state.weaponPicks[item.pickOneSlot]?.toLowerCase() ===
-            item.variant.toLowerCase()
-          : REQUIRED_WEAPON_SKINS.some(
-              (w) => w.slotCode === item.slotCode && w.variant === item.variant,
-            );
+      const navItems = navSkinItems(catalog);
+
+      for (const item of navItems) {
+        if (item.pickOneSlot) continue;
+        const needsSkin = REQUIRED_WEAPON_SKINS.some(
+          (w) => w.slotCode === item.slotCode && w.variant === item.variant,
+        );
         if (!needsSkin) continue;
         check(!!this.state.skins[item.key], item.label);
+      }
+
+      for (const slot of Object.keys(catalog.pickOne)) {
+        if (slot === "Knife") continue;
+        const picked = this.state.weaponPicks[slot];
+        const pickedItem = picked
+          ? navItems.find(
+              (i) =>
+                i.pickOneSlot?.toLowerCase() === slot.toLowerCase() &&
+                i.variant.toLowerCase() === picked.toLowerCase(),
+            )
+          : undefined;
+        const ok = !!(pickedItem && this.state.skins[pickedItem.key]);
+        const label = pickedItem?.label ?? slot;
+        check(ok, label);
       }
 
       if (this.state.knifePick) {
@@ -462,7 +479,7 @@ class SelectionStore {
         check(false, "Knife model");
       }
 
-      check(!!this.state.arm, "Arms");
+      check(!!this.state.arm, "Arms", false);
       check(!!this.state.glove, "Gloves");
       check(!!this.state.sleeve, "Sleeves");
     }

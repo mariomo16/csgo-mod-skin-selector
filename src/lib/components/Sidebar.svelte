@@ -360,7 +360,7 @@
   </nav>
 
   <footer class="sidebar-foot">
-    {#if selection.state.armMode === "csgo"}
+    {#if selection.state.armMode === "csgo" && !!selection.state.arm}
       <div class="progress-line">
         <span class="progress-label">Loadout</span>
         <span class="progress-value">{completion.filled}/{completion.total}</span>
