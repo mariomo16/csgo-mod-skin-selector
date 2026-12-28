@@ -145,7 +145,7 @@
     <img src="/icon.png" alt="" class="brand-logo" />
     <div class="brand-text">
       <span class="brand-title">Skin Selector</span>
-      <span class="brand-sub">for [CS:GO Mod] For CS:S</span>
+      <span class="brand-sub">[CS:GO Mod] For CS:S</span>
     </div>
   </header>
 
