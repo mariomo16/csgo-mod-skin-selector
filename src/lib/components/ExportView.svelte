@@ -41,8 +41,7 @@
   $effect(() => {
     const dir = exportDir;
     const paths = filePaths;
-    const manifest = scan?.manifest;
-    if (!dir || !manifest) {
+    if (!dir || !scan) {
       exportDiff = null;
       return;
     }
@@ -66,7 +65,7 @@
     exportDiff !== null && exportDiff.changed.length === 0 && hasRemovals,
   );
   const upToDate = $derived(
-    exportDiff !== null && exportDiff.changed.length === 0 && !hasRemovals && filePaths.length > 0,
+    exportDiff !== null && exportDiff.changed.length === 0 && !hasRemovals,
   );
   const exportedSize = $derived(scan?.files.reduce((sum, f) => sum + f.size, 0) ?? 0);
   const otherFiles = $derived(scan?.files.filter((f) => !f.isOurs).length ?? 0);
