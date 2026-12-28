@@ -69,9 +69,6 @@
   const glovesRequired = $derived(selection.state.armMode === "csgo");
   const glovesDone = $derived(!!selection.state.glove);
 
-  const grenadeC4Done = $derived(
-    selection.state.c4Mode !== null && selection.state.grenadesMode !== null,
-  );
 
   function skinRequired(item: NavSkinItem): boolean {
     if (item.pickOneSlot) {
@@ -233,7 +230,7 @@
               class={`nav-status ${item.key === "/arms" ? (armsHasUse ? "done" : "needed") : "done"}`}
             />
           {:else if !blocked && item.key === "/weapons" && Object.keys(selection.state.weaponPicks).length > 0}
-            <CircleDashedCheck size={14} class="nav-status needed" />
+            <CircleDashedCheck size={14} class="nav-status done" />
           {:else if !blocked && required}
             <CircleDashed size={14} class="nav-status needed" />
           {/if}
@@ -262,8 +259,14 @@
         }}
       >
         <span>C4 &amp; Grenades</span>
-        {#if cssArms && grenadeC4Done}
-          <CircleCheck size={14} class="nav-status done" />
+        {#if cssArms && (selection.state.c4Mode !== null || selection.state.grenadesMode !== null)}
+          {#if selection.state.c4Mode === "csgo" && selection.state.grenadesMode === "csgo"}
+            <CircleCheck size={14} class="nav-status done" />
+          {:else if selection.state.c4Mode === "css" && selection.state.grenadesMode === "css"}
+            <CircleCheck size={14} class="nav-status needed" />
+          {:else}
+            <CircleDashedCheck size={14} class="nav-status done" />
+          {/if}
         {/if}
       </button>
       <button
