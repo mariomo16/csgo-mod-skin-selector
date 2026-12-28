@@ -16,7 +16,7 @@
     navSkinItems,
     skinsForKey,
   } from "#lib/utils/catalog";
-  import { navGroupFor, REQUIRED_WEAPON_SKINS } from "#lib/data/constants";
+  import { NAV_ORDER, REQUIRED_WEAPON_SKINS, navGroupFor } from "#lib/data/constants";
   import {
     baseWeaponImageUrl,
     cosmeticImageUrl,
@@ -75,7 +75,68 @@
       { path: pathFor.gloves(), disabled: armMode !== "csgo", done: glovesDone },
     ];
 
-    for (const item of navSkinItems(cat)) {
+    const GROUP_ITEM_ORDER: Record<string, string[]> = {
+      Pistols: [
+        "Glock-18",
+        "USP-S",
+        "P2000",
+        "P250",
+        "Desert Eagle",
+        "R8 Revolver",
+        "Dual Berettas",
+        "Five-Seven",
+        "Tec-9",
+        "CZ75-Auto",
+      ],
+      SMGs: ["MAC-10", "MP9", "MP5-SD", "MP7", "UMP-45", "P90", "PP-Bizon"],
+      Rifles: [
+        "Galil AR",
+        "FAMAS",
+        "AK-47",
+        "M4A1-S",
+        "M4A4",
+        "SSG 08",
+        "SG 553",
+        "AUG",
+        "AWP",
+        "G3SG-1",
+        "SCAR-20",
+      ],
+      Shotguns: ["Sawed-Off", "Nova", "XM1014", "MAG-7"],
+    };
+    const groupRanks = new Map(
+      Object.entries(GROUP_ITEM_ORDER).map(([group, labels]) => [
+        group,
+        new Map(labels.map((label, i) => [label, i])),
+      ]),
+    );
+    const groupOrder = ["Pistols", "Shotguns", "SMGs", "Rifles", "Machine Guns"];
+    const skinItems = navSkinItems(cat);
+    const byGroup = new Map<string, typeof skinItems>();
+    for (const item of skinItems) {
+      const group = item.group === "Snipers" ? "Rifles" : item.group;
+      const list = byGroup.get(group) ?? [];
+      list.push(item);
+      byGroup.set(group, list);
+    }
+    const orderedSkins: typeof skinItems = [];
+    for (const group of groupOrder) {
+      const list = byGroup.get(group);
+      if (!list) continue;
+      list.sort((a, b) => {
+        const ranks = groupRanks.get(group);
+        const ra = ranks?.get(a.label);
+        const rb = ranks?.get(b.label);
+        if (ra !== undefined || rb !== undefined) {
+          const fallback = ranks?.size ?? 0;
+          return (ra ?? fallback) - (rb ?? fallback);
+        }
+        return (NAV_ORDER[a.label] ?? 999) - (NAV_ORDER[b.label] ?? 999);
+      });
+      orderedSkins.push(...list);
+    }
+
+    for (const item of orderedSkins) {
       const selected = !!selection.state.skins[item.key];
       const required =
         armMode === "csgo" &&
