@@ -420,7 +420,7 @@ class SelectionStore {
 
     check(this.state.armMode !== null, "Arm mode");
 
-    if (this.state.armMode !== "css") {
+    if (this.state.armMode === "csgo") {
       for (const slot of Object.keys(catalog.pickOne)) {
         if (slot === "Knife") continue;
         check(!!this.state.weaponPicks[slot], `Weapon model: ${slot}`);
@@ -443,9 +443,7 @@ class SelectionStore {
       } else {
         check(false, "Knife model");
       }
-    }
 
-    if (this.state.armMode === "csgo") {
       check(!!this.state.arm, "Arms");
       check(!!this.state.glove, "Gloves");
       check(!!this.state.sleeve, "Sleeves");
