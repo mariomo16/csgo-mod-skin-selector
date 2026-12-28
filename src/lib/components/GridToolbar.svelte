@@ -207,7 +207,7 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    min-width: 132px;
+    width: 134px;
     height: var(--toolbar-h);
     padding: 8px 10px;
     border: 1px solid var(--border);
