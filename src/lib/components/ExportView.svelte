@@ -371,7 +371,7 @@
             </button>
           {/if}
           {#if cssInstalled}
-            <button class="btn btn-outline" onclick={playCss}>
+            <button class="btn btn-outline btn-lg" onclick={playCss}>
               <ArrowRight size={13} strokeWidth={2.5} />
               Play CS:S
             </button>
