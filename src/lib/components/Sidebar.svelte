@@ -205,13 +205,15 @@
       </div>
       <button
         class={["nav-item nav-item-sm", { active: isActive("/grenades") }]}
-        onclick={() => goto(pathFor.grenades())}
+        aria-disabled={!cssArms ? "true" : undefined}
+        {@attach fromAction(tooltip, () => (!cssArms ? "Not available with CS:GO arms" : ""))}
+        onclick={() => {
+          if (cssArms) goto(pathFor.grenades());
+        }}
       >
         <span>C4 &amp; Grenades</span>
-        {#if grenadeC4Done}
+        {#if cssArms && grenadeC4Done}
           <CircleCheck size={14} class="nav-status done" />
-        {:else if !cssArms}
-          <CircleDashed size={14} class="nav-status needed" />
         {/if}
       </button>
       <button

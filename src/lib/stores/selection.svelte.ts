@@ -169,6 +169,10 @@ class SelectionStore {
 
   setArmMode(mode: ArmMode): void {
     this.state.armMode = mode;
+    if (mode === "csgo") {
+      this.state.c4Mode = null;
+      this.state.grenadesMode = null;
+    }
   }
 
   setC4Mode(mode: ArmMode): void {
@@ -276,6 +280,12 @@ class SelectionStore {
           ? legacyGrenadeC4
           : "csgo";
 
+    // C4/Grenades are only selectable with CS:S arms.
+    if (next.armMode !== "css") {
+      next.c4Mode = null;
+      next.grenadesMode = null;
+    }
+
     this.state = next;
     return warnings;
   }
@@ -283,9 +293,20 @@ class SelectionStore {
   selectedFilePaths(catalog: ModCatalog): string[] {
     const paths: string[] = [];
     for (const file of catalog.required) {
-      if (isC4File(file.name) && this.state.c4Mode !== "csgo") continue;
-      if (isGrenadesFile(file.name) && this.state.grenadesMode !== "csgo")
+      if (isC4File(file.name)) {
+        if (this.state.armMode === "css" && this.state.c4Mode === "csgo")
+          paths.push(file.path);
         continue;
+      }
+      if (isGrenadesFile(file.name)) {
+        if (
+          this.state.armMode === "css" &&
+          this.state.grenadesMode === "csgo"
+        ) {
+          paths.push(file.path);
+        }
+        continue;
+      }
       paths.push(file.path);
     }
 
@@ -379,10 +400,10 @@ class SelectionStore {
       next.arm = randomOf(catalog.arms)?.path ?? null;
       next.glove = randomOf(catalog.gloves)?.path ?? null;
       next.sleeve = randomOf(catalog.sleeves)?.path ?? null;
+    } else {
+      next.c4Mode = Math.random() < 0.5 ? "csgo" : "css";
+      next.grenadesMode = Math.random() < 0.5 ? "csgo" : "css";
     }
-
-    next.c4Mode = Math.random() < 0.5 ? "csgo" : "css";
-    next.grenadesMode = Math.random() < 0.5 ? "csgo" : "css";
 
     this.state = next;
   }
@@ -422,9 +443,6 @@ class SelectionStore {
       } else {
         check(false, "Knife model");
       }
-
-      check(this.state.c4Mode !== null, "C4");
-      check(this.state.grenadesMode !== null, "Grenades");
     }
 
     if (this.state.armMode === "csgo") {
