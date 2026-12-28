@@ -52,6 +52,10 @@
   const glovesRequired = $derived(selection.state.armMode === "csgo");
   const glovesDone = $derived(!!selection.state.glove);
 
+  const grenadeC4Done = $derived(
+    selection.state.c4Mode !== null && selection.state.grenadesMode !== null,
+  );
+
   function skinRequired(item: NavSkinItem): boolean {
     if (item.pickOneSlot) {
       return (
@@ -199,6 +203,17 @@
       <div class="group-head">
         <span>Equipment</span>
       </div>
+      <button
+        class={["nav-item nav-item-sm", { active: isActive("/grenades") }]}
+        onclick={() => goto(pathFor.grenades())}
+      >
+        <span>C4 &amp; Grenades</span>
+        {#if grenadeC4Done}
+          <CircleCheck size={14} class="nav-status done" />
+        {:else}
+          <CircleDashed size={14} class="nav-status needed" />
+        {/if}
+      </button>
       <button
         class={["nav-item nav-item-sm", { active: isActive("/knife") }]}
         onclick={() => goto(pathFor.knife())}

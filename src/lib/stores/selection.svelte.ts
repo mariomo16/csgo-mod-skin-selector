@@ -1,4 +1,8 @@
-import { REQUIRED_WEAPON_SKINS } from "#lib/data/constants";
+import {
+  isC4File,
+  isGrenadesFile,
+  REQUIRED_WEAPON_SKINS,
+} from "#lib/data/constants";
 import type { ArmMode, LoadoutSnapshot, ModCatalog } from "#lib/types";
 import {
   findModFile,
@@ -18,6 +22,8 @@ export interface SelectionState {
   arm: string | null;
   glove: string | null;
   sleeve: string | null;
+  c4Mode: ArmMode | null;
+  grenadesMode: ArmMode | null;
 }
 
 export interface Completion {
@@ -37,6 +43,8 @@ function emptySelection(): SelectionState {
     arm: null,
     glove: null,
     sleeve: null,
+    c4Mode: null,
+    grenadesMode: null,
   };
 }
 
@@ -67,6 +75,10 @@ function samePicks(
 }
 
 function sameSelection(a: LoadoutSnapshot, b: LoadoutSnapshot): boolean {
+  const aC4 = a.c4Mode ?? a.grenadeC4Mode ?? null;
+  const bC4 = b.c4Mode ?? b.grenadeC4Mode ?? null;
+  const aGrenades = a.grenadesMode ?? a.grenadeC4Mode ?? null;
+  const bGrenades = b.grenadesMode ?? b.grenadeC4Mode ?? null;
   return (
     samePicks(a.weaponPicks, b.weaponPicks, true) &&
     samePicks(a.selectedSkins, b.selectedSkins) &&
@@ -76,7 +88,9 @@ function sameSelection(a: LoadoutSnapshot, b: LoadoutSnapshot): boolean {
     sameText(a.sleeve, b.sleeve) &&
     sameText(a.arm, b.arm) &&
     a.cssArmsMode === b.cssArmsMode &&
-    a.armModeChosen === b.armModeChosen
+    a.armModeChosen === b.armModeChosen &&
+    sameText(aC4, bC4) &&
+    sameText(aGrenades, bGrenades)
   );
 }
 
@@ -157,6 +171,14 @@ class SelectionStore {
     this.state.armMode = mode;
   }
 
+  setC4Mode(mode: ArmMode): void {
+    this.state.c4Mode = mode;
+  }
+
+  setGrenadesMode(mode: ArmMode): void {
+    this.state.grenadesMode = mode;
+  }
+
   setCosmetic(kind: "arm" | "glove" | "sleeve", path: string | null): void {
     this.state[kind] = path;
   }
@@ -176,6 +198,8 @@ class SelectionStore {
       arm: this.state.arm ? fileName(this.state.arm) : null,
       cssArmsMode: this.state.armMode === "css",
       armModeChosen: this.state.armMode !== null,
+      c4Mode: this.state.c4Mode,
+      grenadesMode: this.state.grenadesMode,
       loadoutName,
     };
   }
@@ -237,6 +261,20 @@ class SelectionStore {
     if (snapshot.armModeChosen) {
       next.armMode = snapshot.cssArmsMode ? "css" : "csgo";
     }
+    // Old snapshots predate these fields; keep previous behavior (mod files exported).
+    const legacyGrenadeC4 = snapshot.grenadeC4Mode;
+    next.c4Mode =
+      snapshot.c4Mode !== undefined
+        ? snapshot.c4Mode
+        : legacyGrenadeC4 !== undefined
+          ? legacyGrenadeC4
+          : "csgo";
+    next.grenadesMode =
+      snapshot.grenadesMode !== undefined
+        ? snapshot.grenadesMode
+        : legacyGrenadeC4 !== undefined
+          ? legacyGrenadeC4
+          : "csgo";
 
     this.state = next;
     return warnings;
@@ -244,7 +282,12 @@ class SelectionStore {
 
   selectedFilePaths(catalog: ModCatalog): string[] {
     const paths: string[] = [];
-    for (const file of catalog.required) paths.push(file.path);
+    for (const file of catalog.required) {
+      if (isC4File(file.name) && this.state.c4Mode !== "csgo") continue;
+      if (isGrenadesFile(file.name) && this.state.grenadesMode !== "csgo")
+        continue;
+      paths.push(file.path);
+    }
 
     for (const [slot, variant] of Object.entries(this.state.weaponPicks)) {
       const option = catalog.pickOne[slot]?.find((o) => o.variant === variant);
@@ -338,6 +381,9 @@ class SelectionStore {
       next.sleeve = randomOf(catalog.sleeves)?.path ?? null;
     }
 
+    next.c4Mode = Math.random() < 0.5 ? "csgo" : "css";
+    next.grenadesMode = Math.random() < 0.5 ? "csgo" : "css";
+
     this.state = next;
   }
 
@@ -380,6 +426,9 @@ class SelectionStore {
       check(!!this.state.glove, "Gloves");
       check(!!this.state.sleeve, "Sleeves");
     }
+
+    check(this.state.c4Mode !== null, "C4");
+    check(this.state.grenadesMode !== null, "Grenades");
 
     return { filled, total, missing, complete: missing.length === 0 };
   }

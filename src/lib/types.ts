@@ -143,6 +143,10 @@ export interface LoadoutSnapshot {
   arm: string | null;
   cssArmsMode: boolean;
   armModeChosen: boolean;
+  /** @deprecated Use c4Mode/grenadesMode. Kept for backward compatibility. */
+  grenadeC4Mode?: ArmMode | null;
+  c4Mode?: ArmMode | null;
+  grenadesMode?: ArmMode | null;
   loadoutName?: string;
 }
 

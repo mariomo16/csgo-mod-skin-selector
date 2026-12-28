@@ -380,3 +380,29 @@ export const MOD_DOWNLOAD_URL =
 
 export const GITHUB_LATEST_RELEASE_URL =
   "https://api.github.com/repos/mariomo16/csgo-mod-skin-selector/releases/latest";
+
+function normalizeVpkBase(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/\.vpk$/i, "")
+    .trim();
+}
+
+export function isC4File(name: string): boolean {
+  const base = normalizeVpkBase(name);
+  return base === "c4" || /(?:^|[\s_-])c4$/i.test(base) || /\bc4\b/i.test(base);
+}
+
+export function isGrenadesFile(name: string): boolean {
+  const base = normalizeVpkBase(name);
+  return (
+    base === "grenades" ||
+    /(?:^|[\s_-])grenades$/i.test(base) ||
+    /\bgrenades?\b/i.test(base)
+  );
+}
+
+export function isGrenadeC4File(name: string): boolean {
+  return isC4File(name) || isGrenadesFile(name);
+}

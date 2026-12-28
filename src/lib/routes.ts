@@ -8,6 +8,7 @@ export const pathFor = {
   arms: () => "/arms",
   sleeves: () => "/sleeves",
   gloves: () => "/gloves",
+  grenades: () => "/grenades",
   loadouts: () => "/loadouts",
   export: () => "/export",
   favorites: () => "/favorites",
