@@ -177,7 +177,7 @@
       <div class="nav-label">Models</div>
       {#each modelsNav as item (item.key)}
         {const blocked = $derived(cssArms && item.key === "/sleeves")}
-        {const required = $derived(item.key === "/sleeves" ? sleevesRequired : true)}
+        {const required = $derived(item.key === "/sleeves" ? sleevesRequired : !cssArms)}
         {const done = $derived(
           item.key === "/weapons" ? weaponModelsDone : item.key === "/arms" ? armsDone : sleevesDone,
         )}
@@ -210,7 +210,7 @@
         <span>C4 &amp; Grenades</span>
         {#if grenadeC4Done}
           <CircleCheck size={14} class="nav-status done" />
-        {:else}
+        {:else if !cssArms}
           <CircleDashed size={14} class="nav-status needed" />
         {/if}
       </button>
@@ -221,7 +221,7 @@
         <span>Knife</span>
         {#if knifeDone}
           <CircleCheck size={14} class="nav-status done" />
-        {:else}
+        {:else if !cssArms}
           <CircleDashed size={14} class="nav-status needed" />
         {/if}
       </button>
@@ -247,7 +247,7 @@
         {#each group.items as item (item.key)}
           {const path = $derived(pathFor.skin(item))}
           {const selected = $derived(!!selection.state.skins[item.key])}
-          {const required = $derived(skinRequired(item))}
+          {const required = $derived(!cssArms && skinRequired(item))}
           <button
             class={["nav-item nav-item-sm", { active: isActive(path) }]}
             onclick={() => goto(path)}

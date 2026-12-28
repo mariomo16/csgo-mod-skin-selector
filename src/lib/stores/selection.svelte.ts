@@ -397,38 +397,41 @@ class SelectionStore {
       else missing.push(label);
     };
 
-    for (const slot of Object.keys(catalog.pickOne)) {
-      if (slot === "Knife") continue;
-      check(!!this.state.weaponPicks[slot], `Weapon model: ${slot}`);
-    }
-
-    for (const item of navSkinItems(catalog)) {
-      const needsSkin = item.pickOneSlot
-        ? this.state.weaponPicks[item.pickOneSlot]?.toLowerCase() ===
-          item.variant.toLowerCase()
-        : REQUIRED_WEAPON_SKINS.some(
-            (w) => w.slotCode === item.slotCode && w.variant === item.variant,
-          );
-      if (!needsSkin) continue;
-      check(!!this.state.skins[item.key], item.label);
-    }
-
-    if (this.state.knifePick) {
-      const hasSkins = knifeHasSkins(catalog, this.state.knifePick);
-      if (hasSkins) check(!!this.state.knifeSkin, "Knife skin");
-    } else {
-      check(false, "Knife model");
-    }
-
     check(this.state.armMode !== null, "Arm mode");
+
+    if (this.state.armMode !== "css") {
+      for (const slot of Object.keys(catalog.pickOne)) {
+        if (slot === "Knife") continue;
+        check(!!this.state.weaponPicks[slot], `Weapon model: ${slot}`);
+      }
+
+      for (const item of navSkinItems(catalog)) {
+        const needsSkin = item.pickOneSlot
+          ? this.state.weaponPicks[item.pickOneSlot]?.toLowerCase() ===
+            item.variant.toLowerCase()
+          : REQUIRED_WEAPON_SKINS.some(
+              (w) => w.slotCode === item.slotCode && w.variant === item.variant,
+            );
+        if (!needsSkin) continue;
+        check(!!this.state.skins[item.key], item.label);
+      }
+
+      if (this.state.knifePick) {
+        const hasSkins = knifeHasSkins(catalog, this.state.knifePick);
+        if (hasSkins) check(!!this.state.knifeSkin, "Knife skin");
+      } else {
+        check(false, "Knife model");
+      }
+
+      check(this.state.c4Mode !== null, "C4");
+      check(this.state.grenadesMode !== null, "Grenades");
+    }
+
     if (this.state.armMode === "csgo") {
       check(!!this.state.arm, "Arms");
       check(!!this.state.glove, "Gloves");
       check(!!this.state.sleeve, "Sleeves");
     }
-
-    check(this.state.c4Mode !== null, "C4");
-    check(this.state.grenadesMode !== null, "Grenades");
 
     return { filled, total, missing, complete: missing.length === 0 };
   }
