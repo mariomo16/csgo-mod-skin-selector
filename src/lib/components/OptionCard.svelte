@@ -113,9 +113,9 @@
     border: 1px solid var(--border);
     background:
       radial-gradient(
-        ellipse at 50% 120%,
-        color-mix(in srgb, var(--rarity) 22%, transparent),
-        transparent 60%
+        ellipse 120% 100% at 50% 100%,
+        color-mix(in srgb, var(--rarity) 20%, transparent),
+        transparent 72%
       ),
       var(--surface);
     cursor: pointer;
