@@ -44,6 +44,12 @@
       selection.state.glove !== null,
   );
 
+  const exportReady = $derived(
+    completion.complete &&
+      (selection.state.armMode !== "css" ||
+        (catalog.catalog ? selection.selectedFilePaths(catalog.catalog).length > 0 : false)),
+  );
+
   const orderedSkinItems = $derived.by(() => {
     const cat = catalog.catalog;
     if (!cat) return [] as ReturnType<typeof navSkinItems>;
@@ -160,7 +166,11 @@
     }
 
     const next = candidates.find((c) => !c.disabled && !c.done);
-    return next?.path ?? pathFor.export();
+    if (next) return next.path;
+    if (armMode === "css" && selection.selectedFilePaths(cat).length === 0) {
+      return pathFor.weapons();
+    }
+    return pathFor.export();
   });
 
   interface CurrentCard {
@@ -284,7 +294,7 @@
     <div class="hero-actions">
       <button class="btn btn-primary" onclick={() => goto(continuePath)}>
         <ArrowRight size={13} strokeWidth={2.5} />
-        {completion.filled ? "Continue loadout" : "Start a loadout"}
+        {exportReady ? "Export loadout" : selection.state.armMode ? "Continue loadout" : "Start a loadout"}
       </button>
       <button class="btn" onclick={randomize}>
         <Dices size={13} strokeWidth={2.5} /> Randomize all

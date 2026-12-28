@@ -440,6 +440,15 @@ class SelectionStore {
 
     check(this.state.armMode !== null, "Arm mode", false);
 
+    if (this.state.armMode === "css") {
+      const hasExportableSelection = this.selectedFilePaths(catalog).length > 0;
+      check(
+        hasExportableSelection,
+        "Select at least one mod item to export",
+        false,
+      );
+    }
+
     if (this.state.armMode === "csgo") {
       for (const slot of Object.keys(catalog.pickOne)) {
         if (slot === "Knife") continue;
