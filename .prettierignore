@@ -1,0 +1,12 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+build/
+target/
+
+# SvelteKit
+.svelte-kit/
+
+# Tauri generated files
+src-tauri/gen/
