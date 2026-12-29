@@ -230,8 +230,10 @@
 
     const skinCards: CurrentCard[] = [];
     const skinOrder = new Map(orderedSkinItems.map((item, i) => [item.key, i]));
+    const activeSkinPaths = new Set(selection.activeSkinPaths(cat));
 
     for (const [key, path] of Object.entries(selection.state.skins)) {
+      if (!activeSkinPaths.has(path)) continue;
       const skin = skinsForKey(cat, key).find((s) => s.path === path);
       if (!skin) continue;
       const label = labelForKey(key);
