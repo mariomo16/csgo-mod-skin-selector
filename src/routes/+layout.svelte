@@ -129,7 +129,7 @@
         <h1>Skin Selector</h1>
         <div class="row">
           <span class="spinner"></span>
-          <span class="muted">Loading your loadout…</span>
+          <span class="muted">Loading your loadout...</span>
         </div>
       </div>
     {:else if !catalog.ready || !catalog.catalog}

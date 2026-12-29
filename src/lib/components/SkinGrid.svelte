@@ -72,7 +72,7 @@
       bind:onlyFavorites
       count={filtered.length}
       total={skins.length}
-      placeholder="Filter skins…"
+      placeholder="Filter skins..."
       sortLabel="skins"
     />
   {/if}
