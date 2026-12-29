@@ -1,6 +1,6 @@
 {
   "name": "csgo-mod-skin-selector",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Unofficial skin selector for the [CS:GO Mod] for CS:S",
   "repository": {

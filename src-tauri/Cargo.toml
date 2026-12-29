@@ -1,6 +1,6 @@
 [package]
 name = "csgo-mod-skin-selector"
-version = "0.1.0"
+version = "0.2.0"
 authors = ["mariomo16"]
 edition = "2024"
 publish = false
