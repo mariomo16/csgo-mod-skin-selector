@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { ArrowRight, Dices, X } from "@lucide/svelte";
-  import { onMount } from "svelte";
-  import { goto } from "$app/navigation";
-  import { fade } from "svelte/transition";
-  import { api } from "#lib/api";
-  import OptionCard from "#lib/components/OptionCard.svelte";
-  import { pathFor } from "#lib/routes";
-  import { catalog } from "#lib/stores/catalog.svelte";
-  import { selection } from "#lib/stores/selection.svelte";
-  import { toasts } from "#lib/stores/toasts.svelte";
+  import { ArrowRight, Dices, X } from '@lucide/svelte';
+  import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
+  import { fade } from 'svelte/transition';
+  import { api } from '#lib/api';
+  import OptionCard from '#lib/components/OptionCard.svelte';
+  import { pathFor } from '#lib/routes';
+  import { catalog } from '#lib/stores/catalog.svelte';
+  import { selection } from '#lib/stores/selection.svelte';
+  import { toasts } from '#lib/stores/toasts.svelte';
   import {
     knifeHasSkins,
     knifeVariantMeta,
@@ -16,8 +16,8 @@
     navItemForKey,
     navSkinItems,
     skinsForKey,
-  } from "#lib/utils/catalog";
-  import { NAV_ORDER, REQUIRED_WEAPON_SKINS, navGroupFor } from "#lib/data/constants";
+  } from '#lib/utils/catalog';
+  import { NAV_ORDER, REQUIRED_WEAPON_SKINS, navGroupFor } from '#lib/data/constants';
   import {
     baseWeaponImageUrl,
     cosmeticImageUrl,
@@ -28,7 +28,7 @@
     skinImageUrl,
     skinRarity,
     weaponKey,
-  } from "#lib/utils/names";
+  } from '#lib/utils/names';
 
   let cssInstalled = $state(false);
 
@@ -49,7 +49,7 @@
 
   const exportReady = $derived(
     completion.complete &&
-      (selection.state.armMode !== "css" ||
+      (selection.state.armMode !== 'css' ||
         (catalog.catalog ? selection.selectedFilePaths(catalog.catalog).length > 0 : false)),
   );
 
@@ -58,32 +58,32 @@
     if (!cat) return [] as ReturnType<typeof navSkinItems>;
     const GROUP_ITEM_ORDER: Record<string, string[]> = {
       Pistols: [
-        "Glock-18",
-        "USP-S",
-        "P2000",
-        "P250",
-        "Desert Eagle",
-        "R8 Revolver",
-        "Dual Berettas",
-        "Five-Seven",
-        "Tec-9",
-        "CZ75-Auto",
+        'Glock-18',
+        'USP-S',
+        'P2000',
+        'P250',
+        'Desert Eagle',
+        'R8 Revolver',
+        'Dual Berettas',
+        'Five-Seven',
+        'Tec-9',
+        'CZ75-Auto',
       ],
-      SMGs: ["MAC-10", "MP9", "MP5-SD", "MP7", "UMP-45", "P90", "PP-Bizon"],
+      SMGs: ['MAC-10', 'MP9', 'MP5-SD', 'MP7', 'UMP-45', 'P90', 'PP-Bizon'],
       Rifles: [
-        "Galil AR",
-        "FAMAS",
-        "AK-47",
-        "M4A1-S",
-        "M4A4",
-        "SSG 08",
-        "SG 553",
-        "AUG",
-        "AWP",
-        "G3SG-1",
-        "SCAR-20",
+        'Galil AR',
+        'FAMAS',
+        'AK-47',
+        'M4A1-S',
+        'M4A4',
+        'SSG 08',
+        'SG 553',
+        'AUG',
+        'AWP',
+        'G3SG-1',
+        'SCAR-20',
       ],
-      Shotguns: ["Sawed-Off", "Nova", "XM1014", "MAG-7"],
+      Shotguns: ['Sawed-Off', 'Nova', 'XM1014', 'MAG-7'],
     };
     const groupRanks = new Map(
       Object.entries(GROUP_ITEM_ORDER).map(([group, labels]) => [
@@ -91,11 +91,11 @@
         new Map(labels.map((label, i) => [label, i])),
       ]),
     );
-    const groupOrder = ["Pistols", "Shotguns", "SMGs", "Rifles", "Machine Guns"];
+    const groupOrder = ['Pistols', 'Shotguns', 'SMGs', 'Rifles', 'Machine Guns'];
     const skinItems = navSkinItems(cat);
     const byGroup = new Map<string, typeof skinItems>();
     for (const item of skinItems) {
-      const group = item.group === "Snipers" ? "Rifles" : item.group;
+      const group = item.group === 'Snipers' ? 'Rifles' : item.group;
       const list = byGroup.get(group) ?? [];
       list.push(item);
       byGroup.set(group, list);
@@ -124,37 +124,37 @@
     if (!cat) return pathFor.arms();
 
     const armMode = selection.state.armMode;
-    const cssArms = armMode === "css";
-    const armsDone =
-      armMode === null ? false : armMode === "csgo" ? !!selection.state.arm : true;
+    const cssArms = armMode === 'css';
+    const armsDone = armMode === null ? false : armMode === 'csgo' ? !!selection.state.arm : true;
     if (!armsDone) return pathFor.arms();
 
     const weaponModelsDone = Object.keys(cat.pickOne)
-      .filter((slot) => slot !== "Knife")
+      .filter((slot) => slot !== 'Knife')
       .every((slot) => !!selection.state.weaponPicks[slot]);
     const knifeDone = (() => {
       if (!selection.state.knifePick) return false;
-      return knifeHasSkins(cat, selection.state.knifePick)
-        ? !!selection.state.knifeSkin
-        : true;
+      return knifeHasSkins(cat, selection.state.knifePick) ? !!selection.state.knifeSkin : true;
     })();
     const glovesDone = !!selection.state.glove;
     const sleevesDone = !!selection.state.sleeve;
-    const grenadeC4Done =
-      selection.state.c4Mode !== null && selection.state.grenadesMode !== null;
+    const grenadeC4Done = selection.state.c4Mode !== null && selection.state.grenadesMode !== null;
 
     const candidates: { path: string; disabled: boolean; done: boolean }[] = [
-      { path: pathFor.weapons(), disabled: armMode === null, done: cssArms ? true : weaponModelsDone },
-      { path: pathFor.sleeves(), disabled: armMode !== "csgo", done: sleevesDone },
+      {
+        path: pathFor.weapons(),
+        disabled: armMode === null,
+        done: cssArms ? true : weaponModelsDone,
+      },
+      { path: pathFor.sleeves(), disabled: armMode !== 'csgo', done: sleevesDone },
       { path: pathFor.grenades(), disabled: !cssArms, done: grenadeC4Done },
       { path: pathFor.knife(), disabled: armMode === null, done: cssArms ? true : knifeDone },
-      { path: pathFor.gloves(), disabled: armMode !== "csgo", done: glovesDone },
+      { path: pathFor.gloves(), disabled: armMode !== 'csgo', done: glovesDone },
     ];
 
     for (const item of orderedSkinItems) {
       const selected = !!selection.state.skins[item.key];
       const required =
-        armMode === "csgo" &&
+        armMode === 'csgo' &&
         (item.pickOneSlot
           ? selection.state.weaponPicks[item.pickOneSlot]?.toLowerCase() ===
             item.variant.toLowerCase()
@@ -170,7 +170,7 @@
 
     const next = candidates.find((c) => !c.disabled && !c.done);
     if (next) return next.path;
-    if (armMode === "css" && selection.selectedFilePaths(cat).length === 0) {
+    if (armMode === 'css' && selection.selectedFilePaths(cat).length === 0) {
       return pathFor.weapons();
     }
     return pathFor.export();
@@ -195,11 +195,11 @@
     if (knifePick && selection.state.knifeSkin) {
       const label = knifeVariantMeta(knifePick)?.displayName ?? knifePick;
       const skin = catalog
-        .skinsFor(weaponKey("knife", knifePick))
+        .skinsFor(weaponKey('knife', knifePick))
         .find((s) => s.path === selection.state.knifeSkin);
       if (skin) {
         cards.push({
-          id: "knife",
+          id: 'knife',
           title: skinDisplayName(label, skin.displayName),
           subtitle: label,
           image: skinImageUrl(label, skin.displayName),
@@ -215,9 +215,9 @@
       if (glove) {
         const info = gloveInfo(glove.displayName);
         cards.push({
-          id: "glove",
+          id: 'glove',
           title: info?.name ?? glove.displayName,
-          subtitle: info?.className ?? "Gloves",
+          subtitle: info?.className ?? 'Gloves',
           image:
             baseWeaponImageUrl(glove.displayName) ??
             baseWeaponImageUrl(fileName(glove.path)) ??
@@ -237,7 +237,7 @@
       const skin = skinsForKey(cat, key).find((s) => s.path === path);
       if (!skin) continue;
       const label = labelForKey(key);
-      const [slotCode = "", variant = ""] = key.split("::");
+      const [slotCode = '', variant = ''] = key.split('::');
       const item = navItemForKey(key) ?? {
         key,
         label,
@@ -274,10 +274,10 @@
     try {
       const running = await api.checkCssRunning();
       if (running) {
-        toasts.warning("Counter-Strike: Source is already running.");
+        toasts.warning('Counter-Strike: Source is already running.');
       }
       await api.launchCss();
-      toasts.success("Launching Counter-Strike: Source via Steam…");
+      toasts.success('Launching Counter-Strike: Source via Steam…');
     } catch (err) {
       toasts.error(String(err));
     }
@@ -291,24 +291,24 @@
       <div>
         <h1>Your loadout, your style</h1>
         <p class="muted">
-          Browse the mod's skins, build a loadout and export it straight into
-          Counter-Strike: Source.
+          Browse the mod's skins, build a loadout and export it straight into Counter-Strike:
+          Source.
         </p>
       </div>
     </div>
     <div class="hero-actions">
       <button class="btn btn-primary" onclick={() => goto(continuePath)}>
         <ArrowRight size={13} strokeWidth={2.5} />
-        {exportReady ? "Export loadout" : selection.state.armMode ? "Continue loadout" : "Start a loadout"}
+        {exportReady
+          ? 'Export loadout'
+          : selection.state.armMode
+            ? 'Continue loadout'
+            : 'Start a loadout'}
       </button>
       <button class="btn" onclick={randomize}>
         <Dices size={13} strokeWidth={2.5} /> Randomize all
       </button>
-      <button
-        class="btn"
-        disabled={!hasWeaponSelection}
-        onclick={() => selection.clearWeapons()}
-      >
+      <button class="btn" disabled={!hasWeaponSelection} onclick={() => selection.clearWeapons()}>
         <X size={13} strokeWidth={2.5} />
         Clear selections
       </button>
@@ -328,8 +328,10 @@
         {#if selection.activeLoadoutName}
           <span class="chip chip-accent">{selection.activeLoadoutName}</span>
         {/if}
-        {#if selection.state.armMode === "csgo" && !!selection.state.arm}
-          <span class="chip" transition:fade={{ duration: 150 }}>{completion.filled}/{completion.total}</span>
+        {#if selection.state.armMode === 'csgo' && !!selection.state.arm}
+          <span class="chip" transition:fade={{ duration: 150 }}>
+            {completion.filled}/{completion.total}
+          </span>
         {/if}
       </div>
     </header>
@@ -368,8 +370,7 @@
     flex-direction: column;
     gap: 18px;
     background:
-      radial-gradient(ellipse at 0% 0%, var(--accent-soft), transparent 55%),
-      var(--surface);
+      radial-gradient(ellipse at 0% 0%, var(--accent-soft), transparent 55%), var(--surface);
   }
   .hero-main {
     display: flex;

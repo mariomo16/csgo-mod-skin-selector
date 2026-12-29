@@ -1,21 +1,21 @@
 <script lang="ts">
-  import { ArrowRight, CircleCheck, CircleX, TriangleAlert } from "@lucide/svelte";
-  import { onMount } from "svelte";
-  import type { UnlistenFn } from "@tauri-apps/api/event";
-  import { goto } from "$app/navigation";
-  import { open } from "@tauri-apps/plugin-dialog";
-  import Dialog from "#lib/components/Dialog.svelte";
-  import ProgressBar from "#lib/components/ProgressBar.svelte";
-  import { api, onExportProgress } from "#lib/api";
-  import { catalog } from "#lib/stores/catalog.svelte";
-  import { dialogs } from "#lib/stores/dialogs.svelte";
-  import { pathFor } from "#lib/routes";
-  import { selection } from "#lib/stores/selection.svelte";
-  import { toasts } from "#lib/stores/toasts.svelte";
-  import { ui } from "#lib/stores/ui.svelte";
-  import { userData } from "#lib/stores/userData.svelte";
-  import type { DiffResult, ExportProgress, ExportScan } from "#lib/types";
-  import { formatBytes } from "#lib/utils/format";
+  import { ArrowRight, CircleCheck, CircleX, TriangleAlert } from '@lucide/svelte';
+  import { onMount } from 'svelte';
+  import type { UnlistenFn } from '@tauri-apps/api/event';
+  import { goto } from '$app/navigation';
+  import { open } from '@tauri-apps/plugin-dialog';
+  import Dialog from '#lib/components/Dialog.svelte';
+  import ProgressBar from '#lib/components/ProgressBar.svelte';
+  import { api, onExportProgress } from '#lib/api';
+  import { catalog } from '#lib/stores/catalog.svelte';
+  import { dialogs } from '#lib/stores/dialogs.svelte';
+  import { pathFor } from '#lib/routes';
+  import { selection } from '#lib/stores/selection.svelte';
+  import { toasts } from '#lib/stores/toasts.svelte';
+  import { ui } from '#lib/stores/ui.svelte';
+  import { userData } from '#lib/stores/userData.svelte';
+  import type { DiffResult, ExportProgress, ExportScan } from '#lib/types';
+  import { formatBytes } from '#lib/utils/format';
 
   const exportDir = $derived(userData.settings.exportDir);
   let scan = $state<ExportScan | null>(null);
@@ -24,7 +24,7 @@
   let cssInstalled = $state(false);
   let exporting = $state(false);
   let exportProgress = $state<ExportProgress | null>(null);
-  let exportPhase = $state<"idle" | "running" | "success" | "error">("idle");
+  let exportPhase = $state<'idle' | 'running' | 'success' | 'error'>('idle');
   let exportError = $state<string | null>(null);
   let exportedCount = $state(0);
   let lastExportWasCleanupOnly = $state(false);
@@ -66,11 +66,11 @@
   const onlyCleanup = $derived(
     exportDiff !== null && exportDiff.changed.length === 0 && hasRemovals,
   );
-  const upToDate = $derived(
-    exportDiff !== null && exportDiff.changed.length === 0 && !hasRemovals,
-  );
+  const upToDate = $derived(exportDiff !== null && exportDiff.changed.length === 0 && !hasRemovals);
   const exportedSize = $derived(scan?.files.reduce((sum, f) => sum + f.size, 0) ?? 0);
-  const exportedOursSize = $derived(scan?.files.filter((f) => f.isOurs).reduce((sum, f) => sum + f.size, 0) ?? 0);
+  const exportedOursSize = $derived(
+    scan?.files.filter((f) => f.isOurs).reduce((sum, f) => sum + f.size, 0) ?? 0,
+  );
   const sizeDiff = $derived(loadoutSize !== null && scan ? loadoutSize - exportedOursSize : null);
   const otherFiles = $derived(scan?.files.filter((f) => !f.isOurs).length ?? 0);
 
@@ -118,24 +118,24 @@
 
   async function chooseFolder() {
     const picked = await open({ directory: true, multiple: false });
-    if (typeof picked !== "string") return;
+    if (typeof picked !== 'string') return;
     const validation = await api.validateExportPath(picked);
     if (!validation.valid) {
       toasts.error(validation.message);
       return;
     }
     userData.updateSettings({ exportDir: picked });
-    toasts.success("Export folder set.");
+    toasts.success('Export folder set.');
   }
 
   async function detectFolder() {
     const detected = await api.detectCssCustom().catch(() => null);
     if (!detected) {
-      toasts.warning("Counter-Strike: Source was not found. Pick the folder manually.");
+      toasts.warning('Counter-Strike: Source was not found. Pick the folder manually.');
       return;
     }
     userData.updateSettings({ exportDir: detected });
-    toasts.success("CS:S folder detected.");
+    toasts.success('CS:S folder detected.');
   }
 
   async function ensureExportDir(): Promise<string | null> {
@@ -151,10 +151,14 @@
 
   async function exportNow() {
     if (!catalog.catalog || exporting) return;
-    if (!canExport && !(exportDiff && exportDiff.changed.length === 0 && exportDiff.removed.length > 0)) return;
+    if (
+      !canExport &&
+      !(exportDiff && exportDiff.changed.length === 0 && exportDiff.removed.length > 0)
+    )
+      return;
     const dir = await ensureExportDir();
     if (!dir) {
-      toasts.warning("Choose your CS:S custom folder first.");
+      toasts.warning('Choose your CS:S custom folder first.');
       return;
     }
     const validation = await api.validateExportPath(dir);
@@ -172,7 +176,7 @@
     const skipped = paths.length - pathsToExport.length;
 
     if (pathsToExport.length === 0 && removed.length === 0) {
-      toasts.success("Everything is already up to date - nothing to re-export.");
+      toasts.success('Everything is already up to date - nothing to re-export.');
       return;
     }
 
@@ -181,10 +185,10 @@
 
     if (pathsToExport.length > 0 && space < size + 1024 ** 3) {
       const proceed = await dialogs.confirm({
-        title: "Low disk space",
+        title: 'Low disk space',
         message: `The export needs ${formatBytes(size)} but only ${formatBytes(space)} is free on the target drive.`,
-        warn: "Exporting may fail halfway. Free some space first if possible.",
-        confirmLabel: "Export anyway",
+        warn: 'Exporting may fail halfway. Free some space first if possible.',
+        confirmLabel: 'Export anyway',
         danger: true,
       });
       if (!proceed) return;
@@ -193,34 +197,34 @@
     if (pathsToExport.length > 0 && targetScan && targetScan.files.length > 0) {
       const others = targetScan.files.filter((f) => !f.isOurs);
       const proceed = await dialogs.confirm({
-        title: "Files already in the export folder",
-        message: `${targetScan.files.length} file(s) already exist${others.length > 0 ? ` (${others.length} not placed by this app)` : ""}. Exporting will overwrite files with the same name.`,
+        title: 'Files already in the export folder',
+        message: `${targetScan.files.length} file(s) already exist${others.length > 0 ? ` (${others.length} not placed by this app)` : ''}. Exporting will overwrite files with the same name.`,
         warn:
           others.length > 0
-            ? "Files from other mods could conflict with this mod. Back them up if you care about them."
+            ? 'Files from other mods could conflict with this mod. Back them up if you care about them.'
             : undefined,
-        confirmLabel: "Continue",
+        confirmLabel: 'Continue',
       });
       if (!proceed) return;
     }
 
     if (pathsToExport.length > 0 && userData.settings.confirmBeforeExport) {
       const notes = [
-        skipped > 0 ? `${skipped} unchanged file(s) will be skipped.` : "",
-        removed.length > 0 ? `${removed.length} outdated file(s) will be removed.` : "",
+        skipped > 0 ? `${skipped} unchanged file(s) will be skipped.` : '',
+        removed.length > 0 ? `${removed.length} outdated file(s) will be removed.` : '',
       ]
         .filter(Boolean)
-        .join(" ");
+        .join(' ');
       const proceed = await dialogs.confirm({
-        title: "Export loadout?",
-        message: `${pathsToExport.length} file(s) (${formatBytes(size)}) will be copied into the CS:S custom folder.${notes ? ` ${notes}` : ""}`,
-        confirmLabel: "Export now",
+        title: 'Export loadout?',
+        message: `${pathsToExport.length} file(s) (${formatBytes(size)}) will be copied into the CS:S custom folder.${notes ? ` ${notes}` : ''}`,
+        confirmLabel: 'Export now',
       });
       if (!proceed) return;
     }
 
     exporting = true;
-    exportPhase = "running";
+    exportPhase = 'running';
     exportProgress = null;
     exportError = null;
     try {
@@ -228,30 +232,30 @@
         await api.deleteExportFiles(dir, removed).catch(() => null);
       }
       if (pathsToExport.length === 0) {
-        toasts.success("Loadout updated (only removals were needed).");
+        toasts.success('Loadout updated (only removals were needed).');
         lastExportWasCleanupOnly = true;
         lastRemovedCount = removed.length;
         exportedCount = 0;
-        exportPhase = "success";
+        exportPhase = 'success';
         exporting = false;
         await refresh();
         return;
       }
       if (skipped > 0) {
-        toasts.push(`Smart re-export: only ${pathsToExport.length} file(s) changed.`, "info");
+        toasts.push(`Smart re-export: only ${pathsToExport.length} file(s) changed.`, 'info');
       }
 
       const result = await api.exportFiles(pathsToExport, dir);
       exportedCount = result.count;
       lastExportWasCleanupOnly = false;
       lastRemovedCount = removed.length;
-      exportPhase = "success";
+      exportPhase = 'success';
       userData.rememberExportDir(dir);
       userData.saveSession(selection.toSnapshot(selection.activeLoadoutName ?? undefined));
       toasts.success(`${result.count} file(s) exported.`);
       await refresh();
     } catch (err) {
-      exportPhase = "error";
+      exportPhase = 'error';
       exportError = String(err);
     } finally {
       exporting = false;
@@ -261,9 +265,9 @@
   async function playCss() {
     try {
       const running = await api.checkCssRunning();
-      if (running) toasts.warning("Counter-Strike: Source is already running.");
+      if (running) toasts.warning('Counter-Strike: Source is already running.');
       await api.launchCss();
-      toasts.success("Launching CS:S via Steam…");
+      toasts.success('Launching CS:S via Steam…');
     } catch (err) {
       toasts.error(String(err));
     }
@@ -280,16 +284,16 @@
 </script>
 
 <div class="view">
-  {#if !completion.complete && selection.state.armMode !== "css"}
+  {#if !completion.complete && selection.state.armMode !== 'css'}
     <section class="card banner-warn">
       <div class="row">
         <span class="banner-icon"><TriangleAlert size={18} /></span>
         <div>
           <strong>Your loadout is not complete yet.</strong>
           <p class="muted small">
-            Missing: {completion.missing.slice(0, 5).join(", ")}{completion.missing.length > 5
+            Missing: {completion.missing.slice(0, 5).join(', ')}{completion.missing.length > 5
               ? ` and ${completion.missing.length - 5} more`
-              : ""}
+              : ''}
           </p>
         </div>
       </div>
@@ -301,8 +305,8 @@
       <section class="card folder-card">
         <h3 class="block-title">Export folder</h3>
         <div class="path-row">
-          <span class="mono small ellipsis" title={exportDir ?? ""}>
-            {exportDir ?? "No folder selected yet"}
+          <span class="mono small ellipsis" title={exportDir ?? ''}>
+            {exportDir ?? 'No folder selected yet'}
           </span>
         </div>
         <div class="row wrap">
@@ -330,7 +334,7 @@
         <div class="stat-grid">
           <div class="stat">
             <span class="stat-label">Loadout size</span>
-            <span class="stat-value">{loadoutSize !== null ? formatBytes(loadoutSize) : "—"}</span>
+            <span class="stat-value">{loadoutSize !== null ? formatBytes(loadoutSize) : '—'}</span>
           </div>
           <div class="stat">
             <span class="stat-label">Size diff</span>
@@ -348,7 +352,7 @@
           </div>
           <div class="stat">
             <span class="stat-label">Free on target drive</span>
-            <span class="stat-value">{freeBytes !== null ? formatBytes(freeBytes) : "—"}</span>
+            <span class="stat-value">{freeBytes !== null ? formatBytes(freeBytes) : '—'}</span>
           </div>
         </div>
 
@@ -359,7 +363,7 @@
             onclick={exportNow}
           >
             <ArrowRight size={13} strokeWidth={2.5} />
-            {onlyCleanup ? "Clean old exports" : "Export loadout"}
+            {onlyCleanup ? 'Clean old exports' : 'Export loadout'}
           </button>
           {#if userData.lastExportDir && userData.lastExportDir !== exportDir}
             <button
@@ -402,8 +406,8 @@
         {:else}
           <p class="subtle small">
             {exportedSize > 0
-              ? "Everything in the folder was placed by this app."
-              : "Nothing exported yet."}
+              ? 'Everything in the folder was placed by this app.'
+              : 'Nothing exported yet.'}
           </p>
         {/if}
         <div class="side-actions">
@@ -424,33 +428,41 @@
 </div>
 
 <Dialog
-  open={exportPhase !== "idle"}
-  title={exportPhase === "running"
-    ? "Exporting…"
-    : exportPhase === "success"
-      ? (lastExportWasCleanupOnly ? "Cleanup complete" : "Export complete")
-      : "Export failed"}
+  open={exportPhase !== 'idle'}
+  title={exportPhase === 'running'
+    ? 'Exporting…'
+    : exportPhase === 'success'
+      ? lastExportWasCleanupOnly
+        ? 'Cleanup complete'
+        : 'Export complete'
+      : 'Export failed'}
   onclose={() => {
-    if (!exporting) exportPhase = "idle";
+    if (!exporting) exportPhase = 'idle';
   }}
 >
-  {#if exportPhase === "running"}
+  {#if exportPhase === 'running'}
     <div class="col">
       <ProgressBar
         value={exportProgress?.current ?? 0}
         max={exportProgress?.total ?? 1}
-        label={exportProgress?.file ?? "Preparing files…"}
+        label={exportProgress?.file ?? 'Preparing files…'}
         detail={`${exportProgress?.current ?? 0} / ${exportProgress?.total ?? 0}`}
       />
       <p class="muted small">Copying mod files into your CS:S custom folder. Please wait…</p>
     </div>
-  {:else if exportPhase === "success"}
+  {:else if exportPhase === 'success'}
     <div class="col">
       {#if lastExportWasCleanupOnly}
-        <p class="success-line"><CircleCheck size={15} /> {lastRemovedCount} outdated file(s) removed.</p>
+        <p class="success-line">
+          <CircleCheck size={15} />
+          {lastRemovedCount} outdated file(s) removed.
+        </p>
         <p class="muted small">Your custom folder is up to date.</p>
       {:else}
-        <p class="success-line"><CircleCheck size={15} /> {exportedCount} file(s) exported successfully.</p>
+        <p class="success-line">
+          <CircleCheck size={15} />
+          {exportedCount} file(s) exported successfully.
+        </p>
         <p class="muted small">Your loadout is ready in the game.</p>
       {/if}
       {#if cssInstalled}
@@ -462,12 +474,12 @@
         </div>
       {/if}
     </div>
-  {:else if exportPhase === "error"}
+  {:else if exportPhase === 'error'}
     <div class="col">
       <p class="error-line"><CircleX size={15} /> Export failed</p>
       <p class="muted small">{exportError}</p>
       <div class="row">
-        <button class="btn" onclick={() => (exportPhase = "idle")}>Close</button>
+        <button class="btn" onclick={() => (exportPhase = 'idle')}>Close</button>
         <button class="btn btn-primary" onclick={exportNow}>Retry</button>
       </div>
     </div>
@@ -541,8 +553,7 @@
     flex-direction: column;
     gap: 16px;
     background:
-      radial-gradient(ellipse at 100% 0%, var(--accent-soft), transparent 55%),
-      var(--surface);
+      radial-gradient(ellipse at 100% 0%, var(--accent-soft), transparent 55%), var(--surface);
   }
   .hero-head {
     display: flex;

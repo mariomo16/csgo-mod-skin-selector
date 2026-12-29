@@ -1,14 +1,14 @@
 <script lang="ts">
-  import { File, X } from "@lucide/svelte";
-  import EmptyState from "#lib/components/EmptyState.svelte";
-  import GridToolbar from "#lib/components/GridToolbar.svelte";
-  import OptionCard from "#lib/components/OptionCard.svelte";
-  import SkinGrid from "#lib/components/SkinGrid.svelte";
-  import { catalog } from "#lib/stores/catalog.svelte";
-  import { selection } from "#lib/stores/selection.svelte";
-  import { userData } from "#lib/stores/userData.svelte";
-  import type { SkinOption, SortOrder, WeaponOption } from "#lib/types";
-  import { knifeVariantMeta } from "#lib/utils/catalog";
+  import { File, X } from '@lucide/svelte';
+  import EmptyState from '#lib/components/EmptyState.svelte';
+  import GridToolbar from '#lib/components/GridToolbar.svelte';
+  import OptionCard from '#lib/components/OptionCard.svelte';
+  import SkinGrid from '#lib/components/SkinGrid.svelte';
+  import { catalog } from '#lib/stores/catalog.svelte';
+  import { selection } from '#lib/stores/selection.svelte';
+  import { userData } from '#lib/stores/userData.svelte';
+  import type { SkinOption, SortOrder, WeaponOption } from '#lib/types';
+  import { knifeVariantMeta } from '#lib/utils/catalog';
   import {
     baseWeaponImageUrl,
     cosmeticImageUrl,
@@ -18,10 +18,10 @@
     skinImageUrl,
     skinRarity,
     weaponKey,
-  } from "#lib/utils/names";
+  } from '#lib/utils/names';
 
-  let query = $state("");
-  let sort = $state<SortOrder>("name-asc");
+  let query = $state('');
+  let sort = $state<SortOrder>('name-asc');
   let onlyFavorites = $state(false);
 
   const knifeOptions = $derived(catalog.knifeOptions());
@@ -29,41 +29,29 @@
     [...knifeOptions].sort((a, b) => {
       const byDefault = defaultKnifeRank(a) - defaultKnifeRank(b);
       if (byDefault !== 0) return byDefault;
-      return sort === "name-asc"
+      return sort === 'name-asc'
         ? modelLabel(a).localeCompare(modelLabel(b))
         : modelLabel(b).localeCompare(modelLabel(a));
     }),
   );
   const picked = $derived(selection.state.knifePick);
   const pickedOption = $derived(knifeOptions.find((o) => o.variant === picked) ?? null);
-  const skins = $derived(picked ? catalog.skinsFor(weaponKey("knife", picked)) : []);
-  const selectedSkin = $derived(
-    skins.find((s) => s.path === selection.state.knifeSkin) ?? null,
-  );
+  const skins = $derived(picked ? catalog.skinsFor(weaponKey('knife', picked)) : []);
+  const selectedSkin = $derived(skins.find((s) => s.path === selection.state.knifeSkin) ?? null);
   const selectedFile = $derived(
-    selectedSkin
-      ? fileName(selectedSkin.path)
-      : pickedOption
-        ? fileName(pickedOption.path)
-        : null,
+    selectedSkin ? fileName(selectedSkin.path) : pickedOption ? fileName(pickedOption.path) : null,
   );
-  const weaponLabel = $derived(pickedOption ? modelLabel(pickedOption) : (picked ?? ""));
+  const weaponLabel = $derived(pickedOption ? modelLabel(pickedOption) : (picked ?? ''));
 
   /** Knife whose skin menu stays open after its selection is cleared. */
   let keptVariant = $state<string | null>(null);
   const menuVariant = $derived(picked ?? keptVariant);
-  const menuOption = $derived(
-    knifeOptions.find((o) => o.variant === menuVariant) ?? null,
-  );
-  const menuSkins = $derived(
-    menuVariant ? catalog.skinsFor(weaponKey("knife", menuVariant)) : [],
-  );
-  const menuLabel = $derived(
-    menuOption ? modelLabel(menuOption) : (menuVariant ?? ""),
-  );
+  const menuOption = $derived(knifeOptions.find((o) => o.variant === menuVariant) ?? null);
+  const menuSkins = $derived(menuVariant ? catalog.skinsFor(weaponKey('knife', menuVariant)) : []);
+  const menuLabel = $derived(menuOption ? modelLabel(menuOption) : (menuVariant ?? ''));
 
   const favorites = $derived(new Set(userData.favorites));
-  const filtering = $derived(query.trim() !== "" || onlyFavorites);
+  const filtering = $derived(query.trim() !== '' || onlyFavorites);
 
   interface KnifeSkinEntry {
     option: WeaponOption;
@@ -75,7 +63,7 @@
     const out: KnifeSkinEntry[] = [];
     for (const option of knifeOptions) {
       const label = modelLabel(option);
-      for (const skin of catalog.skinsFor(weaponKey("knife", option.variant)))
+      for (const skin of catalog.skinsFor(weaponKey('knife', option.variant)))
         out.push({ option, label, skin });
     }
     return out;
@@ -97,17 +85,16 @@
       skinDisplayName(entry.label, entry.skin.displayName);
     const isVanilla = (entry: KnifeSkinEntry) => {
       const name = skinName(entry).toLowerCase();
-      return name === "default" || name === "vanilla";
+      return name === 'default' || name === 'vanilla';
     };
     list = [...list].sort((a, b) => {
-      const byDefault =
-        defaultKnifeRank(a.option) - defaultKnifeRank(b.option);
+      const byDefault = defaultKnifeRank(a.option) - defaultKnifeRank(b.option);
       if (byDefault !== 0) return byDefault;
       const byModel = a.label.localeCompare(b.label);
-      if (byModel !== 0) return sort === "name-asc" ? byModel : -byModel;
+      if (byModel !== 0) return sort === 'name-asc' ? byModel : -byModel;
       const byVanilla = Number(isVanilla(b)) - Number(isVanilla(a));
       if (byVanilla !== 0) return byVanilla;
-      return sort === "name-asc"
+      return sort === 'name-asc'
         ? skinName(a).localeCompare(skinName(b))
         : skinName(b).localeCompare(skinName(a));
     });
@@ -117,15 +104,15 @@
   /** CT Knife and T Knife stay pinned first, in this fixed order. */
   function defaultKnifeRank(option: WeaponOption): number {
     const variant = option.variant.toLowerCase();
-    if (variant === "ct knife") return 0;
-    if (variant === "t knife") return 1;
+    if (variant === 'ct knife') return 0;
+    if (variant === 't knife') return 1;
     return 2;
   }
 
   /** CT Knife and T Knife have no skin list to show. */
   function hidesSkins(variant: string): boolean {
     const name = variant.toLowerCase();
-    return name === "ct knife" || name === "t knife";
+    return name === 'ct knife' || name === 't knife';
   }
 
   function modelLabel(option: WeaponOption): string {
@@ -134,8 +121,8 @@
 
   function modelRarity(option: WeaponOption): string | null {
     const vanilla = catalog
-      .skinsFor(weaponKey("knife", option.variant))
-      .find((s) => s.displayName.toLowerCase() === "vanilla");
+      .skinsFor(weaponKey('knife', option.variant))
+      .find((s) => s.displayName.toLowerCase() === 'vanilla');
     return vanilla ? skinRarity(modelLabel(option), vanilla.displayName) : null;
   }
 
@@ -143,16 +130,13 @@
     const displayName = modelLabel(option);
     return (
       baseWeaponImageUrl(displayName) ??
-      skinImageUrl(displayName, "vanilla") ??
+      skinImageUrl(displayName, 'vanilla') ??
       cosmeticImageUrl(displayName)
     );
   }
 
   function knifeSkinImage(entry: KnifeSkinEntry): string | null {
-    return (
-      skinImageUrl(entry.label, entry.skin.displayName) ??
-      modelImage(entry.option)
-    );
+    return skinImageUrl(entry.label, entry.skin.displayName) ?? modelImage(entry.option);
   }
 
   function onselectSkin(skin: SkinOption) {
@@ -191,8 +175,8 @@
     if (sameModel) return;
     if (selection.state.knifeSkin) return;
     const vanilla = catalog
-      .skinsFor(weaponKey("knife", option.variant))
-      .find((skin) => skin.displayName.toLowerCase() === "vanilla");
+      .skinsFor(weaponKey('knife', option.variant))
+      .find((skin) => skin.displayName.toLowerCase() === 'vanilla');
     if (vanilla) selection.pickKnifeSkin(vanilla.path);
   }
 </script>
@@ -201,23 +185,23 @@
   <div class="selection-row">
     <span class="foot-field selected-field">
       <span class="subtle small selected-label">Selected:</span>
-      <span class={["small ellipsis selected-value", { "selected-name": selectedSkin || picked }]}>
+      <span class={['small ellipsis selected-value', { 'selected-name': selectedSkin || picked }]}>
         {selectedSkin
           ? `${weaponLabel} ${skinDisplayName(weaponLabel, selectedSkin.displayName)}`
           : picked
             ? weaponLabel
-            : "none"}
+            : 'none'}
       </span>
     </span>
     <div class="selection-foot card">
       <span class="foot-field file-field">
         <File size={14} class="subtle" />
         <span class="mono small ellipsis">
-          {selectedFile ?? "No knife selected"}
+          {selectedFile ?? 'No knife selected'}
         </span>
       </span>
       <button
-        class={["clear-btn", { invisible: !picked && !selectedSkin }]}
+        class={['clear-btn', { invisible: !picked && !selectedSkin }]}
         onclick={clearAll}
         aria-label="Clear selection"
       >
@@ -235,16 +219,16 @@
       total={allKnifeSkins.length}
       placeholder="Search all knife skins…"
       sortLabel="knife skins"
-      sorts={["name-asc", "name-desc"]}
+      sorts={['name-asc', 'name-desc']}
     />
 
     {#if filtering}
       {#if filteredKnives.length === 0}
         <EmptyState
-          title={onlyFavorites ? "No favorites here" : "No matches"}
+          title={onlyFavorites ? 'No favorites here' : 'No matches'}
           message={onlyFavorites
-            ? "Heart knife skins to collect them here."
-            : "Try a different filter."}
+            ? 'Heart knife skins to collect them here.'
+            : 'Try a different filter.'}
         />
       {:else}
         <div class="option-grid">
@@ -267,10 +251,7 @@
         </div>
       {/if}
     {:else if knifeOptions.length === 0}
-      <EmptyState
-        title="No knife models"
-        message="No knife models were found in the mod files."
-      />
+      <EmptyState title="No knife models" message="No knife models were found in the mod files." />
     {:else}
       <div class="option-grid">
         {#each orderedKnifeOptions as option, i (option.path)}

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { percent } from "#lib/utils/format";
+  import { percent } from '#lib/utils/format';
 
   interface Props {
     value: number;
@@ -14,11 +14,17 @@
 <div class="progress">
   {#if label || detail}
     <div class="progress-head">
-      <span class="progress-label">{label ?? ""}</span>
+      <span class="progress-label">{label ?? ''}</span>
       <span class="progress-detail">{detail ?? `${pct}%`}</span>
     </div>
   {/if}
-  <div class="progress-track" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+  <div
+    class="progress-track"
+    role="progressbar"
+    aria-valuenow={pct}
+    aria-valuemin={0}
+    aria-valuemax={100}
+  >
     <div class="progress-fill" style:width={`${pct}%`}></div>
   </div>
 </div>

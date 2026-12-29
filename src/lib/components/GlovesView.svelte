@@ -1,18 +1,13 @@
 <script lang="ts">
-  import { File, X } from "@lucide/svelte";
-  import EmptyState from "#lib/components/EmptyState.svelte";
-  import GridToolbar from "#lib/components/GridToolbar.svelte";
-  import OptionCard from "#lib/components/OptionCard.svelte";
-  import { catalog } from "#lib/stores/catalog.svelte";
-  import { selection } from "#lib/stores/selection.svelte";
-  import { userData } from "#lib/stores/userData.svelte";
-  import type { ModFile, SortOrder } from "#lib/types";
-  import {
-    baseWeaponImageUrl,
-    cosmeticImageUrl,
-    fileName,
-    gloveInfo,
-  } from "#lib/utils/names";
+  import { File, X } from '@lucide/svelte';
+  import EmptyState from '#lib/components/EmptyState.svelte';
+  import GridToolbar from '#lib/components/GridToolbar.svelte';
+  import OptionCard from '#lib/components/OptionCard.svelte';
+  import { catalog } from '#lib/stores/catalog.svelte';
+  import { selection } from '#lib/stores/selection.svelte';
+  import { userData } from '#lib/stores/userData.svelte';
+  import type { ModFile, SortOrder } from '#lib/types';
+  import { baseWeaponImageUrl, cosmeticImageUrl, fileName, gloveInfo } from '#lib/utils/names';
 
   const mode = $derived(selection.state.armMode);
   const gloveList = $derived(catalog.catalog?.gloves ?? []);
@@ -21,8 +16,8 @@
     gloveList.find((file) => file.path === selection.state.glove) ?? null,
   );
 
-  let query = $state("");
-  let sort = $state<SortOrder>("name-asc");
+  let query = $state('');
+  let sort = $state<SortOrder>('name-asc');
   let onlyFavorites = $state(false);
 
   function gloveTitle(file: ModFile): string {
@@ -35,8 +30,8 @@
 
   function defaultPriority(file: ModFile): number {
     const className = gloveInfo(file.displayName)?.className;
-    if (className === "Default Gloves") return 0;
-    if (className === "No Gloves") return 1;
+    if (className === 'Default Gloves') return 0;
+    if (className === 'No Gloves') return 1;
     return 2;
   }
 
@@ -46,13 +41,12 @@
       if (onlyFavorites && !favorites.has(file.path)) return false;
       if (!q) return true;
       return (
-        gloveTitle(file).toLowerCase().includes(q) ||
-        file.displayName.toLowerCase().includes(q)
+        gloveTitle(file).toLowerCase().includes(q) || file.displayName.toLowerCase().includes(q)
       );
     });
     const compare = (a: ModFile, b: ModFile) => {
-      const typeA = gloveInfo(a.displayName)?.className ?? "Gloves";
-      const typeB = gloveInfo(b.displayName)?.className ?? "Gloves";
+      const typeA = gloveInfo(a.displayName)?.className ?? 'Gloves';
+      const typeB = gloveInfo(b.displayName)?.className ?? 'Gloves';
       return (
         typeA.localeCompare(typeB) ||
         gloveTitle(a).localeCompare(gloveTitle(b)) ||
@@ -64,10 +58,9 @@
       const priorityA = defaultPriority(a);
       const priorityB = defaultPriority(b);
       if (priorityA !== priorityB) return priorityA - priorityB;
-      if (priorityA < 2)
-        return gloveTitle(a).localeCompare(gloveTitle(b));
+      if (priorityA < 2) return gloveTitle(a).localeCompare(gloveTitle(b));
       const cmp = compare(a, b);
-      return sort === "name-asc" ? cmp : -cmp;
+      return sort === 'name-asc' ? cmp : -cmp;
     });
     return list;
   });
@@ -81,12 +74,12 @@
   }
 
   function toggleGlove(file: ModFile) {
-    selection.setCosmetic("glove", selection.state.glove === file.path ? null : file.path);
+    selection.setCosmetic('glove', selection.state.glove === file.path ? null : file.path);
   }
 </script>
 
 <div class="view">
-  {#if mode === "css"}
+  {#if mode === 'css'}
     <span class="chip chip-warn">Gloves are ignored in CS:S arms mode</span>
   {:else if mode === null}
     <span class="chip chip-warn">Pick an arm mode first</span>
@@ -95,20 +88,20 @@
   <div class="selection-row">
     <span class="foot-field selected-field">
       <span class="subtle small selected-label">Selected:</span>
-      <span class={["small ellipsis selected-value", { "selected-name": selectedGlove }]}>
-        {selectedGlove ? gloveTitle(selectedGlove) : "none"}
+      <span class={['small ellipsis selected-value', { 'selected-name': selectedGlove }]}>
+        {selectedGlove ? gloveTitle(selectedGlove) : 'none'}
       </span>
     </span>
     <div class="selection-foot card">
       <span class="foot-field file-field">
         <File size={14} class="subtle" />
         <span class="mono small ellipsis">
-          {selectedGlove ? fileName(selectedGlove.path) : "No gloves selected"}
+          {selectedGlove ? fileName(selectedGlove.path) : 'No gloves selected'}
         </span>
       </span>
       <button
-        class={["clear-btn", { invisible: !selectedGlove }]}
-        onclick={() => selectedGlove && selection.setCosmetic("glove", null)}
+        class={['clear-btn', { invisible: !selectedGlove }]}
+        onclick={() => selectedGlove && selection.setCosmetic('glove', null)}
         aria-label="Clear selection"
       >
         <X size={18} />
@@ -125,35 +118,35 @@
       total={gloveList.length}
       placeholder="Filter gloves…"
       sortLabel="gloves"
-      sorts={["name-asc", "name-desc"]}
+      sorts={['name-asc', 'name-desc']}
     />
 
     {#if filtered.length === 0}
       <EmptyState
-        title={onlyFavorites ? "No favorites here" : query ? "No matches" : "No gloves"}
+        title={onlyFavorites ? 'No favorites here' : query ? 'No matches' : 'No gloves'}
         message={onlyFavorites
-          ? "Heart gloves to collect them here."
+          ? 'Heart gloves to collect them here.'
           : query
-            ? "Try a different filter."
-            : "No glove variants found."}
+            ? 'Try a different filter.'
+            : 'No glove variants found.'}
       />
     {:else}
       <div class="option-grid">
         {#each filtered as file, i (file.path)}
           {const glove = $derived(gloveInfo(file.displayName))}
-            <OptionCard
-              title={glove?.name ?? file.displayName}
-              subtitle={glove?.className ?? "Gloves"}
-              image={gloveImage(file)}
-              selected={selection.state.glove === file.path}
-              rarity={glove?.rarity ?? null}
-              badge={isPerfectWorld(file) ? "Perfect World" : undefined}
-              favorite={favorites.has(file.path)}
-              showFavorite
-              index={i}
-              onfavorite={() => userData.toggleFavorite(file.path)}
-              onselect={() => toggleGlove(file)}
-            />
+          <OptionCard
+            title={glove?.name ?? file.displayName}
+            subtitle={glove?.className ?? 'Gloves'}
+            image={gloveImage(file)}
+            selected={selection.state.glove === file.path}
+            rarity={glove?.rarity ?? null}
+            badge={isPerfectWorld(file) ? 'Perfect World' : undefined}
+            favorite={favorites.has(file.path)}
+            showFavorite
+            index={i}
+            onfavorite={() => userData.toggleFavorite(file.path)}
+            onselect={() => toggleGlove(file)}
+          />
         {/each}
       </div>
     {/if}

@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { Check, Heart } from "@lucide/svelte";
-  import { rarityColor } from "#lib/data/rarities";
+  import { Check, Heart } from '@lucide/svelte';
+  import { rarityColor } from '#lib/data/rarities';
 
   interface Props {
     title: string;
     subtitle?: string;
     image?: string | null;
-    imageFit?: "contain" | "cover";
+    imageFit?: 'contain' | 'cover';
     selected?: boolean;
     badge?: string;
     rarity?: string | null;
@@ -21,7 +21,7 @@
     title,
     subtitle,
     image = null,
-    imageFit = "contain",
+    imageFit = 'contain',
     selected = false,
     badge,
     rarity = null,
@@ -42,14 +42,14 @@
 </script>
 
 <div
-  class={["option-card", { selected }]}
+  class={['option-card', { selected }]}
   style:--rarity={rarityColor(rarity)}
   style:animation-delay={`${Math.min(index, 12) * 8}ms`}
 >
-  <button class={["option-main", { "image-cover": imageFit === "cover" }]} onclick={onselect}>
+  <button class={['option-main', { 'image-cover': imageFit === 'cover' }]} onclick={onselect}>
     {#if src}
       <img
-        src={src}
+        {src}
         alt={title}
         loading="lazy"
         draggable="false"
@@ -65,15 +65,15 @@
   </button>
   {#if showFavorite}
     <button
-      class={["option-heart", { active: favorite }]}
+      class={['option-heart', { active: favorite }]}
       onclick={onfavorite}
-      aria-label={favorite ? "Remove from favorites" : "Add to favorites"}
+      aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'}
     >
       <Heart
         size={13}
         strokeWidth={1.5}
         absoluteStrokeWidth
-        fill={favorite ? "currentColor" : "none"}
+        fill={favorite ? 'currentColor' : 'none'}
       />
     </button>
   {/if}
@@ -129,7 +129,9 @@
   }
   .selected .option-main {
     border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent), 0 0 18px var(--accent-soft);
+    box-shadow:
+      0 0 0 1px var(--accent),
+      0 0 18px var(--accent-soft);
   }
   .option-main img {
     width: 100%;

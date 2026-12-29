@@ -1,5 +1,5 @@
 <script lang="ts">
-  import FavoritesView from "#lib/components/FavoritesView.svelte";
+  import FavoritesView from '#lib/components/FavoritesView.svelte';
 </script>
 
 <FavoritesView />

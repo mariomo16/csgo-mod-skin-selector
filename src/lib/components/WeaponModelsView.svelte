@@ -1,23 +1,23 @@
 <script lang="ts">
-  import { ArrowRight } from "@lucide/svelte";
-  import { goto } from "$app/navigation";
-  import OptionCard from "#lib/components/OptionCard.svelte";
-  import { PICK_ONE_VARIANTS, SLOT_META } from "#lib/data/constants";
-  import { pathFor } from "#lib/routes";
-  import { catalog } from "#lib/stores/catalog.svelte";
-  import { selection } from "#lib/stores/selection.svelte";
-  import { firstWeaponImage, baseWeaponImageUrl } from "#lib/utils/names";
+  import { ArrowRight } from '@lucide/svelte';
+  import { goto } from '$app/navigation';
+  import OptionCard from '#lib/components/OptionCard.svelte';
+  import { PICK_ONE_VARIANTS, SLOT_META } from '#lib/data/constants';
+  import { pathFor } from '#lib/routes';
+  import { catalog } from '#lib/stores/catalog.svelte';
+  import { selection } from '#lib/stores/selection.svelte';
+  import { firstWeaponImage, baseWeaponImageUrl } from '#lib/utils/names';
 
   const SLOT_ORDER = [
-    "usp",
-    "desert eagle",
-    "five-seven",
-    "m3",
-    "xm1014",
-    "mp5",
-    "p90",
-    "m4a1",
-    "m249"
+    'usp',
+    'desert eagle',
+    'five-seven',
+    'm3',
+    'xm1014',
+    'mp5',
+    'p90',
+    'm4a1',
+    'm249',
   ];
   const slotRank = (slot: string) => {
     const index = SLOT_ORDER.indexOf(slot.toLowerCase());
@@ -27,7 +27,7 @@
   const slots = $derived(
     catalog.catalog
       ? Object.entries(catalog.catalog.pickOne)
-          .filter(([slot]) => slot !== "Knife")
+          .filter(([slot]) => slot !== 'Knife')
           .sort(([a], [b]) => slotRank(a) - slotRank(b))
       : [],
   );
@@ -46,8 +46,7 @@
 
   function modelLabel(slot: string, variant: string, fallback: string): string {
     return (
-      PICK_ONE_VARIANTS[slot]
-        ?.find((v) => v.variant.toLowerCase() === variant.toLowerCase())
+      PICK_ONE_VARIANTS[slot]?.find((v) => v.variant.toLowerCase() === variant.toLowerCase())
         ?.displayName ?? fallback
     );
   }
@@ -63,7 +62,7 @@
         label: displayName,
         slotCode,
         variant,
-        group: "Rifles",
+        group: 'Rifles',
       }),
     );
   }
@@ -76,7 +75,9 @@
     <div class="slot-list">
       {#each slots as [slot, options] (slot)}
         {const picked = $derived(selection.state.weaponPicks[slot])}
-        {const pickedOption = $derived(picked ? options.find((o) => o.variant === picked) : undefined)}
+        {const pickedOption = $derived(
+          picked ? options.find((o) => o.variant === picked) : undefined,
+        )}
         <section class="slot card">
           <header class="slot-head">
             <div>
@@ -95,7 +96,7 @@
                 View skins
                 <ArrowRight size={13} strokeWidth={2.5} />
               </button>
-            {:else if selection.state.armMode === "csgo"}
+            {:else if selection.state.armMode === 'csgo'}
               <span class="chip chip-warn">Required</span>
             {/if}
           </header>

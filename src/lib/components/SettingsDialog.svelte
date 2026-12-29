@@ -1,43 +1,46 @@
 <script lang="ts">
-  import { invoke } from "@tauri-apps/api/core";
-  import { open } from "@tauri-apps/plugin-dialog";
-  import Dialog from "#lib/components/Dialog.svelte";
-  import { api } from "#lib/api";
-  import { GITHUB_LATEST_RELEASE_URL } from "#lib/data/constants";
-  import { dialogs } from "#lib/stores/dialogs.svelte";
-  import { toasts } from "#lib/stores/toasts.svelte";
-  import { ui } from "#lib/stores/ui.svelte";
-  import { DEFAULT_SETTINGS, userData } from "#lib/stores/userData.svelte";
+  import { invoke } from '@tauri-apps/api/core';
+  import { open } from '@tauri-apps/plugin-dialog';
+  import Dialog from '#lib/components/Dialog.svelte';
+  import { api } from '#lib/api';
+  import { GITHUB_LATEST_RELEASE_URL } from '#lib/data/constants';
+  import { dialogs } from '#lib/stores/dialogs.svelte';
+  import { toasts } from '#lib/stores/toasts.svelte';
+  import { ui } from '#lib/stores/ui.svelte';
+  import { DEFAULT_SETTINGS, userData } from '#lib/stores/userData.svelte';
 
   const accents = [
-    ["orange", "Orange (default)", "#f08a24"],
-    ["blue", "Blue", "#4d9fff"],
-    ["green", "Green", "#3ecf8e"],
-    ["purple", "Purple", "#a78bfa"],
-    ["red", "Red", "#f0565e"],
-    ["gold", "Gold", "#d9a441"],
-    ["pink", "Pink", "#f472b6"],
-    ["teal", "Teal", "#2dd4bf"],
+    ['orange', 'Orange (default)', '#f08a24'],
+    ['blue', 'Blue', '#4d9fff'],
+    ['green', 'Green', '#3ecf8e'],
+    ['purple', 'Purple', '#a78bfa'],
+    ['red', 'Red', '#f0565e'],
+    ['gold', 'Gold', '#d9a441'],
+    ['pink', 'Pink', '#f472b6'],
+    ['teal', 'Teal', '#2dd4bf'],
   ] as const;
 
   const cardSizes = [
-    ["normal", "Normal"],
-    ["large", "Large"],
+    ['normal', 'Normal'],
+    ['large', 'Large'],
   ] as const;
 
   const settings = $derived(userData.settings);
-  let appVersion = $state("");
+  let appVersion = $state('');
   let latestVersion = $state<string | null>(null);
   let latestReleaseUrl = $state<string | null>(null);
   let latestVersionFetched = false;
 
   const updateAvailable = $derived(
-    latestVersion !== null && appVersion !== "" && !isSameVersion(appVersion, latestVersion),
+    latestVersion !== null && appVersion !== '' && !isSameVersion(appVersion, latestVersion),
   );
 
   $effect(() => {
     if (!appVersion) {
-      api.appInfo().then((info) => (appVersion = info.version)).catch(() => {});
+      api
+        .appInfo()
+        .then((info) => (appVersion = info.version))
+        .catch(() => {});
     }
     if (!latestVersionFetched) {
       latestVersionFetched = true;
@@ -50,10 +53,10 @@
       const res = await fetch(GITHUB_LATEST_RELEASE_URL);
       if (!res.ok) return;
       const data = (await res.json()) as { tag_name?: unknown; html_url?: unknown };
-      if (typeof data.tag_name === "string" && data.tag_name) {
-        latestVersion = data.tag_name.replace(/^v/, "");
+      if (typeof data.tag_name === 'string' && data.tag_name) {
+        latestVersion = data.tag_name.replace(/^v/, '');
       }
-      if (typeof data.html_url === "string" && data.html_url) {
+      if (typeof data.html_url === 'string' && data.html_url) {
         latestReleaseUrl = data.html_url;
       }
     } catch {
@@ -63,16 +66,15 @@
 
   function openLatestRelease() {
     const url =
-      latestReleaseUrl ??
-      "https://github.com/mariomo16/csgo-mod-skin-selector/releases/latest";
-    invoke("open_url_cmd", { url }).catch(console.error);
+      latestReleaseUrl ?? 'https://github.com/mariomo16/csgo-mod-skin-selector/releases/latest';
+    invoke('open_url_cmd', { url }).catch(console.error);
   }
 
   function versionNumbers(version: string): number[] {
     return version
       .trim()
-      .replace(/^v/i, "")
-      .split(".")
+      .replace(/^v/i, '')
+      .split('.')
       .map((part) => parseInt(part, 10) || 0);
   }
 
@@ -88,29 +90,29 @@
   function openLink(event: MouseEvent) {
     event.preventDefault();
     const { href } = event.currentTarget as HTMLAnchorElement;
-    invoke("open_url_cmd", { url: href }).catch(console.error);
+    invoke('open_url_cmd', { url: href }).catch(console.error);
   }
 
   async function chooseExportDir() {
     const picked = await open({ directory: true, multiple: false });
-    if (typeof picked !== "string") return;
+    if (typeof picked !== 'string') return;
     const validation = await api.validateExportPath(picked);
     if (!validation.valid) {
       toasts.error(validation.message);
       return;
     }
     userData.updateSettings({ exportDir: picked });
-    toasts.success("Export folder updated.");
+    toasts.success('Export folder updated.');
   }
 
   async function detectExportDir() {
     const detected = await api.detectCssCustom().catch(() => null);
     if (!detected) {
-      toasts.warning("Counter-Strike: Source was not found.");
+      toasts.warning('Counter-Strike: Source was not found.');
       return;
     }
     userData.updateSettings({ exportDir: detected });
-    toasts.success("CS:S folder detected.");
+    toasts.success('CS:S folder detected.');
   }
 
   async function openDataFolder() {
@@ -120,37 +122,32 @@
 
   async function resetSettings() {
     const ok = await dialogs.confirm({
-      title: "Reset all settings?",
-      message: "Appearance and export settings go back to their defaults.",
-      confirmLabel: "Reset",
+      title: 'Reset all settings?',
+      message: 'Appearance and export settings go back to their defaults.',
+      confirmLabel: 'Reset',
       danger: true,
     });
     if (!ok || !userData.data) return;
     userData.data.settings = { ...DEFAULT_SETTINGS };
     userData.scheduleSave(0);
-    toasts.success("Settings reset.");
+    toasts.success('Settings reset.');
   }
 </script>
 
-<Dialog
-  open={ui.settingsOpen}
-  title="Settings"
-  wide
-  onclose={() => (ui.settingsOpen = false)}
->
+<Dialog open={ui.settingsOpen} title="Settings" wide onclose={() => (ui.settingsOpen = false)}>
   <div class="settings">
     <section class="setting-section">
       <h3 class="section-title">Counter-Strike: Source</h3>
       <div class="setting-row">
         <div class="setting-info">
           <span class="setting-label">Export folder</span>
-          <span class="setting-desc setting-path mono" title={settings.exportDir ?? ""}>
-            {settings.exportDir ?? "Not set - will be detected or picked when exporting"}
+          <span class="setting-desc setting-path mono" title={settings.exportDir ?? ''}>
+            {settings.exportDir ?? 'Not set - will be detected or picked when exporting'}
           </span>
         </div>
         <div class="row">
           <button
-            class={["btn btn-sm btn-ghost", { invisible: !settings.exportDir }]}
+            class={['btn btn-sm btn-ghost', { invisible: !settings.exportDir }]}
             disabled={!settings.exportDir}
             onclick={() => userData.updateSettings({ exportDir: null })}
           >
@@ -173,7 +170,7 @@
           {#each accents as [value, label, color] (value)}
             <button
               type="button"
-              class={["swatch", { active: settings.accent === value }]}
+              class={['swatch', { active: settings.accent === value }]}
               style={`--swatch: ${color}`}
               title={label}
               aria-label={label}
@@ -192,7 +189,7 @@
           {#each cardSizes as [value, label] (value)}
             <button
               type="button"
-              class={["segment", { active: settings.cardSize === value }]}
+              class={['segment', { active: settings.cardSize === value }]}
               aria-pressed={settings.cardSize === value}
               onclick={() => userData.updateSettings({ cardSize: value })}
             >
@@ -242,7 +239,8 @@
           <input
             type="checkbox"
             checked={settings.confirmBeforeExport}
-            onchange={(e) => userData.updateSettings({ confirmBeforeExport: e.currentTarget.checked })}
+            onchange={(e) =>
+              userData.updateSettings({ confirmBeforeExport: e.currentTarget.checked })}
           />
           <span class="knob"></span>
         </label>
@@ -250,13 +248,16 @@
       <div class="setting-row">
         <div class="setting-info">
           <span class="setting-label">Confirm before deleting</span>
-          <span class="setting-desc">Ask for typed confirmation before deleting files from the custom folder.</span>
+          <span class="setting-desc">
+            Ask for typed confirmation before deleting files from the custom folder.
+          </span>
         </div>
         <label class="toggle">
           <input
             type="checkbox"
             checked={settings.confirmBeforeDelete}
-            onchange={(e) => userData.updateSettings({ confirmBeforeDelete: e.currentTarget.checked })}
+            onchange={(e) =>
+              userData.updateSettings({ confirmBeforeDelete: e.currentTarget.checked })}
           />
           <span class="knob"></span>
         </label>
@@ -284,8 +285,12 @@
     <section class="setting-section about">
       <h3 class="section-title">About & Updates</h3>
       <p class="muted small">
-        <strong>Skin Selector for CS:GO Mod</strong> by <a href="https://github.com/mariomo16" onclick={openLink}>mariomo16</a>.<br />
-        Unofficial community tool. <a href="https://gamebanana.com/mods/217513" onclick={openLink}>[CS:GO Mod] for CS:S</a> by TheZombieDon. Skin data & images from <a href="https://github.com/ByMykel/CSGO-API" onclick={openLink}>ByMykel/CSGO-API</a>.<br />
+        <strong>Skin Selector for CS:GO Mod</strong> by
+        <a href="https://github.com/mariomo16" onclick={openLink}>mariomo16</a>.<br />
+        Unofficial community tool.
+        <a href="https://gamebanana.com/mods/217513" onclick={openLink}>[CS:GO Mod] for CS:S</a>
+        by TheZombieDon. Skin data & images from
+        <a href="https://github.com/ByMykel/CSGO-API" onclick={openLink}>ByMykel/CSGO-API</a>.<br />
         Not affiliated with Valve Corporation.
       </p>
       <div class="version-row">
@@ -381,10 +386,12 @@
     transform: scale(1.1);
   }
   .swatch.active {
-    box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--swatch);
+    box-shadow:
+      0 0 0 2px var(--surface),
+      0 0 0 4px var(--swatch);
   }
   .swatch.active::after {
-    content: "";
+    content: '';
     position: absolute;
     left: 8px;
     top: 4px;
@@ -454,7 +461,7 @@
     transition: background 0.15s ease;
   }
   .knob::after {
-    content: "";
+    content: '';
     position: absolute;
     width: 15px;
     height: 15px;

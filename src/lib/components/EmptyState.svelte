@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { PackageOpen } from "@lucide/svelte";
-  import type { Snippet } from "svelte";
+  import { PackageOpen } from '@lucide/svelte';
+  import type { Snippet } from 'svelte';
 
   interface Props {
     icon?: Snippet;

@@ -1,22 +1,39 @@
+<script module lang="ts">
+  const TITLES: Record<string, { title: string; subtitle: string }> = {
+    '/': { title: 'Overview', subtitle: 'Your loadout at a glance' },
+    '/weapons': { title: 'Weapon Models', subtitle: 'Pick one model per slot' },
+    '/knife': { title: 'Knife', subtitle: 'Model and skin' },
+    '/arms': { title: 'Arms', subtitle: 'Arm mode and arm variants' },
+    '/sleeves': { title: 'Sleeves & Watches', subtitle: 'Sleeves, watches and no sleeves' },
+    '/gloves': { title: 'Gloves', subtitle: 'Pick one pair of gloves' },
+    '/loadouts': { title: 'Loadouts', subtitle: 'Save, load and share configurations' },
+    '/export': {
+      title: 'Export to Game',
+      subtitle: 'Install your loadout into Counter-Strike: Source',
+    },
+    '/favorites': { title: 'Favorites', subtitle: 'Skins you hearted' },
+  };
+</script>
+
 <script lang="ts">
-  import { Settings, Search } from "@lucide/svelte";
-  import { onMount } from "svelte";
-  import { page } from "$app/state";
-  import "../app.css";
-  import CustomFolderDialog from "#lib/components/CustomFolderDialog.svelte";
-  import Dialogs from "#lib/components/Dialogs.svelte";
-  import SearchOverlay from "#lib/components/SearchOverlay.svelte";
-  import SettingsDialog from "#lib/components/SettingsDialog.svelte";
-  import SetupView from "#lib/components/SetupView.svelte";
-  import Sidebar from "#lib/components/Sidebar.svelte";
-  import TitleBar from "#lib/components/TitleBar.svelte";
-  import ToastStack from "#lib/components/ToastStack.svelte";
-  import { catalog } from "#lib/stores/catalog.svelte";
-  import { selection } from "#lib/stores/selection.svelte";
-  import { toasts } from "#lib/stores/toasts.svelte";
-  import { ui } from "#lib/stores/ui.svelte";
-  import { userData } from "#lib/stores/userData.svelte";
-  import { labelForKey, navItemForKey } from "#lib/utils/catalog";
+  import { Settings, Search } from '@lucide/svelte';
+  import { onMount } from 'svelte';
+  import { page } from '$app/state';
+  import '../app.css';
+  import CustomFolderDialog from '#lib/components/CustomFolderDialog.svelte';
+  import Dialogs from '#lib/components/Dialogs.svelte';
+  import SearchOverlay from '#lib/components/SearchOverlay.svelte';
+  import SettingsDialog from '#lib/components/SettingsDialog.svelte';
+  import SetupView from '#lib/components/SetupView.svelte';
+  import Sidebar from '#lib/components/Sidebar.svelte';
+  import TitleBar from '#lib/components/TitleBar.svelte';
+  import ToastStack from '#lib/components/ToastStack.svelte';
+  import { catalog } from '#lib/stores/catalog.svelte';
+  import { selection } from '#lib/stores/selection.svelte';
+  import { toasts } from '#lib/stores/toasts.svelte';
+  import { ui } from '#lib/stores/ui.svelte';
+  import { userData } from '#lib/stores/userData.svelte';
+  import { labelForKey, navItemForKey } from '#lib/utils/catalog';
 
   let { children } = $props();
 
@@ -31,12 +48,12 @@
 
   const heading = $derived.by(() => {
     const path = page.url.pathname;
-    if (path.startsWith("/skins/")) {
-      const key = page.params.key ?? "";
+    if (path.startsWith('/skins/')) {
+      const key = page.params.key ?? '';
       const label = navItemForKey(key)?.label ?? labelForKey(key);
-      return { title: `${label} Skins`, subtitle: "Pick one skin" };
+      return { title: `${label} Skins`, subtitle: 'Pick one skin' };
     }
-    return TITLES[path] ?? { title: "", subtitle: "" };
+    return TITLES[path] ?? { title: '', subtitle: '' };
   });
 
   const exportDirForManager = $derived(
@@ -53,7 +70,7 @@
         if (catalog.catalog && session) {
           const warnings = selection.applySnapshot(session, catalog.catalog);
           if (warnings.length === 0 && session.armModeChosen) {
-            toasts.push("Restored your previous session.", "info");
+            toasts.push('Restored your previous session.', 'info');
           }
         }
       }
@@ -83,19 +100,19 @@
 
   function onKeydown(event: KeyboardEvent) {
     const target = event.target as HTMLElement | null;
-    const tag = target?.tagName ?? "";
+    const tag = target?.tagName ?? '';
     const typing =
-      tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target?.isContentEditable;
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+      tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable;
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       ui.searchOpen = !ui.searchOpen;
       return;
     }
-    if (!typing && event.key === "/") {
+    if (!typing && event.key === '/') {
       event.preventDefault();
       ui.searchOpen = true;
     }
-    if (event.key === "Escape" && ui.searchOpen) {
+    if (event.key === 'Escape' && ui.searchOpen) {
       ui.searchOpen = false;
     }
   }
@@ -162,23 +179,6 @@
 <CustomFolderDialog exportDir={exportDirForManager} />
 <Dialogs />
 <ToastStack />
-
-<script module lang="ts">
-  const TITLES: Record<string, { title: string; subtitle: string }> = {
-    "/": { title: "Overview", subtitle: "Your loadout at a glance" },
-    "/weapons": { title: "Weapon Models", subtitle: "Pick one model per slot" },
-    "/knife": { title: "Knife", subtitle: "Model and skin" },
-    "/arms": { title: "Arms", subtitle: "Arm mode and arm variants" },
-    "/sleeves": { title: "Sleeves & Watches", subtitle: "Sleeves, watches and no sleeves" },
-    "/gloves": { title: "Gloves", subtitle: "Pick one pair of gloves" },
-    "/loadouts": { title: "Loadouts", subtitle: "Save, load and share configurations" },
-    "/export": {
-      title: "Export to Game",
-      subtitle: "Install your loadout into Counter-Strike: Source",
-    },
-    "/favorites": { title: "Favorites", subtitle: "Skins you hearted" },
-  };
-</script>
 
 <style>
   .shell {

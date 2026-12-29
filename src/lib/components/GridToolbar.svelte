@@ -8,8 +8,8 @@
     Heart,
     Search,
     X,
-  } from "@lucide/svelte";
-  import type { SortOrder } from "#lib/types";
+  } from '@lucide/svelte';
+  import type { SortOrder } from '#lib/types';
 
   interface Props {
     query?: string;
@@ -23,31 +23,27 @@
     sorts?: SortOrder[];
   }
   let {
-    query = $bindable(""),
-    sort = $bindable<SortOrder>("rarity"),
+    query = $bindable(''),
+    sort = $bindable<SortOrder>('rarity'),
     onlyFavorites = $bindable(false),
     count,
     total,
-    placeholder = "Filter…",
-    sortLabel = "items",
+    placeholder = 'Filter…',
+    sortLabel = 'items',
     showFavorites = true,
-    sorts = ["rarity", "name-asc", "name-desc"],
+    sorts = ['rarity', 'name-asc', 'name-desc'],
   }: Props = $props();
 
   const sortOptions = [
-    { value: "rarity", label: "Rarity" },
-    { value: "name-asc", label: "Name A to Z", parts: ["A", "Z"] },
-    { value: "name-desc", label: "Name Z to A", parts: ["Z", "A"] },
+    { value: 'rarity', label: 'Rarity' },
+    { value: 'name-asc', label: 'Name A to Z', parts: ['A', 'Z'] },
+    { value: 'name-desc', label: 'Name Z to A', parts: ['Z', 'A'] },
   ] as const;
 
-  const visibleSortOptions = $derived(
-    sortOptions.filter((option) => sorts.includes(option.value)),
-  );
+  const visibleSortOptions = $derived(sortOptions.filter((option) => sorts.includes(option.value)));
 
-  const sortText = $derived(sortOptions.find((o) => o.value === sort)?.label ?? "");
-  const currentSort = $derived(
-    sortOptions.find((o) => o.value === sort) ?? sortOptions[0],
-  );
+  const sortText = $derived(sortOptions.find((o) => o.value === sort)?.label ?? '');
+  const currentSort = $derived(sortOptions.find((o) => o.value === sort) ?? sortOptions[0]);
 
   let sortOpen = $state(false);
   let sortEl = $state<HTMLDivElement | null>(null);
@@ -63,14 +59,14 @@
   }
 
   function onWindowKeydown(event: KeyboardEvent) {
-    if (sortOpen && event.key === "Escape") sortOpen = false;
+    if (sortOpen && event.key === 'Escape') sortOpen = false;
   }
 </script>
 
 <svelte:window onclick={onWindowPointer} onkeydown={onWindowKeydown} />
 
 {#snippet sortOptionLabel(option: (typeof sortOptions)[number])}
-  {#if "parts" in option}
+  {#if 'parts' in option}
     <span class="sort-name">
       Name {option.parts[0]}
       <ArrowRight size={11} strokeWidth={2.5} />
@@ -86,22 +82,24 @@
     <span class="search-icon"><Search size={18} /></span>
     <input class="input" bind:value={query} {placeholder} aria-label={placeholder} />
     {#if query}
-      <button class="search-clear" onclick={() => (query = "")} aria-label="Clear filter"><X size={12} /></button>
+      <button class="search-clear" onclick={() => (query = '')} aria-label="Clear filter">
+        <X size={12} />
+      </button>
     {/if}
   </div>
   {#if showFavorites}
     <button
-      class={["btn fav-filter", { active: onlyFavorites }]}
+      class={['btn fav-filter', { active: onlyFavorites }]}
       onclick={() => (onlyFavorites = !onlyFavorites)}
       title="Show only favorites"
     >
-      <Heart size={16} fill={onlyFavorites ? "currentColor" : "none"} />
+      <Heart size={16} fill={onlyFavorites ? 'currentColor' : 'none'} />
       Favorites
     </button>
   {/if}
   <div class="sort-select" bind:this={sortEl}>
     <button
-      class={["sort-trigger", { open: sortOpen }]}
+      class={['sort-trigger', { open: sortOpen }]}
       aria-haspopup="listbox"
       aria-expanded={sortOpen}
       aria-label={`Sort ${sortLabel}: ${sortText}`}
@@ -121,7 +119,7 @@
       <div class="sort-menu" role="listbox" aria-label={`Sort ${sortLabel}`}>
         {#each visibleSortOptions as option (option.value)}
           <button
-            class={["sort-option", { active: sort === option.value }]}
+            class={['sort-option', { active: sort === option.value }]}
             role="option"
             aria-selected={sort === option.value}
             onclick={() => pickSort(option.value)}

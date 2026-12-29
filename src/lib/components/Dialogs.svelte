@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { TriangleAlert } from "@lucide/svelte";
-  import Dialog from "#lib/components/Dialog.svelte";
-  import { dialogs } from "#lib/stores/dialogs.svelte";
+  import { TriangleAlert } from '@lucide/svelte';
+  import Dialog from '#lib/components/Dialog.svelte';
+  import { dialogs } from '#lib/stores/dialogs.svelte';
 
-  let promptValue = $state("");
+  let promptValue = $state('');
 
   $effect(() => {
     if (dialogs.promptRequest) {
-      promptValue = dialogs.promptRequest.defaultValue ?? "";
+      promptValue = dialogs.promptRequest.defaultValue ?? '';
     }
   });
 
@@ -26,7 +26,7 @@
 
 <Dialog
   open={!!confirmRequest}
-  title={confirmRequest?.title ?? ""}
+  title={confirmRequest?.title ?? ''}
   onclose={() => dialogs.resolveConfirm(false)}
 >
   {#if confirmRequest}
@@ -36,13 +36,16 @@
     {/if}
     <div class="dlg-actions">
       <button class="btn" onclick={() => dialogs.resolveConfirm(false)}>
-        {confirmRequest.cancelLabel ?? "Cancel"}
+        {confirmRequest.cancelLabel ?? 'Cancel'}
       </button>
       <button
-        class={["btn", { "btn-danger": confirmRequest.danger, "btn-primary": !confirmRequest.danger }]}
+        class={[
+          'btn',
+          { 'btn-danger': confirmRequest.danger, 'btn-primary': !confirmRequest.danger },
+        ]}
         onclick={() => dialogs.resolveConfirm(true)}
       >
-        {confirmRequest.confirmLabel ?? "Continue"}
+        {confirmRequest.confirmLabel ?? 'Continue'}
       </button>
     </div>
   {/if}
@@ -50,7 +53,7 @@
 
 <Dialog
   open={!!promptRequest}
-  title={promptRequest?.title ?? ""}
+  title={promptRequest?.title ?? ''}
   onclose={() => dialogs.resolvePrompt(null)}
 >
   {#if promptRequest}
@@ -58,10 +61,10 @@
     <input
       class="input prompt-input"
       bind:value={promptValue}
-      placeholder={promptRequest.placeholder ?? ""}
+      placeholder={promptRequest.placeholder ?? ''}
       maxlength={promptRequest.maxLength ?? 48}
       onkeydown={(e) => {
-        if (e.key === "Enter") submitPrompt();
+        if (e.key === 'Enter') submitPrompt();
       }}
     />
     <div class="dlg-actions">
@@ -71,7 +74,7 @@
         disabled={!promptValue.trim() || !promptMatches}
         onclick={submitPrompt}
       >
-        {promptRequest.confirmLabel ?? "Save"}
+        {promptRequest.confirmLabel ?? 'Save'}
       </button>
     </div>
   {/if}

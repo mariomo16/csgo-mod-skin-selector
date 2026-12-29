@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { Minus, Square, Copy, X } from "@lucide/svelte";
-  import { isTauri } from "@tauri-apps/api/core";
-  import { getCurrentWindow } from "@tauri-apps/api/window";
-  import { onMount } from "svelte";
+  import { Minus, Square, Copy, X } from '@lucide/svelte';
+  import { isTauri } from '@tauri-apps/api/core';
+  import { getCurrentWindow } from '@tauri-apps/api/window';
+  import { onMount } from 'svelte';
 
   let appWindow: ReturnType<typeof getCurrentWindow> | null = null;
   let maximized = $state(false);
@@ -60,7 +60,7 @@
       <button
         class="caption-btn"
         onclick={toggleMaximize}
-        aria-label={maximized ? "Restore" : "Maximize"}
+        aria-label={maximized ? 'Restore' : 'Maximize'}
       >
         {#if maximized}
           <Copy size={12} {...icon} />

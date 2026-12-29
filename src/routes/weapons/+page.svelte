@@ -1,5 +1,5 @@
 <script lang="ts">
-  import WeaponModelsView from "#lib/components/WeaponModelsView.svelte";
+  import WeaponModelsView from '#lib/components/WeaponModelsView.svelte';
 </script>
 
 <WeaponModelsView />

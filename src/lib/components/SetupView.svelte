@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { onMount } from "svelte";
-  import { open } from "@tauri-apps/plugin-dialog";
-  import type { UnlistenFn } from "@tauri-apps/api/event";
-  import { Download, ExternalLink, FileArchive, FolderOpen } from "@lucide/svelte";
-  import ProgressBar from "#lib/components/ProgressBar.svelte";
-  import { onModExtractProgress, api } from "#lib/api";
-  import { MOD_DOWNLOAD_URL } from "#lib/data/constants";
-  import { catalog } from "#lib/stores/catalog.svelte";
-  import { dialogs } from "#lib/stores/dialogs.svelte";
-  import { toasts } from "#lib/stores/toasts.svelte";
-  import type { ExtractProgress } from "#lib/types";
-  import { formatBytes, percent } from "#lib/utils/format";
+  import { onMount } from 'svelte';
+  import { open } from '@tauri-apps/plugin-dialog';
+  import type { UnlistenFn } from '@tauri-apps/api/event';
+  import { Download, ExternalLink, FileArchive, FolderOpen } from '@lucide/svelte';
+  import ProgressBar from '#lib/components/ProgressBar.svelte';
+  import { onModExtractProgress, api } from '#lib/api';
+  import { MOD_DOWNLOAD_URL } from '#lib/data/constants';
+  import { catalog } from '#lib/stores/catalog.svelte';
+  import { dialogs } from '#lib/stores/dialogs.svelte';
+  import { toasts } from '#lib/stores/toasts.svelte';
+  import type { ExtractProgress } from '#lib/types';
+  import { formatBytes, percent } from '#lib/utils/format';
 
   // The archive expands to ~8.8 GB, so ~13 GB must be free while installing.
   const REQUIRED_FREE_BYTES = 13 * 1024 ** 3;
@@ -18,16 +18,12 @@
   let extractProgress = $state<ExtractProgress | null>(null);
   let working = $state(false);
   let freeBytes = $state<number | null>(null);
-  let modDir = $state<string>("");
-  let appDir = $state<string>("");
+  let modDir = $state<string>('');
+  let appDir = $state<string>('');
 
-  const lowSpace = $derived(
-    freeBytes !== null && freeBytes < REQUIRED_FREE_BYTES,
-  );
+  const lowSpace = $derived(freeBytes !== null && freeBytes < REQUIRED_FREE_BYTES);
 
-  const zipName = $derived(
-    catalog.status?.zipFound?.split(/[\\/]/).pop() ?? "",
-  );
+  const zipName = $derived(catalog.status?.zipFound?.split(/[\\/]/).pop() ?? '');
 
   const extractionPct = $derived(
     extractProgress
@@ -67,9 +63,9 @@
   async function pickZip() {
     const picked = await open({
       multiple: false,
-      filters: [{ name: "Mod archive", extensions: ["zip"] }],
+      filters: [{ name: 'Mod archive', extensions: ['zip'] }],
     });
-    if (typeof picked === "string") await extractZip(picked);
+    if (typeof picked === 'string') await extractZip(picked);
   }
 
   async function extractFoundZip() {
@@ -83,11 +79,11 @@
     try {
       await api.extractModZip(zipPath);
       const deleteZip = await dialogs.confirm({
-        title: "Extraction complete",
+        title: 'Extraction complete',
         message:
-          "The mod files were extracted successfully. Delete the downloaded zip now to free up several GB of disk space?",
-        confirmLabel: "Delete zip",
-        cancelLabel: "Keep zip",
+          'The mod files were extracted successfully. Delete the downloaded zip now to free up several GB of disk space?',
+        confirmLabel: 'Delete zip',
+        cancelLabel: 'Keep zip',
       });
       if (deleteZip) {
         try {
@@ -96,7 +92,7 @@
           toasts.warning(`Could not delete the zip: ${err}`);
         }
       }
-      toasts.success("Mod files ready.");
+      toasts.success('Mod files ready.');
       await catalog.scan();
     } catch (err) {
       toasts.error(`Extraction failed: ${err}`);
@@ -108,7 +104,7 @@
 
   async function pickFolder() {
     const picked = await open({ directory: true, multiple: false });
-    if (typeof picked !== "string") return;
+    if (typeof picked !== 'string') return;
     working = true;
     try {
       // Only remember the folder once it is verified to contain the mod files.
@@ -116,7 +112,7 @@
       if (!catalog.catalog) return;
       await api.setModDir(picked);
       modDir = picked;
-      toasts.success("Mod files loaded from folder.");
+      toasts.success('Mod files loaded from folder.');
     } catch (err) {
       toasts.error(String(err));
     } finally {
@@ -130,9 +126,7 @@
     <header class="hero">
       <img src="/icon.png" alt="" class="hero-logo" />
       <h1>Welcome to the CS:GO Mod Skin Selector</h1>
-      <p class="muted">
-        Your personal CS:GO skin loadout for Counter-Strike: Source.
-      </p>
+      <p class="muted">Your personal CS:GO skin loadout for Counter-Strike: Source.</p>
     </header>
 
     <section class="download card">
@@ -148,8 +142,8 @@
           <span class="chip">Zip · 3.6 GB</span>
           <span class="chip">Extracted · 8.8 GB</span>
           {#if freeBytes !== null}
-            <span class={["chip", { "chip-warn": lowSpace }]}>
-              {lowSpace ? "Low space" : "Drive free"} · {formatBytes(freeBytes)}
+            <span class={['chip', { 'chip-warn': lowSpace }]}>
+              {lowSpace ? 'Low space' : 'Drive free'} · {formatBytes(freeBytes)}
             </span>
           {:else}
             <span class="chip">Needs ~13 GB free</span>
@@ -179,9 +173,7 @@
         <span class="found-name mono small ellipsis" title={catalog.status.zipFound}>
           {zipName}
         </span>
-        <button class="btn btn-sm" onclick={extractFoundZip} disabled={working}>
-          Extract
-        </button>
+        <button class="btn btn-sm" onclick={extractFoundZip} disabled={working}> Extract </button>
       </div>
     {/if}
 
@@ -195,7 +187,7 @@
             max={extractProgress.bytesTotal > 0
               ? extractProgress.bytesTotal
               : extractProgress.filesTotal}
-            label={extractProgress.currentFile || "Extracting mod files…"}
+            label={extractProgress.currentFile || 'Extracting mod files…'}
             detail={`${extractionPct}% · ${formatBytes(extractProgress.bytesDone)} / ${formatBytes(extractProgress.bytesTotal)}`}
           />
         {:else}
@@ -218,7 +210,7 @@
 
     <footer class="foot">
       <span class="ellipsis">
-        App data: <span class="mono">{appDir || "not set"}</span>
+        App data: <span class="mono">{appDir || 'not set'}</span>
       </span>
     </footer>
   </div>
@@ -269,9 +261,7 @@
     align-items: center;
     gap: 14px;
     padding: 16px 18px;
-    background:
-      linear-gradient(120deg, var(--accent-soft), transparent 45%),
-      var(--surface);
+    background: linear-gradient(120deg, var(--accent-soft), transparent 45%), var(--surface);
     border-color: color-mix(in srgb, var(--accent) 28%, var(--border));
   }
   .download-icon {
@@ -320,7 +310,7 @@
     border-radius: var(--radius);
     transition:
       background 0.15s ease,
-      border-color 0.15s ease
+      border-color 0.15s ease;
   }
   .pick:hover:not(:disabled) {
     background: var(--surface-2);

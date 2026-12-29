@@ -1,17 +1,17 @@
 <script lang="ts">
-  import { Info } from "@lucide/svelte";
-  import OptionCard from "#lib/components/OptionCard.svelte";
-  import { catalog } from "#lib/stores/catalog.svelte";
-  import { selection } from "#lib/stores/selection.svelte";
-  import type { ArmMode, ModFile } from "#lib/types";
-  import { cosmeticImageUrl } from "#lib/utils/names";
+  import { Info } from '@lucide/svelte';
+  import OptionCard from '#lib/components/OptionCard.svelte';
+  import { catalog } from '#lib/stores/catalog.svelte';
+  import { selection } from '#lib/stores/selection.svelte';
+  import type { ArmMode, ModFile } from '#lib/types';
+  import { cosmeticImageUrl } from '#lib/utils/names';
 
   const mode = $derived(selection.state.armMode);
   const armList = $derived(catalog.catalog?.arms ?? []);
 
   function toggleArm(file: ModFile) {
     if (selection.state.arm === file.path) return;
-    selection.setCosmetic("arm", file.path);
+    selection.setCosmetic('arm', file.path);
   }
 
   function setMode(next: ArmMode) {
@@ -23,11 +23,11 @@
   <section class="card block">
     <h3 class="block-title">Arm mode</h3>
     <div class="mode-grid">
-      <button class={["mode-card", { selected: mode === "csgo" }]} onclick={() => setMode("csgo")}>
+      <button class={['mode-card', { selected: mode === 'csgo' }]} onclick={() => setMode('csgo')}>
         <span class="mode-name">CS:GO Arms</span>
         <span class="mode-desc">Custom arms, sleeves and gloves (pick one of each).</span>
       </button>
-      <button class={["mode-card", { selected: mode === "css" }]} onclick={() => setMode("css")}>
+      <button class={['mode-card', { selected: mode === 'css' }]} onclick={() => setMode('css')}>
         <span class="mode-name">CS:S Arms (original)</span>
         <span class="mode-desc">Uses the original CS:S arms.</span>
       </button>
@@ -37,19 +37,20 @@
     {/if}
   </section>
 
-  {#if mode === "css"}
+  {#if mode === 'css'}
     <section class="card block">
       <div class="note">
         <span class="note-icon"><Info size={16} /></span>
         <div>
           <strong>CS:S arms mode</strong>
           <p class="muted small">
-            The game's original arms will be used. Sleeves & Watches and Gloves are disabled in this mode.
+            The game's original arms will be used. Sleeves & Watches and Gloves are disabled in this
+            mode.
           </p>
         </div>
       </div>
     </section>
-  {:else if mode === "csgo"}
+  {:else if mode === 'csgo'}
     <section class="card block">
       <h3 class="block-title">Arm variants</h3>
       {#if armList.length === 0}
@@ -72,9 +73,7 @@
         <span class="note-icon"><Info size={16} /></span>
         <div>
           <strong>CS:GO arms mode</strong>
-          <p class="muted small">
-            CS:GO arms are enabled. C4 & Grenades is disabled in this mode.
-          </p>
+          <p class="muted small">CS:GO arms are enabled. C4 & Grenades is disabled in this mode.</p>
         </div>
       </div>
     </section>
@@ -128,7 +127,9 @@
   }
   .mode-card.selected {
     border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent), 0 0 22px var(--accent-soft);
+    box-shadow:
+      0 0 0 1px var(--accent),
+      0 0 22px var(--accent-soft);
     background: var(--accent-soft);
   }
   .mode-name {

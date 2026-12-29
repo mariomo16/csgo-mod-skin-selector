@@ -1,5 +1,5 @@
 <script lang="ts">
-  import ArmsView from "#lib/components/ArmsView.svelte";
+  import ArmsView from '#lib/components/ArmsView.svelte';
 </script>
 
 <ArmsView />

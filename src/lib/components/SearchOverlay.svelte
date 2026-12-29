@@ -1,49 +1,44 @@
 <script lang="ts">
-  import { Search } from "@lucide/svelte";
-  import { goto } from "$app/navigation";
-  import { pathFor } from "#lib/routes";
-  import { catalog } from "#lib/stores/catalog.svelte";
-  import { selection } from "#lib/stores/selection.svelte";
-  import { ui } from "#lib/stores/ui.svelte";
-  import type { ModFile } from "#lib/types";
-  import type { IndexedSkin } from "#lib/utils/catalog";
-  import {
-    indexSkins,
-    knifeVariantMeta,
-    labelForKey,
-    navItemForKey,
-  } from "#lib/utils/catalog";
+  import { Search } from '@lucide/svelte';
+  import { goto } from '$app/navigation';
+  import { pathFor } from '#lib/routes';
+  import { catalog } from '#lib/stores/catalog.svelte';
+  import { selection } from '#lib/stores/selection.svelte';
+  import { ui } from '#lib/stores/ui.svelte';
+  import type { ModFile } from '#lib/types';
+  import type { IndexedSkin } from '#lib/utils/catalog';
+  import { indexSkins, knifeVariantMeta, labelForKey, navItemForKey } from '#lib/utils/catalog';
   import {
     cosmeticImageUrl,
     gloveInfo,
     skinDisplayName,
     skinImageUrl,
     sleeveImageUrl,
-  } from "#lib/utils/names";
+  } from '#lib/utils/names';
 
-  let query = $state("");
+  let query = $state('');
   let inputEl = $state<HTMLInputElement | null>(null);
 
   const q = $derived(query.trim().toLowerCase());
-  
+
   function lookupWeapon(entry: IndexedSkin): string {
-    return entry.key.startsWith("knife::") ? entry.skin.variant : entry.weaponLabel;
+    return entry.key.startsWith('knife::') ? entry.skin.variant : entry.weaponLabel;
   }
 
   interface Result {
     id: string;
-    kind: "Skin" | "Knife" | "Glove" | "Sleeve";
+    kind: 'Skin' | 'Knife' | 'Glove' | 'Sleeve';
     title: string;
     subtitle: string;
     image: string | null;
     action: () => void;
   }
 
-  const GROUP_TITLES: Record<Result["kind"], string> = {
-    Skin: "Skins",
-    Knife: "Knives",
-    Glove: "Gloves",
-    Sleeve: "Sleeves",
+  const GROUP_TITLES: Record<Result['kind'], string> = {
+    Skin: 'Skins',
+    Knife: 'Knives',
+    Glove: 'Gloves',
+    Sleeve: 'Sleeves',
   };
 
   function knifeModelLabel(variant: string): string {
@@ -56,7 +51,7 @@
     const cat = catalog.catalog;
 
     for (const entry of indexSkins(cat, labelForKey)) {
-      const isKnife = entry.key.startsWith("knife::");
+      const isKnife = entry.key.startsWith('knife::');
       const weapon = lookupWeapon(entry);
       const displayName = skinDisplayName(weapon, entry.skin.displayName);
       if (
@@ -66,11 +61,9 @@
       ) {
         out.push({
           id: `skin:${entry.skin.path}:${entry.skin.displayName}`,
-          kind: isKnife ? "Knife" : "Skin",
+          kind: isKnife ? 'Knife' : 'Skin',
           title: displayName,
-          subtitle: isKnife
-            ? knifeModelLabel(entry.skin.variant)
-            : entry.weaponLabel,
+          subtitle: isKnife ? knifeModelLabel(entry.skin.variant) : entry.weaponLabel,
           image: skinImageUrl(weapon, entry.skin.displayName),
           action: () => {
             const item = navItemForKey(entry.key);
@@ -89,28 +82,28 @@
       if (out.length > 90) break;
     }
 
-    const cosmeticFiles: Array<{ kind: "glove" | "sleeve"; label: string; file: ModFile }> = [
-      ...cat.gloves.map((file) => ({ kind: "glove" as const, label: "Gloves", file })),
-      ...cat.sleeves.map((file) => ({ kind: "sleeve" as const, label: "Sleeve", file })),
+    const cosmeticFiles: Array<{ kind: 'glove' | 'sleeve'; label: string; file: ModFile }> = [
+      ...cat.gloves.map((file) => ({ kind: 'glove' as const, label: 'Gloves', file })),
+      ...cat.sleeves.map((file) => ({ kind: 'sleeve' as const, label: 'Sleeve', file })),
     ];
     for (const entry of cosmeticFiles) {
-      const glove = entry.kind === "glove" ? gloveInfo(entry.file.displayName) : null;
+      const glove = entry.kind === 'glove' ? gloveInfo(entry.file.displayName) : null;
       const title = glove?.name ?? entry.file.displayName;
       if (!title.toLowerCase().includes(q) && !entry.file.displayName.toLowerCase().includes(q))
         continue;
       out.push({
         id: `cos:${entry.kind}:${entry.file.path}`,
-        kind: entry.kind === "glove" ? "Glove" : "Sleeve",
+        kind: entry.kind === 'glove' ? 'Glove' : 'Sleeve',
         title,
         subtitle: glove?.className ?? entry.label,
         image:
-          entry.kind === "sleeve"
+          entry.kind === 'sleeve'
             ? (sleeveImageUrl(entry.file.name) ?? cosmeticImageUrl(entry.file.displayName))
             : cosmeticImageUrl(entry.file.displayName),
         action: () => {
-          selection.setArmMode("csgo");
+          selection.setArmMode('csgo');
           selection.setCosmetic(entry.kind, entry.file.path);
-          void goto(entry.kind === "glove" ? pathFor.gloves() : pathFor.sleeves());
+          void goto(entry.kind === 'glove' ? pathFor.gloves() : pathFor.sleeves());
           ui.searchOpen = false;
         },
       });
@@ -120,7 +113,7 @@
   });
 
   const grouped = $derived.by(() => {
-    const order: Result["kind"][] = ["Skin", "Knife", "Glove", "Sleeve"];
+    const order: Result['kind'][] = ['Skin', 'Knife', 'Glove', 'Sleeve'];
     const map = new Map<string, Result[]>();
     for (const result of results) {
       const list = map.get(result.kind) ?? [];
@@ -134,7 +127,7 @@
 
   $effect(() => {
     if (ui.searchOpen) {
-      query = "";
+      query = '';
       queueMicrotask(() => inputEl?.focus());
     }
   });
@@ -142,7 +135,11 @@
 
 {#if ui.searchOpen}
   <div class="search-layer">
-    <button class="search-backdrop" aria-label="Close search" onclick={() => (ui.searchOpen = false)}></button>
+    <button
+      class="search-backdrop"
+      aria-label="Close search"
+      onclick={() => (ui.searchOpen = false)}
+    ></button>
     <div class="search-dialog fade-in" role="dialog" aria-modal="true" aria-label="Search">
       <div class="search-input-row">
         <span class="search-icon"><Search size={16} /></span>
@@ -152,8 +149,8 @@
           class="search-input"
           placeholder="Search skins, weapons, gloves…"
           onkeydown={(e) => {
-            if (e.key === "Escape") ui.searchOpen = false;
-            if (e.key === "Enter") results[0]?.action();
+            if (e.key === 'Escape') ui.searchOpen = false;
+            if (e.key === 'Enter') results[0]?.action();
           }}
         />
         <span class="kbd">Esc</span>

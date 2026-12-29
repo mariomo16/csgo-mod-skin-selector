@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { CircleCheck, CircleX, Info, TriangleAlert } from "@lucide/svelte";
-  import { toasts } from "#lib/stores/toasts.svelte";
+  import { CircleCheck, CircleX, Info, TriangleAlert } from '@lucide/svelte';
+  import { toasts } from '#lib/stores/toasts.svelte';
 
   const icons = {
     success: CircleCheck,

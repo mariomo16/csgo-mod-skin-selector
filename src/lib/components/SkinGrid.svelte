@@ -1,11 +1,11 @@
 <script lang="ts">
-  import EmptyState from "#lib/components/EmptyState.svelte";
-  import GridToolbar from "#lib/components/GridToolbar.svelte";
-  import OptionCard from "#lib/components/OptionCard.svelte";
-  import { rarityRank } from "#lib/data/rarities";
-  import { userData } from "#lib/stores/userData.svelte";
-  import type { SkinOption } from "#lib/types";
-  import { skinBadge, skinDisplayName, skinImageUrl, skinRarity } from "#lib/utils/names";
+  import EmptyState from '#lib/components/EmptyState.svelte';
+  import GridToolbar from '#lib/components/GridToolbar.svelte';
+  import OptionCard from '#lib/components/OptionCard.svelte';
+  import { rarityRank } from '#lib/data/rarities';
+  import { userData } from '#lib/stores/userData.svelte';
+  import type { SkinOption } from '#lib/types';
+  import { skinBadge, skinDisplayName, skinImageUrl, skinRarity } from '#lib/utils/names';
 
   interface Props {
     skins: SkinOption[];
@@ -20,12 +20,12 @@
     weaponDisplayName,
     selectedPath = null,
     onselect,
-    emptyMessage = "No skins available for this weapon in the current mod files.",
+    emptyMessage = 'No skins available for this weapon in the current mod files.',
     showToolbar = true,
   }: Props = $props();
 
-  let query = $state("");
-  let sort = $state<"name-asc" | "name-desc" | "rarity">("rarity");
+  let query = $state('');
+  let sort = $state<'name-asc' | 'name-desc' | 'rarity'>('rarity');
   let onlyFavorites = $state(false);
 
   const favorites = $derived(new Set(userData.favorites));
@@ -40,19 +40,19 @@
     // Default/vanilla skins always come first.
     const priority = (skin: SkinOption) => {
       const name = skinDisplayName(weaponDisplayName, skin.displayName).toLowerCase();
-      return name === "default" || name === "vanilla" ? 0 : 1;
+      return name === 'default' || name === 'vanilla' ? 0 : 1;
     };
     list = [...list].sort((a, b) => {
       const byPriority = priority(a) - priority(b);
       if (byPriority !== 0) return byPriority;
-      if (sort === "rarity") {
+      if (sort === 'rarity') {
         const byRarity =
           rarityRank(skinRarity(weaponDisplayName, b.displayName)) -
           rarityRank(skinRarity(weaponDisplayName, a.displayName));
         if (byRarity !== 0) return byRarity;
         return a.displayName.localeCompare(b.displayName);
       }
-      return sort === "name-asc"
+      return sort === 'name-asc'
         ? a.displayName.localeCompare(b.displayName)
         : b.displayName.localeCompare(a.displayName);
     });
@@ -79,11 +79,11 @@
 
   {#if filtered.length === 0}
     <EmptyState
-      title={onlyFavorites ? "No favorites here" : query ? "No matches" : "No skins"}
+      title={onlyFavorites ? 'No favorites here' : query ? 'No matches' : 'No skins'}
       message={onlyFavorites
-        ? "Heart skins to collect them here."
+        ? 'Heart skins to collect them here.'
         : query
-          ? "Try a different filter."
+          ? 'Try a different filter.'
           : emptyMessage}
     />
   {:else}

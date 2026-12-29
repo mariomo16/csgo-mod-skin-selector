@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { FileInput, FolderOpen, Save, SquarePen } from "@lucide/svelte";
-  import { open } from "@tauri-apps/plugin-dialog";
-  import EmptyState from "#lib/components/EmptyState.svelte";
-  import { api } from "#lib/api";
-  import { catalog } from "#lib/stores/catalog.svelte";
-  import { dialogs } from "#lib/stores/dialogs.svelte";
-  import { selection } from "#lib/stores/selection.svelte";
-  import { toasts } from "#lib/stores/toasts.svelte";
-  import { userData } from "#lib/stores/userData.svelte";
-  import type { LoadoutSnapshot } from "#lib/types";
-  import { knifeVariantMeta } from "#lib/utils/catalog";
-  import { formatRelative } from "#lib/utils/format";
+  import { FileInput, FolderOpen, Save, SquarePen } from '@lucide/svelte';
+  import { open } from '@tauri-apps/plugin-dialog';
+  import EmptyState from '#lib/components/EmptyState.svelte';
+  import { api } from '#lib/api';
+  import { catalog } from '#lib/stores/catalog.svelte';
+  import { dialogs } from '#lib/stores/dialogs.svelte';
+  import { selection } from '#lib/stores/selection.svelte';
+  import { toasts } from '#lib/stores/toasts.svelte';
+  import { userData } from '#lib/stores/userData.svelte';
+  import type { LoadoutSnapshot } from '#lib/types';
+  import { knifeVariantMeta } from '#lib/utils/catalog';
+  import { formatRelative } from '#lib/utils/format';
 
   const loadouts = $derived(
     Object.entries(userData.loadouts)
@@ -25,15 +25,15 @@
   function detailParts(snapshot: LoadoutSnapshot): string[] {
     const parts: string[] = [];
     if (snapshot.knifePick) {
-      parts.push(knifeVariantMeta(snapshot.knifePick)?.displayName ?? "Knife");
+      parts.push(knifeVariantMeta(snapshot.knifePick)?.displayName ?? 'Knife');
     }
     if (snapshot.cssArmsMode) {
-      parts.push("CS:S arms");
+      parts.push('CS:S arms');
     } else {
-      if (snapshot.armModeChosen) parts.push("CS:GO arms");
-      if (snapshot.arm) parts.push("Arms");
-      if (snapshot.glove) parts.push("Gloves");
-      if (snapshot.sleeve) parts.push("Sleeves");
+      if (snapshot.armModeChosen) parts.push('CS:GO arms');
+      if (snapshot.arm) parts.push('Arms');
+      if (snapshot.glove) parts.push('Gloves');
+      if (snapshot.sleeve) parts.push('Sleeves');
     }
     return parts;
   }
@@ -51,19 +51,19 @@
   async function saveCurrent() {
     if (!catalog.catalog) return;
     const name = await dialogs.prompt({
-      title: "Save loadout",
-      message: "Give this loadout a name.",
-      placeholder: "My Loadout",
-      defaultValue: selection.activeLoadoutName ?? "",
+      title: 'Save loadout',
+      message: 'Give this loadout a name.',
+      placeholder: 'My Loadout',
+      defaultValue: selection.activeLoadoutName ?? '',
       maxLength: 24,
-      confirmLabel: "Save",
+      confirmLabel: 'Save',
     });
     if (!name) return;
     if (userData.loadouts[name]) {
       const overwrite = await dialogs.confirm({
-        title: "Overwrite loadout?",
+        title: 'Overwrite loadout?',
         message: `"${name}" already exists. Replace it with the current selections?`,
-        confirmLabel: "Overwrite",
+        confirmLabel: 'Overwrite',
       });
       if (!overwrite) return;
     }
@@ -74,16 +74,16 @@
 
   async function renameLoadout(name: string) {
     const next = await dialogs.prompt({
-      title: "Rename loadout",
+      title: 'Rename loadout',
       message: `Rename "${name}".`,
       defaultValue: name,
       maxLength: 24,
-      confirmLabel: "Rename",
+      confirmLabel: 'Rename',
     });
     if (!next || next === name) return;
     const result = userData.renameLoadout(name, next);
-    if (result === "exists") toasts.error(`"${next}" already exists.`);
-    else if (result === "ok") {
+    if (result === 'exists') toasts.error(`"${next}" already exists.`);
+    else if (result === 'ok') {
       selection.renameActiveLoadout(name, next);
       toasts.success(`Renamed to "${next}".`);
     }
@@ -91,9 +91,9 @@
 
   async function deleteLoadout(name: string) {
     const ok = await dialogs.confirm({
-      title: "Delete loadout?",
+      title: 'Delete loadout?',
       message: `"${name}" will be permanently removed.`,
-      confirmLabel: "Delete",
+      confirmLabel: 'Delete',
       danger: true,
     });
     if (!ok) return;
@@ -104,9 +104,9 @@
 
   async function overwriteLoadout(name: string) {
     const ok = await dialogs.confirm({
-      title: "Overwrite loadout?",
+      title: 'Overwrite loadout?',
       message: `"${name}" will be replaced with the current selections.`,
-      confirmLabel: "Overwrite",
+      confirmLabel: 'Overwrite',
     });
     if (!ok) return;
     userData.upsertLoadout(name, selection.toSnapshot(name));
@@ -119,16 +119,16 @@
       path ??
       (await open({
         multiple: false,
-        filters: [{ name: "Loadout", extensions: ["loadout"] }],
+        filters: [{ name: 'Loadout', extensions: ['loadout'] }],
       }));
-    if (typeof target !== "string" || !catalog.catalog) return;
+    if (typeof target !== 'string' || !catalog.catalog) return;
     try {
       const parsed = await api.readLoadoutFile(target);
       const snapshot = parsed.data as LoadoutSnapshot;
       const warnings = selection.applySnapshot(snapshot, catalog.catalog);
       for (const warning of warnings) toasts.warning(warning);
       toasts.success(
-        parsed.loadoutName ? `Imported "${String(parsed.loadoutName)}".` : "Loadout imported.",
+        parsed.loadoutName ? `Imported "${String(parsed.loadoutName)}".` : 'Loadout imported.',
       );
     } catch (err) {
       toasts.error(`Could not import: ${err}`);
@@ -173,7 +173,7 @@
         {const parts = $derived(detailParts(loadout.data))}
         {const skins = $derived(skinCount(loadout.data))}
         <article
-          class={["loadout-card card", { active: selection.activeLoadoutName === loadout.name }]}
+          class={['loadout-card card', { active: selection.activeLoadoutName === loadout.name }]}
         >
           <header class="loadout-head">
             <div class="head-main">
@@ -226,7 +226,6 @@
       {/each}
     </div>
   {/if}
-
 </div>
 
 <style>
@@ -255,11 +254,10 @@
   .loadout-card.active {
     border-color: color-mix(in srgb, var(--accent) 55%, transparent);
     background:
-      radial-gradient(ellipse at 0% 0%, var(--accent-soft), transparent 60%),
-      var(--surface);
+      radial-gradient(ellipse at 0% 0%, var(--accent-soft), transparent 60%), var(--surface);
   }
   .loadout-card.active::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0 auto 0 0;
     width: 3px;
@@ -302,7 +300,9 @@
     flex: none;
     color: var(--text-3);
     opacity: 0;
-    transition: opacity 0.12s ease, color 0.12s ease;
+    transition:
+      opacity 0.12s ease,
+      color 0.12s ease;
   }
   .loadout-card:hover .name-edit,
   .name-edit:focus-visible {

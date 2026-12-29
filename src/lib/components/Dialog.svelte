@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { X } from "@lucide/svelte";
-  import type { Snippet } from "svelte";
+  import { X } from '@lucide/svelte';
+  import type { Snippet } from 'svelte';
 
   interface Props {
     open: boolean;
@@ -13,7 +13,7 @@
   let { open, title, subtitle, wide = false, onclose, children }: Props = $props();
 
   function onKeydown(event: KeyboardEvent) {
-    if (open && event.key === "Escape") {
+    if (open && event.key === 'Escape') {
       event.stopPropagation();
       onclose();
     }
@@ -26,10 +26,10 @@
   <div class="modal-layer">
     <button class="modal-backdrop" aria-label="Close dialog" onclick={onclose}></button>
     <div
-      class={["modal-box fade-in", { wide }]}
+      class={['modal-box fade-in', { wide }]}
       role="dialog"
       aria-modal="true"
-      aria-label={title ?? "Dialog"}
+      aria-label={title ?? 'Dialog'}
     >
       {#if title}
         <header class="modal-head">
@@ -37,7 +37,9 @@
             <h2>{title}</h2>
             {#if subtitle}<p class="modal-subtitle">{subtitle}</p>{/if}
           </div>
-          <button class="btn btn-ghost btn-icon" onclick={onclose} aria-label="Close"><X size={16} /></button>
+          <button class="btn btn-ghost btn-icon" onclick={onclose} aria-label="Close">
+            <X size={16} />
+          </button>
         </header>
       {/if}
       <div class="modal-content">

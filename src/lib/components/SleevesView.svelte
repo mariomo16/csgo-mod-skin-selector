@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { File, X } from "@lucide/svelte";
-  import EmptyState from "#lib/components/EmptyState.svelte";
-  import GridToolbar from "#lib/components/GridToolbar.svelte";
-  import OptionCard from "#lib/components/OptionCard.svelte";
-  import { catalog } from "#lib/stores/catalog.svelte";
-  import { selection } from "#lib/stores/selection.svelte";
-  import { userData } from "#lib/stores/userData.svelte";
-  import type { ModFile, SortOrder } from "#lib/types";
-  import { cosmeticImageUrl, fileName, sleeveImageUrl } from "#lib/utils/names";
+  import { File, X } from '@lucide/svelte';
+  import EmptyState from '#lib/components/EmptyState.svelte';
+  import GridToolbar from '#lib/components/GridToolbar.svelte';
+  import OptionCard from '#lib/components/OptionCard.svelte';
+  import { catalog } from '#lib/stores/catalog.svelte';
+  import { selection } from '#lib/stores/selection.svelte';
+  import { userData } from '#lib/stores/userData.svelte';
+  import type { ModFile, SortOrder } from '#lib/types';
+  import { cosmeticImageUrl, fileName, sleeveImageUrl } from '#lib/utils/names';
 
-  let query = $state("");
-  let sort = $state<SortOrder>("name-asc");
+  let query = $state('');
+  let sort = $state<SortOrder>('name-asc');
   let onlyFavorites = $state(false);
 
   const mode = $derived(selection.state.armMode);
@@ -25,7 +25,7 @@
 
   function isNoSleevesOption(file: ModFile): boolean {
     const lower = `${file.displayName} ${file.name}`.toLowerCase();
-    return lower.includes("no sleeves") && !lower.includes("watch");
+    return lower.includes('no sleeves') && !lower.includes('watch');
   }
 
   const sleeveList = $derived.by<ModFile[]>(() => {
@@ -44,7 +44,7 @@
     const group = (file: ModFile): number => {
       if (isNoSleevesOption(file)) return 0;
       const isWatch = watchPaths.has(file.path);
-      if (sort === "name-desc") return isWatch ? 1 : 2;
+      if (sort === 'name-desc') return isWatch ? 1 : 2;
       return isWatch ? 2 : 1;
     };
 
@@ -52,22 +52,22 @@
       const byGroup = group(a) - group(b);
       if (byGroup !== 0) return byGroup;
       const cmp = a.displayName.localeCompare(b.displayName);
-      return sort === "name-asc" ? cmp : -cmp;
+      return sort === 'name-asc' ? cmp : -cmp;
     });
   });
 
   function sleeveCategory(file: ModFile): string {
-    if (watchPaths.has(file.path)) return "Watch";
-    return isNoSleevesOption(file) ? "No Sleeves" : "Sleeves";
+    if (watchPaths.has(file.path)) return 'Watch';
+    return isNoSleevesOption(file) ? 'No Sleeves' : 'Sleeves';
   }
 
   function toggleSleeve(file: ModFile) {
-    selection.setCosmetic("sleeve", selection.state.sleeve === file.path ? null : file.path);
+    selection.setCosmetic('sleeve', selection.state.sleeve === file.path ? null : file.path);
   }
 </script>
 
 <div class="view">
-  {#if mode === "css"}
+  {#if mode === 'css'}
     <span class="chip chip-warn">Sleeves are ignored in CS:S arms mode</span>
   {:else if mode === null}
     <span class="chip chip-warn">Pick an arm mode first</span>
@@ -76,20 +76,20 @@
   <div class="selection-row">
     <span class="foot-field selected-field">
       <span class="subtle small selected-label">Selected:</span>
-      <span class={["small ellipsis selected-value", { "selected-name": selectedSleeve }]}>
-        {selectedSleeve ? selectedSleeve.displayName : "none"}
+      <span class={['small ellipsis selected-value', { 'selected-name': selectedSleeve }]}>
+        {selectedSleeve ? selectedSleeve.displayName : 'none'}
       </span>
     </span>
     <div class="selection-foot card">
       <span class="foot-field file-field">
         <File size={14} class="subtle" />
         <span class="mono small ellipsis">
-          {selectedSleeve ? fileName(selectedSleeve.path) : "No sleeve selected"}
+          {selectedSleeve ? fileName(selectedSleeve.path) : 'No sleeve selected'}
         </span>
       </span>
       <button
-        class={["clear-btn", { invisible: !selectedSleeve }]}
-        onclick={() => selectedSleeve && selection.setCosmetic("sleeve", null)}
+        class={['clear-btn', { invisible: !selectedSleeve }]}
+        onclick={() => selectedSleeve && selection.setCosmetic('sleeve', null)}
         aria-label="Clear selection"
       >
         <X size={18} />
@@ -98,7 +98,6 @@
   </div>
 
   <div class="grid-wrap">
-
     <GridToolbar
       bind:query
       bind:sort
@@ -107,17 +106,17 @@
       total={sleeveList.length}
       placeholder="Filter sleeves & watches..."
       sortLabel="sleeves & watches"
-      sorts={["name-asc", "name-desc"]}
+      sorts={['name-asc', 'name-desc']}
     />
 
     {#if filtered.length === 0}
       <EmptyState
-        title={onlyFavorites ? "No favorites here" : query ? "No matches" : "No sleeves or watches"}
+        title={onlyFavorites ? 'No favorites here' : query ? 'No matches' : 'No sleeves or watches'}
         message={onlyFavorites
-          ? "Heart entries to collect them here."
+          ? 'Heart entries to collect them here.'
           : query
-            ? "Try a different filter."
-            : "No variants found in the mod files."}
+            ? 'Try a different filter.'
+            : 'No variants found in the mod files.'}
       />
     {:else}
       <div class="option-grid">
@@ -126,7 +125,7 @@
             title={file.displayName}
             subtitle={sleeveCategory(file)}
             image={sleeveImageUrl(file.name) ?? cosmeticImageUrl(file.displayName)}
-            imageFit={watchPaths.has(file.path) ? "cover" : "contain"}
+            imageFit={watchPaths.has(file.path) ? 'cover' : 'contain'}
             selected={selection.state.sleeve === file.path}
             favorite={favorites.has(file.path)}
             showFavorite

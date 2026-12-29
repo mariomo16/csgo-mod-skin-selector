@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { File, Target, X } from "@lucide/svelte";
-  import EmptyState from "#lib/components/EmptyState.svelte";
-  import SkinGrid from "#lib/components/SkinGrid.svelte";
-  import { catalog } from "#lib/stores/catalog.svelte";
-  import { selection } from "#lib/stores/selection.svelte";
-  import type { NavSkinItem, SkinOption } from "#lib/types";
-  import { fileName, skinDisplayName } from "#lib/utils/names";
+  import { File, Target, X } from '@lucide/svelte';
+  import EmptyState from '#lib/components/EmptyState.svelte';
+  import SkinGrid from '#lib/components/SkinGrid.svelte';
+  import { catalog } from '#lib/stores/catalog.svelte';
+  import { selection } from '#lib/stores/selection.svelte';
+  import type { NavSkinItem, SkinOption } from '#lib/types';
+  import { fileName, skinDisplayName } from '#lib/utils/names';
 
   interface Props {
     item: NavSkinItem;
@@ -36,19 +36,19 @@
   <div class="selection-row">
     <span class="foot-field selected-field">
       <span class="subtle small selected-label">Selected:</span>
-      <span class={["small ellipsis selected-value", { "selected-name": selectedSkin }]}>
-        {selectedSkin ? skinDisplayName(item.label, selectedSkin.displayName) : "none"}
+      <span class={['small ellipsis selected-value', { 'selected-name': selectedSkin }]}>
+        {selectedSkin ? skinDisplayName(item.label, selectedSkin.displayName) : 'none'}
       </span>
     </span>
     <div class="selection-foot card">
       <span class="foot-field file-field">
         <File size={14} class="subtle" />
         <span class="mono small ellipsis">
-          {selectedSkin ? fileName(selectedSkin.path) : "No skin selected"}
+          {selectedSkin ? fileName(selectedSkin.path) : 'No skin selected'}
         </span>
       </span>
       <button
-        class={["clear-btn", { invisible: !selectedSkin }]}
+        class={['clear-btn', { invisible: !selectedSkin }]}
         onclick={() => selectedSkin && selection.toggleSkin(item.key, selectedSkin.path)}
         aria-label="Clear selection"
       >
@@ -64,12 +64,7 @@
       message="The current mod files do not include skins for this weapon variant."
     />
   {:else}
-    <SkinGrid
-      {skins}
-      weaponDisplayName={item.label}
-      {selectedPath}
-      {onselect}
-    />
+    <SkinGrid {skins} weaponDisplayName={item.label} {selectedPath} {onselect} />
   {/if}
 </div>
 

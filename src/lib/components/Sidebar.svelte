@@ -1,51 +1,64 @@
 <script lang="ts">
-  import { goto } from "$app/navigation";
-  import { slide } from "svelte/transition";
-  import { page } from "$app/state";
-  import { Backpack, CircleCheck, CircleDashed, CircleDashedCheck, Heart, LayoutGrid } from "@lucide/svelte";
-  import { fromAction } from "svelte/attachments";
-  import { tooltip } from "#lib/actions/tooltip";
-  import { NAV_ORDER, REQUIRED_WEAPON_SKINS } from "#lib/data/constants";
-  import { pathFor } from "#lib/routes";
-  import { catalog } from "#lib/stores/catalog.svelte";
-  import { selection } from "#lib/stores/selection.svelte";
-  import type { NavSkinItem } from "#lib/types";
-  import { knifeHasSkins, navSkinItems } from "#lib/utils/catalog";
+  import { goto } from '$app/navigation';
+  import { slide } from 'svelte/transition';
+  import { page } from '$app/state';
+  import {
+    Backpack,
+    CircleCheck,
+    CircleDashed,
+    CircleDashedCheck,
+    Heart,
+    LayoutGrid,
+  } from '@lucide/svelte';
+  import { fromAction } from 'svelte/attachments';
+  import { tooltip } from '#lib/actions/tooltip';
+  import { NAV_ORDER, REQUIRED_WEAPON_SKINS } from '#lib/data/constants';
+  import { pathFor } from '#lib/routes';
+  import { catalog } from '#lib/stores/catalog.svelte';
+  import { selection } from '#lib/stores/selection.svelte';
+  import type { NavSkinItem } from '#lib/types';
+  import { knifeHasSkins, navSkinItems } from '#lib/utils/catalog';
 
   const primaryNav = [
-    { key: "/", label: "Overview", icon: LayoutGrid, filled: true, path: pathFor.overview() },
-    { key: "/loadouts", label: "Loadouts", icon: Backpack, filled: false, path: pathFor.loadouts() },
-    { key: "/favorites", label: "Favorites", icon: Heart, filled: true, path: pathFor.favorites() },
+    { key: '/', label: 'Overview', icon: LayoutGrid, filled: true, path: pathFor.overview() },
+    {
+      key: '/loadouts',
+      label: 'Loadouts',
+      icon: Backpack,
+      filled: false,
+      path: pathFor.loadouts(),
+    },
+    { key: '/favorites', label: 'Favorites', icon: Heart, filled: true, path: pathFor.favorites() },
   ] as const;
 
   const modelsNav = [
-    { key: "/weapons", label: "Weapon Models", path: pathFor.weapons() },
-    { key: "/arms", label: "Arms", path: pathFor.arms() },
-    { key: "/sleeves", label: "Sleeves & Watches", path: pathFor.sleeves() },
+    { key: '/weapons', label: 'Weapon Models', path: pathFor.weapons() },
+    { key: '/arms', label: 'Arms', path: pathFor.arms() },
+    { key: '/sleeves', label: 'Sleeves & Watches', path: pathFor.sleeves() },
   ] as const;
 
-  const cssArms = $derived(selection.state.armMode === "css");
+  const cssArms = $derived(selection.state.armMode === 'css');
 
   const weaponModelsDone = $derived.by(() => {
     const cat = catalog.catalog;
     if (!cat) return false;
-    const slots = Object.keys(cat.pickOne).filter((slot) => slot !== "Knife");
+    const slots = Object.keys(cat.pickOne).filter((slot) => slot !== 'Knife');
     return slots.length > 0 && slots.every((slot) => !!selection.state.weaponPicks[slot]);
   });
 
   const armsDone = $derived.by(() => {
     if (selection.state.armMode === null) return false;
-    if (selection.state.armMode === "csgo") return !!selection.state.arm;
+    if (selection.state.armMode === 'csgo') return !!selection.state.arm;
     return true;
   });
 
   const armsHasUse = $derived.by(() => {
     if (!armsDone) return false;
-    if (selection.state.armMode === "csgo") return true;
+    if (selection.state.armMode === 'csgo') return true;
     const cat = catalog.catalog;
     if (!cat) return false;
     if (selection.state.knifePick || selection.state.knifeSkin) return true;
-    if (selection.state.c4Mode === "csgo" || selection.state.grenadesMode === "csgo") return true;
+    if (selection.state.c4Mode === 'csgo' || selection.state.grenadesMode === 'csgo') return true;
     for (const item of navSkinItems(cat)) {
       if (!selection.state.skins[item.key]) continue;
       const activeVariant =
@@ -56,7 +69,7 @@
     return false;
   });
 
-  const sleevesRequired = $derived(selection.state.armMode === "csgo");
+  const sleevesRequired = $derived(selection.state.armMode === 'csgo');
   const sleevesDone = $derived(!!selection.state.sleeve);
 
   const knifeDone = $derived.by(() => {
@@ -67,15 +80,13 @@
     return hasSkins ? !!selection.state.knifeSkin : true;
   });
 
-  const glovesRequired = $derived(selection.state.armMode === "csgo");
+  const glovesRequired = $derived(selection.state.armMode === 'csgo');
   const glovesDone = $derived(!!selection.state.glove);
-
 
   function skinRequired(item: NavSkinItem): boolean {
     if (item.pickOneSlot) {
       return (
-        selection.state.weaponPicks[item.pickOneSlot]?.toLowerCase() ===
-        item.variant.toLowerCase()
+        selection.state.weaponPicks[item.pickOneSlot]?.toLowerCase() === item.variant.toLowerCase()
       );
     }
     return REQUIRED_WEAPON_SKINS.some(
@@ -86,32 +97,32 @@
   const skinItems = $derived(catalog.catalog ? navSkinItems(catalog.catalog) : []);
   const GROUP_ITEM_ORDER: Record<string, string[]> = {
     Pistols: [
-      "Glock-18",
-      "USP-S",
-      "P2000",
-      "P250",
-      "Desert Eagle",
-      "R8 Revolver",
-      "Dual Berettas",
-      "Five-Seven",
-      "Tec-9",
-      "CZ75-Auto",
+      'Glock-18',
+      'USP-S',
+      'P2000',
+      'P250',
+      'Desert Eagle',
+      'R8 Revolver',
+      'Dual Berettas',
+      'Five-Seven',
+      'Tec-9',
+      'CZ75-Auto',
     ],
-    SMGs: ["MAC-10", "MP9", "MP5-SD", "MP7", "UMP-45", "P90", "PP-Bizon"],
+    SMGs: ['MAC-10', 'MP9', 'MP5-SD', 'MP7', 'UMP-45', 'P90', 'PP-Bizon'],
     Rifles: [
-      "Galil AR",
-      "FAMAS",
-      "AK-47",
-      "M4A1-S",
-      "M4A4",
-      "SSG 08",
-      "SG 553",
-      "AUG",
-      "AWP",
-      "G3SG-1",
-      "SCAR-20",
+      'Galil AR',
+      'FAMAS',
+      'AK-47',
+      'M4A1-S',
+      'M4A4',
+      'SSG 08',
+      'SG 553',
+      'AUG',
+      'AWP',
+      'G3SG-1',
+      'SCAR-20',
     ],
-    Shotguns: ["Sawed-Off", "Nova", "XM1014", "MAG-7"],
+    Shotguns: ['Sawed-Off', 'Nova', 'XM1014', 'MAG-7'],
   };
   const groupRanks = new Map(
     Object.entries(GROUP_ITEM_ORDER).map(([group, labels]) => [
@@ -120,11 +131,11 @@
     ]),
   );
   const groups = $derived.by(() => {
-    const order = ["Pistols", "Shotguns", "SMGs", "Rifles", "Machine Guns"];
+    const order = ['Pistols', 'Shotguns', 'SMGs', 'Rifles', 'Machine Guns'];
     const map = new Map<string, NavSkinItem[]>();
     for (const item of skinItems) {
       // Snipers are listed together with rifles in the sidebar.
-      const group = item.group === "Snipers" ? "Rifles" : item.group;
+      const group = item.group === 'Snipers' ? 'Rifles' : item.group;
       const list = map.get(group) ?? [];
       list.push(item);
       map.set(group, list);
@@ -143,11 +154,13 @@
     }
     return order
       .filter((g) => map.has(g))
-      .map((g) => ({ label: g === "SMGs" ? "SMG" : g, items: map.get(g) ?? [] }));
+      .map((g) => ({ label: g === 'SMGs' ? 'SMG' : g, items: map.get(g) ?? [] }));
   });
 
   const completion = $derived(
-    catalog.catalog ? selection.completion(catalog.catalog) : { filled: 0, total: 0, missing: [], complete: false },
+    catalog.catalog
+      ? selection.completion(catalog.catalog)
+      : { filled: 0, total: 0, missing: [], complete: false },
   );
   const progress = $derived(
     completion.total ? Math.round((completion.filled / completion.total) * 100) : 0,
@@ -155,7 +168,7 @@
 
   function isActive(path: string): boolean {
     const current = page.url.pathname;
-    return path === "/" ? current === "/" : current === path || current.startsWith(`${path}/`);
+    return path === '/' ? current === '/' : current === path || current.startsWith(`${path}/`);
   }
 </script>
 
@@ -173,13 +186,13 @@
       {#each primaryNav as item (item.key)}
         {const NavIcon = $derived(item.icon)}
         <button
-          class={["nav-item", { active: isActive(item.key) }]}
+          class={['nav-item', { active: isActive(item.key) }]}
           onclick={() => goto(item.path)}
         >
           <span class="nav-icon">
             <NavIcon
               size={20}
-              fill={item.filled && isActive(item.key) ? "currentColor" : "none"}
+              fill={item.filled && isActive(item.key) ? 'currentColor' : 'none'}
               strokeWidth={isActive(item.key) && !item.filled ? 2.5 : 2}
             />
           </span>
@@ -192,33 +205,33 @@
       <div class="nav-label">Models</div>
       {#each modelsNav as item (item.key)}
         {const blocked = $derived(
-          item.key === "/arms"
-            ? false
-            : !armsDone
-              ? true
-              : cssArms && item.key === "/sleeves",
+          item.key === '/arms' ? false : !armsDone ? true : cssArms && item.key === '/sleeves',
         )}
         {const required = $derived(
-          item.key === "/sleeves"
-            ? selection.state.armMode === "csgo" && armsDone
-            : item.key === "/arms"
-              ? selection.state.armMode !== "css"
-              : selection.state.armMode === "csgo" && armsDone,
+          item.key === '/sleeves'
+            ? selection.state.armMode === 'csgo' && armsDone
+            : item.key === '/arms'
+              ? selection.state.armMode !== 'css'
+              : selection.state.armMode === 'csgo' && armsDone,
         )}
         {const done = $derived(
-          item.key === "/weapons" ? weaponModelsDone : item.key === "/arms" ? armsDone : sleevesDone,
+          item.key === '/weapons'
+            ? weaponModelsDone
+            : item.key === '/arms'
+              ? armsDone
+              : sleevesDone,
         )}
         <button
-          class={["nav-item nav-item-sm", { active: isActive(item.key) }]}
-          aria-disabled={blocked ? "true" : undefined}
+          class={['nav-item nav-item-sm', { active: isActive(item.key) }]}
+          aria-disabled={blocked ? 'true' : undefined}
           {@attach fromAction(tooltip, () =>
             blocked
               ? !armsDone
-                ? selection.state.armMode === "csgo"
-                  ? "Select an arm variant first"
-                  : "Select an arm mode first"
-                : "Only available with CS:GO arms"
-              : "",
+                ? selection.state.armMode === 'csgo'
+                  ? 'Select an arm variant first'
+                  : 'Select an arm mode first'
+                : 'Only available with CS:GO arms'
+              : '',
           )}
           onclick={() => {
             if (!blocked) goto(item.path);
@@ -228,9 +241,9 @@
           {#if !blocked && done}
             <CircleCheck
               size={14}
-              class={`nav-status ${item.key === "/arms" ? (armsHasUse ? "done" : "needed") : "done"}`}
+              class={`nav-status ${item.key === '/arms' ? (armsHasUse ? 'done' : 'needed') : 'done'}`}
             />
-          {:else if !blocked && item.key === "/weapons" && Object.keys(selection.state.weaponPicks).length > 0}
+          {:else if !blocked && item.key === '/weapons' && Object.keys(selection.state.weaponPicks).length > 0}
             <CircleDashedCheck size={14} class="nav-status done" />
           {:else if !blocked && required}
             <CircleDashed size={14} class="nav-status needed" />
@@ -244,16 +257,16 @@
         <span>Equipment</span>
       </div>
       <button
-        class={["nav-item nav-item-sm", { active: isActive("/grenades") }]}
-        aria-disabled={!cssArms ? "true" : undefined}
+        class={['nav-item nav-item-sm', { active: isActive('/grenades') }]}
+        aria-disabled={!cssArms ? 'true' : undefined}
         {@attach fromAction(tooltip, () =>
           !cssArms
             ? !armsDone
-              ? selection.state.armMode === "csgo"
-                ? "Select an arm variant first"
-                : "Select an arm mode first"
-              : "Only available with CS:S arms"
-            : "",
+              ? selection.state.armMode === 'csgo'
+                ? 'Select an arm variant first'
+                : 'Select an arm mode first'
+              : 'Only available with CS:S arms'
+            : '',
         )}
         onclick={() => {
           if (cssArms) goto(pathFor.grenades());
@@ -261,9 +274,9 @@
       >
         <span>C4 &amp; Grenades</span>
         {#if cssArms && (selection.state.c4Mode !== null || selection.state.grenadesMode !== null)}
-          {#if selection.state.c4Mode === "csgo" && selection.state.grenadesMode === "csgo"}
+          {#if selection.state.c4Mode === 'csgo' && selection.state.grenadesMode === 'csgo'}
             <CircleCheck size={14} class="nav-status done" />
-          {:else if selection.state.c4Mode === "css" && selection.state.grenadesMode === "css"}
+          {:else if selection.state.c4Mode === 'css' && selection.state.grenadesMode === 'css'}
             <CircleCheck size={14} class="nav-status needed" />
           {:else}
             <CircleDashedCheck size={14} class="nav-status done" />
@@ -271,14 +284,14 @@
         {/if}
       </button>
       <button
-        class={["nav-item nav-item-sm", { active: isActive("/knife") }]}
-        aria-disabled={!armsDone ? "true" : undefined}
+        class={['nav-item nav-item-sm', { active: isActive('/knife') }]}
+        aria-disabled={!armsDone ? 'true' : undefined}
         {@attach fromAction(tooltip, () =>
           !armsDone
-            ? selection.state.armMode === "csgo"
-              ? "Select an arm variant first"
-              : "Select an arm mode first"
-            : "",
+            ? selection.state.armMode === 'csgo'
+              ? 'Select an arm variant first'
+              : 'Select an arm mode first'
+            : '',
         )}
         onclick={() => {
           if (armsDone) goto(pathFor.knife());
@@ -287,30 +300,30 @@
         <span>Knife</span>
         {#if knifeDone}
           <CircleCheck size={14} class="nav-status done" />
-        {:else if selection.state.armMode === "csgo" && armsDone}
+        {:else if selection.state.armMode === 'csgo' && armsDone}
           <CircleDashed size={14} class="nav-status needed" />
         {/if}
       </button>
       <button
-        class={["nav-item nav-item-sm", { active: isActive("/gloves") }]}
-        aria-disabled={!armsDone || cssArms ? "true" : undefined}
+        class={['nav-item nav-item-sm', { active: isActive('/gloves') }]}
+        aria-disabled={!armsDone || cssArms ? 'true' : undefined}
         {@attach fromAction(tooltip, () =>
           !armsDone
-            ? selection.state.armMode === "csgo"
-              ? "Select an arm variant first"
-              : "Select an arm mode first"
+            ? selection.state.armMode === 'csgo'
+              ? 'Select an arm variant first'
+              : 'Select an arm mode first'
             : cssArms
-              ? "Only available with CS:GO arms"
-              : "",
+              ? 'Only available with CS:GO arms'
+              : '',
         )}
         onclick={() => {
           if (armsDone && !cssArms) goto(pathFor.gloves());
         }}
       >
         <span>Gloves</span>
-        {#if selection.state.armMode === "csgo" && armsDone && glovesDone}
+        {#if selection.state.armMode === 'csgo' && armsDone && glovesDone}
           <CircleCheck size={14} class="nav-status done" />
-        {:else if selection.state.armMode === "csgo" && armsDone && glovesRequired}
+        {:else if selection.state.armMode === 'csgo' && armsDone && glovesRequired}
           <CircleDashed size={14} class="nav-status needed" />
         {/if}
       </button>
@@ -322,7 +335,7 @@
           {const path = $derived(pathFor.skin(item))}
           {const selected = $derived(!!selection.state.skins[item.key])}
           {const required = $derived(
-            (selection.state.armMode === "csgo" && armsDone && skinRequired(item)) ||
+            (selection.state.armMode === 'csgo' && armsDone && skinRequired(item)) ||
               (cssArms &&
                 armsDone &&
                 !!item.pickOneSlot &&
@@ -335,14 +348,14 @@
                 item.variant.toLowerCase(),
           )}
           <button
-            class={["nav-item nav-item-sm", { active: isActive(path) }]}
-            aria-disabled={!armsDone ? "true" : undefined}
+            class={['nav-item nav-item-sm', { active: isActive(path) }]}
+            aria-disabled={!armsDone ? 'true' : undefined}
             {@attach fromAction(tooltip, () =>
               !armsDone
-                ? selection.state.armMode === "csgo"
-                  ? "Select an arm variant first"
-                  : "Select an arm mode first"
-                : "",
+                ? selection.state.armMode === 'csgo'
+                  ? 'Select an arm variant first'
+                  : 'Select an arm mode first'
+                : '',
             )}
             onclick={() => {
               if (armsDone) goto(path);
@@ -350,7 +363,7 @@
           >
             <span>{item.label}</span>
             {#if selected}
-              <CircleCheck size={14} class={`nav-status ${activeVariant ? "done" : "needed"}`} />
+              <CircleCheck size={14} class={`nav-status ${activeVariant ? 'done' : 'needed'}`} />
             {:else if required}
               <CircleDashed size={14} class="nav-status needed" />
             {/if}
@@ -361,7 +374,7 @@
   </nav>
 
   <footer class="sidebar-foot">
-    {#if selection.state.armMode === "csgo" && !!selection.state.arm}
+    {#if selection.state.armMode === 'csgo' && !!selection.state.arm}
       <div class="progress-wrap" transition:slide={{ duration: 200 }}>
         <div class="progress-line">
           <span class="progress-label">Loadout</span>
@@ -376,8 +389,8 @@
       class="btn btn-primary continue-btn"
       onclick={() => goto(pathFor.export())}
       title={completion.complete
-        ? "Everything is selected - review and export"
-        : "Some required selections are missing - review what is left"}
+        ? 'Everything is selected - review and export'
+        : 'Some required selections are missing - review what is left'}
     >
       Export to Game
     </button>
@@ -469,11 +482,11 @@
     color: var(--accent-strong);
     font-weight: 600;
   }
-  .nav-item[aria-disabled="true"] {
+  .nav-item[aria-disabled='true'] {
     opacity: 0.45;
     cursor: not-allowed;
   }
-  .nav-item[aria-disabled="true"]:hover {
+  .nav-item[aria-disabled='true']:hover {
     background: transparent;
     color: var(--text-2);
   }
