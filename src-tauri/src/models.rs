@@ -169,7 +169,6 @@ pub struct Settings {
     pub show_card_names: bool,
     pub confirm_before_export: bool,
     pub confirm_before_delete: bool,
-    pub smart_re_export: bool,
 }
 
 impl Default for Settings {
@@ -182,7 +181,6 @@ impl Default for Settings {
             show_card_names: true,
             confirm_before_export: true,
             confirm_before_delete: true,
-            smart_re_export: true,
         }
     }
 }
@@ -229,6 +227,7 @@ mod tests {
         let json = serde_json::to_string(&s).unwrap();
         let back: Settings = serde_json::from_str(&json).unwrap();
         assert_eq!(back.accent, s.accent);
-        assert_eq!(back.smart_re_export, s.smart_re_export);
+        assert_eq!(back.confirm_before_export, s.confirm_before_export);
+        assert_eq!(back.confirm_before_delete, s.confirm_before_delete);
     }
 }

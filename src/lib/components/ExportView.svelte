@@ -166,12 +166,9 @@
     const paths = selection.selectedFilePaths(catalog.catalog);
     const targetScan = await api.scanExportFolder(dir).catch(() => null);
 
-    let diff: DiffResult | null = null;
-    if (userData.settings.smartReExport && targetScan?.manifest) {
-      diff = await api.smartExportDiff(paths, dir);
-    }
-    const pathsToExport = diff ? diff.changed : paths;
-    const removed = diff?.removed ?? [];
+    const diff = await api.smartExportDiff(paths, dir);
+    const pathsToExport = diff.changed;
+    const removed = diff.removed;
     const skipped = paths.length - pathsToExport.length;
 
     if (pathsToExport.length === 0 && removed.length === 0) {

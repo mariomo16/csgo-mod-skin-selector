@@ -261,20 +261,6 @@
           <span class="knob"></span>
         </label>
       </div>
-      <div class="setting-row">
-        <div class="setting-info">
-          <span class="setting-label">Smart re-export</span>
-          <span class="setting-desc">Only copy files that changed since the last export.</span>
-        </div>
-        <label class="toggle">
-          <input
-            type="checkbox"
-            checked={settings.smartReExport}
-            onchange={(e) => userData.updateSettings({ smartReExport: e.currentTarget.checked })}
-          />
-          <span class="knob"></span>
-        </label>
-      </div>
     </section>
 
     <section class="setting-section">

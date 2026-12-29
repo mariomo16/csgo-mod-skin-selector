@@ -14,7 +14,6 @@ export const DEFAULT_SETTINGS: Settings = {
   showCardNames: true,
   confirmBeforeExport: true,
   confirmBeforeDelete: true,
-  smartReExport: true,
 };
 
 class UserDataStore {

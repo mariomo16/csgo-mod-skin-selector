@@ -118,7 +118,6 @@ export interface Settings {
   showCardNames: boolean;
   confirmBeforeExport: boolean;
   confirmBeforeDelete: boolean;
-  smartReExport: boolean;
 }
 
 export interface SavedLoadout {
