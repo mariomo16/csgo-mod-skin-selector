@@ -34,6 +34,8 @@
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tauri-apps/cli": "^2.13.1",
     "@types/node": "24.19.5",
+    "prettier": "^3.10.3",
+    "prettier-plugin-svelte": "^4.2.0",
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.2",
     "typescript": "~6.0.3",
